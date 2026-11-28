@@ -23,8 +23,8 @@ namespace Zelda_3_Launcher
                 "Redraws the dialogue box on top of the shader so the letters stay sharp.",
                 "Redraw the dialogue box sharp on top of the shader (1 = on)"),
             ModernText = new("Graphics", "ModernText", "Modern text",
-                "Dialogues with light upright letters on a translucent dark band instead of the original box. It replaces the sharp text.",
-                "Dialogues with modern text: light upright characters on a translucent dark band instead of the original box (1 = on)"),
+                "Dialogues with light upright letters on a translucent dark band instead of the original box, with names coloured as in Ocarina of Time: items red, people blue, places green. It replaces the sharp text.",
+                "Dialogues with modern text: light upright characters on a translucent dark band instead of the original box, names coloured as in Ocarina of Time (1 = on)"),
             HighRefresh = new("Graphics", "HighRefreshInterpolation", "Smoothness above 60 Hz",
                 "On displays above 60 Hz, scrolling is interpolated in the extra frames. Nothing changes at 60 Hz.",
                 "Displays above 60 Hz: scrolling is interpolated in the extra frames"),
@@ -62,8 +62,11 @@ namespace Zelda_3_Launcher
                 "Place up to 24 stamps on the map with A so you don't forget anything. Hold B to scroll faster, press Y to go back to Link.",
                 "Improved world map: up to 24 markers with A, Y centers on Link, hold B to scroll faster"),
             ImprovedDungeonMap = new("Features", "ImprovedDungeonMap", "Improved dungeon map",
-                "Changing floor on the dungeon map is faster, and the dungeon's name is shown at the top.",
+                "Changing floor on the dungeon map is faster, and the dungeon's name is shown at the top.\n\nNot together with \"Modern dungeon map\": turning one on turns the other off.",
                 "Improved dungeon map: faster floor change, dungeon name at the top"),
+            ModernDungeonMap = new("Features", "ModernDungeonMap", "Modern dungeon map",
+                "The dungeon map in HD like the modern item menu, with the floors, the boss skull and the dungeon items. With an item on X it is the third page of the menu.\n\nNot together with \"Improved dungeon map\": turning one on turns the other off.",
+                "Modern dungeon map: the dungeon map in HD like the modern item menu, with the dungeon items; with ItemOnX it is the third page of that menu"),
             ProgressiveMap = new("Features", "ProgressiveMap", "Progressive map",
                 "The map starts covered by clouds and is uncovered area by area as Link visits it.",
                 "Progressive map: the map starts hidden and is uncovered by the player, one area at a time, where Link walks"),
@@ -204,7 +207,7 @@ namespace Zelda_3_Launcher
                 "Light rays behind Link when he holds up a newly found item.",
                 "Ray glow when Link holds up an item"),
             new("Graphics", "FxRain", "Improved rain and lightning",
-                "Denser rain with splashes; a single soft flash instead of the quick flickers.",
+                "Denser rain with splashes; soft flashes instead of the quick flickers, at the same times (as on GBA with Fewer flashes (GBA)).",
                 "Denser rain, splashes and soft lightning"),
             new("Graphics", "FxForestFog", "Improved fog",
                 "The fog of the Lost Woods (before the Master Sword) and of the Skull Woods becomes soft drifting veils with depth, in the original shades: thicker in some places, thinner around Link.",
@@ -293,10 +296,10 @@ namespace Zelda_3_Launcher
 
         // Controlli delle opzioni con una logica propria
         private ToggleSwitch fourSwords = null!, resume = null!, performance = null!, frameDelay = null!, ppu = null!,
-            extendY = null!, stretch = null!, linear = null!, mode7 = null!, dimFlashes = null!, dimFlashesGba = null!,
+            extendY = null!, stretch = null!, mode7 = null!, dimFlashes = null!, dimFlashesGba = null!,
             spriteLimit = null!, unchangedSprites = null!, noVisualFixes = null!,
             customLink = null!, customShader = null!, enableAudio = null!, enableMsu = null!, resumeMsu = null!;
-        private DarkComboBox comboTextSpeed = null!, comboRumble = null!, comboLanguage = null!, comboDisplay = null!,
+        private DarkComboBox comboLinear = null!, comboTextSpeed = null!, comboRumble = null!, comboLanguage = null!, comboDisplay = null!,
             comboWindowSize = null!, comboRender = null!, comboAspect = null!, comboFrequency = null!,
             comboSamples = null!, comboChannels = null!, comboMsu = null!;
         private Stepper stepScale = null!, stepMsuVolume = null!;
@@ -663,10 +666,12 @@ namespace Zelda_3_Launcher
                 "This is the aspect ratio which the game will render. All aspect ratios other than Normal will result in black bars on the left and right in various scenarios.");
             extendY = Toggle(image, "Extend Y", "Displays 240 vertical lines rather than the default 224.");
             stretch = Toggle(image, "Stretch", "Stretches the graphics to take up the entire window/screen regardless of aspect ratio.");
-            linear = Toggle(image, "Linear Filtering", "Use linear filter. Softens image and results in less crisp pixels.");
+            // 0 sharp, 1 soft, 2 soft + black page, 3 soft + white page (CRT beam)
+            comboLinear = Combo(image, "Linear Filtering", new[] { "Sharp", "Soft", "Black page", "White page (CRT)" },
+                "Sharp: crisp pixels. Soft: linear filter. Black page: less motion blur (OpenGL, 100 Hz or more). White page: tube TV look with scanlines (OpenGL); from 100 Hz also the Blur Busters CRT beam.");
             mode7 = Toggle(image, "Enhanced Mode7", "Display the world map with higher resolution.");
             dimFlashes = Toggle(image, "Fewer flashes (VC)", "Fewer flashes during gameplay, like on Virtual Console.");
-            dimFlashesGba = Toggle(image, "Fewer flashes (GBA)", "Fewer flashes during gameplay, like on GBA.");
+            dimFlashesGba = Toggle(image, "Fewer flashes (GBA)", "Fewer flashes like on GBA: no white strobing, the screen darkens gradually instead (Ether, Agahnim); hit enemies shake and turn grey instead of flashing; slower lightning.");
             // VC o GBA, non tutti e due
             dimFlashes.CheckedChanged += (s, e) => { if (dimFlashes.Checked) dimFlashesGba.Checked = false; ApplyFlashRainRule(); };
             dimFlashesGba.CheckedChanged += (s, e) => { if (dimFlashesGba.Checked) dimFlashes.Checked = false; ApplyFlashRainRule(); };
@@ -708,7 +713,11 @@ namespace Zelda_3_Launcher
 
             var maps = AddCard(p, 0, "Maps");
             Toggle(maps, ImprovedWorldMap);
-            Toggle(maps, ImprovedDungeonMap);
+            var improvedDungeon = Toggle(maps, ImprovedDungeonMap);
+            var modernDungeon = Toggle(maps, ModernDungeonMap);
+            // migliorata oppure moderna: accesa una, l'altra si spegne
+            improvedDungeon.CheckedChanged += (s, e) => { if (improvedDungeon.Checked) modernDungeon.Checked = false; };
+            modernDungeon.CheckedChanged += (s, e) => { if (modernDungeon.Checked) improvedDungeon.Checked = false; };
             Toggle(maps, ProgressiveMap);
             Toggle(maps, LakeClearing);
             Toggle(maps, PitDepth);
@@ -1146,14 +1155,14 @@ namespace Zelda_3_Launcher
             ApplyFlashRainRule();
         }
 
-        // Con meno flash (VC o GBA) niente pioggia e lampi migliorati: si spegne
-        // e non si puo' accendere
+        // Con meno flash VC niente pioggia e lampi migliorati: si spegne e non si
+        // puo' accendere. Con meno flash GBA resta, e il lampo ha i tempi del GBA
         private void ApplyFlashRainRule()
         {
             if (dimFlashes == null || dimFlashesGba == null) return;
             var rainOpt = kEffects.First(o => o.Key == "FxRain");
             if (!options.TryGetValue(rainOpt, out var rain)) return;
-            bool dim = dimFlashes.Checked || dimFlashesGba.Checked;
+            bool dim = dimFlashes.Checked;
             if (dim) rain.Checked = false;
             rain.Enabled = !dim && (ppu.Checked || !NeedsOptimizedPpu(rainOpt));
         }
@@ -1376,7 +1385,9 @@ namespace Zelda_3_Launcher
             ApplyRendererRule();
             stretch.Checked = GetBool(ini, "Graphics", "IgnoreAspectRatio");
             spriteLimit.Checked = GetBool(ini, "Graphics", "NoSpriteLimits");
-            linear.Checked = GetBool(ini, "Graphics", "LinearFiltering");
+            int linearMode = GetInt(ini, "Graphics", "LinearFiltering", -1);
+            if (linearMode < 0) linearMode = GetBool(ini, "Graphics", "LinearFiltering") ? 1 : 0;
+            comboLinear.SelectedIndex = Math.Clamp(linearMode, 0, 3);
             dimFlashesGba.Checked = GetBool(ini, "Graphics", "DimFlashesGba");
             dimFlashes.Checked = !dimFlashesGba.Checked && GetBool(ini, "Graphics", "DimFlashes");
             ApplyFlashRainRule();
@@ -1455,7 +1466,7 @@ namespace Zelda_3_Launcher
             Set(ini, "Graphics", "Fullscreen", comboDisplay.SelectedIndex switch { 1 => "1", 2 => "2", _ => "0" });
             Set(ini, "Graphics", "NewRenderer", Bit(ppu.Checked));
             Set(ini, "Graphics", "NoSpriteLimits", Bit(spriteLimit.Checked));
-            Set(ini, "Graphics", "LinearFiltering", Bit(linear.Checked));
+            Set(ini, "Graphics", "LinearFiltering", comboLinear.SelectedIndex.ToString());
             Set(ini, "Graphics", "EnhancedMode7", Bit(mode7.Checked));
             Set(ini, "Graphics", "IgnoreAspectRatio", Bit(stretch.Checked));
             Set(ini, "Graphics", "WindowScale", stepScale.Value.ToString());

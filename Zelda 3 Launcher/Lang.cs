@@ -263,6 +263,12 @@ namespace Zelda_3_Launcher
             ["Display the world map with higher resolution."] = "Mostra la mappa del mondo ad alta risoluzione.",
             ["Remove the sprite limit per scan line."] = "Rimuove il limite di sprite per riga.",
             ["Use linear filter. Softens image and results in less crisp pixels."] = "Usa il filtro lineare: l'immagine è più morbida e i pixel meno netti.",
+            ["Sharp"] = "Nitido",
+            ["Soft"] = "Sfocato",
+            ["Black page"] = "Pagina nera",
+            ["White page (CRT)"] = "Pagina bianca (CRT)",
+            ["Sharp: crisp pixels. Soft: linear filter. Black page: less motion blur (OpenGL, 100 Hz or more). White page: tube TV look with scanlines (OpenGL); from 100 Hz also the Blur Busters CRT beam."] =
+                "Nitido: pixel netti. Sfocato: filtro lineare. Pagina nera: meno scia nel movimento (OpenGL, da 100 Hz in su). Pagina bianca: aspetto da TV a tubo con le righe (OpenGL); da 100 Hz anche il fascio CRT di Blur Busters.",
             ["Stretches the graphics to take up the entire window/screen regardless of aspect ratio."] = "Allarga l'immagine fino a riempire finestra o schermo, ignorando le proporzioni.",
             ["This will enable the use of GLSL shaders.\r\n\r\nThis is only supported by the OpenGL renderer."] =
                 "Attiva l'uso degli shader GLSL.\r\n\r\nFunziona solo con il rendering OpenGL.",
@@ -408,8 +414,8 @@ namespace Zelda_3_Launcher
             ["Strong"] = "Forte",
             ["Sharp dialogue text"] = "Testo nitido nei dialoghi",
             ["Modern text"] = "Testo moderno",
-            ["Dialogues with light upright letters on a translucent dark band instead of the original box. It replaces the sharp text."] =
-                "Dialoghi con lettere chiare e dritte su una fascia scura trasparente al posto del riquadro originale. Sostituisce il testo nitido.",
+            ["Dialogues with light upright letters on a translucent dark band instead of the original box, with names coloured as in Ocarina of Time: items red, people blue, places green. It replaces the sharp text."] =
+                "Dialoghi con lettere chiare e dritte su una fascia scura trasparente al posto del riquadro originale, con i nomi colorati come in Ocarina of Time: oggetti in rosso, persone in blu, luoghi in verde. Sostituisce il testo nitido.",
             ["Redraws the dialogue box on top of the shader so the letters stay sharp."] = "Ridisegna il riquadro dei dialoghi sopra lo shader, così le lettere restano nitide.",
             ["Smoothness above 60 Hz"] = "Fluidità oltre i 60 Hz",
             ["On displays above 60 Hz, scrolling is interpolated in the extra frames. Nothing changes at 60 Hz."] =
@@ -425,8 +431,8 @@ namespace Zelda_3_Launcher
             ["Glow on received items"] = "Bagliore degli oggetti ricevuti",
             ["Light rays behind Link when he holds up a newly found item."] = "Raggi luminosi dietro Link quando solleva un oggetto appena trovato.",
             ["Improved rain and lightning"] = "Pioggia e lampi migliorati",
-            ["Denser rain with splashes; a single soft flash instead of the quick flickers."] =
-                "Pioggia più fitta con spruzzi; un solo lampo morbido al posto dei lampeggi rapidi.",
+            ["Denser rain with splashes; soft flashes instead of the quick flickers, at the same times (as on GBA with Fewer flashes (GBA))."] =
+                "Pioggia più fitta con spruzzi; lampi morbidi al posto dei lampeggi rapidi, negli stessi momenti (come su GBA con Meno flash GBA).",
             ["Improved fog"] = "Nebbia migliorata",
             ["The fog of the Lost Woods (before the Master Sword) and of the Skull Woods becomes soft drifting veils with depth, in the original shades: thicker in some places, thinner around Link."] =
                 "La nebbia del Bosco Perduto (prima della Spada Suprema) e del Bosco d'Ossa diventa fatta di veli morbidi che scorrono con profondità, con le tonalità dell'originale: più fitta in certi punti, più rada attorno a Link.",
@@ -468,7 +474,7 @@ namespace Zelda_3_Launcher
                 "Cuori e magia in alto a sinistra, tasti Y/A/B in alto a destra con oggetto, spada e azione del tasto A (Parla, Leggi, Apri...), più X, L e R se usati per gli oggetti; rupie e chiavi in basso a sinistra.",
             ["Modern item menu"] = "Menu oggetti moderno",
             ["The START menu in HD on two pages, Items and Quest, with the item names. L/R change page unless \"L and R buttons for items\" is on: then go past the edge onto the side arrow. It brings the extended inventory."] =
-                "Il menu START in HD su due pagine, Oggetti e Missione, con i nomi degli oggetti. L/R cambiano pagina se \"Tasti L e R per gli oggetti\" è spenta, se no si va oltre il bordo sulla freccia. Include l'inventario esteso.",
+                "Il menu START in HD su due pagine, Oggetti e Impresa, con i nomi degli oggetti. L/R cambiano pagina se \"Tasti L e R per gli oggetti\" è spenta, se no si va oltre il bordo sulla freccia. Include l'inventario esteso.",
             ["GBA HUD"] = "HUD GBA",
             ["Items on the right like on GBA: magic and counters on the left, hearts and item boxes on the right, at the screen edges. The X, L and R boxes sit next to Y.\n\nNot together with \"Modern HUD\": turning one on turns the other off."] =
                 "Oggetti a destra come su GBA: magia e contatori a sinistra, cuori e riquadri degli oggetti a destra, ai bordi dello schermo. I riquadri di X, L e R stanno accanto a Y.\n\nNon insieme a \"HUD moderno\": accesa una, l'altra si spegne.",
@@ -479,7 +485,11 @@ namespace Zelda_3_Launcher
             ["Place up to 24 stamps on the map with A so you don't forget anything. Hold B to scroll faster, press Y to go back to Link."] =
                 "Inserisci fino a 24 timbri sulla mappa con A per non dimenticare niente. Tieni premuto B per scorrere più veloce, premi Y per tornare su Link.",
             ["Improved dungeon map"] = "Mappa dei labirinti migliorata",
-            ["Changing floor on the dungeon map is faster, and the dungeon's name is shown at the top."] = "Sulla mappa del labirinto il cambio di piano è più rapido e in alto compare il nome del labirinto.",
+            ["Changing floor on the dungeon map is faster, and the dungeon's name is shown at the top.\n\nNot together with \"Modern dungeon map\": turning one on turns the other off."] =
+                "Sulla mappa del labirinto il cambio di piano è più rapido e in alto compare il nome del labirinto.\n\nNon insieme a \"Mappa dei labirinti moderna\": accesa una, l'altra si spegne.",
+            ["Modern dungeon map"] = "Mappa dei labirinti moderna",
+            ["The dungeon map in HD like the modern item menu, with the floors, the boss skull and the dungeon items. With an item on X it is the third page of the menu.\n\nNot together with \"Improved dungeon map\": turning one on turns the other off."] =
+                "La mappa in HD come il menu oggetti moderno: piani, teschio del boss e oggetti del labirinto. Con un oggetto su X è la terza pagina del menu.\n\nNon insieme alla mappa migliorata: accesa una, l'altra si spegne.",
             ["Progressive map"] = "Mappa progressiva",
             ["The map starts covered by clouds and is uncovered area by area as Link visits it."] =
                 "La mappa all'inizio è coperta dalle nuvole e si scopre un'area alla volta, man mano che Link la visita.",
@@ -508,8 +518,8 @@ namespace Zelda_3_Launcher
                 "Lanterna, bacchette, bombe e medaglioni bruciano o congelano cespugli, erba e acqua; una bomba fa esplodere le vicine. Con la pioggia niente fuoco e le bombe si spengono.",
             ["Fewer flashes during gameplay, like on Virtual Console."] =
                 "Meno lampeggiamenti durante il gioco come su Virtual Console.",
-            ["Fewer flashes during gameplay, like on GBA."] =
-                "Meno lampeggiamenti durante il gioco come su GBA.",
+            ["Fewer flashes like on GBA: no white strobing, the screen darkens gradually instead (Ether, Agahnim); hit enemies shake and turn grey instead of flashing; slower lightning."] =
+                "Meno lampeggiamenti come su GBA: niente lampi bianchi, lo schermo si scurisce piano (Etere, Agahnim); i nemici colpiti tremano e diventano grigi invece di lampeggiare; lampi più lenti.",
             ["Swords collect hearts and rupees, the stronger ones break signs and pots; arrows break pots, the hammer bushes and small rocks; the lamp and fire rod cut grass, the lamp flame hurts enemies."] =
                 "Le spade raccolgono cuori e rupie, le più forti rompono cartelli e vasi, le frecce i vasi, il martello cespugli e sassi; Lanterna e Bacchetta del Fuoco tagliano l'erba, la fiamma della Lanterna ferisce i nemici.",
             ["Enemy damage as on GBA"] = "Danni dei nemici come su GBA",
