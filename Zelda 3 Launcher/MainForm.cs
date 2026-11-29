@@ -11,7 +11,7 @@ namespace Zelda_3_Launcher
         private record RepoState(bool Exists, bool Online, int Behind, int Modified, string Sha, bool FastExe = false);
 
         private RepoState repoState = new(false, true, 0, 0, "");
-        private bool checking, building, running;
+        private bool checking, building, running, translating;
 
         public MainForm()
         {
@@ -70,7 +70,7 @@ namespace Zelda_3_Launcher
         // Testi e stato dei pulsanti secondo il repository e quello che sta succedendo
         private void UpdateTexts()
         {
-            bool busy = building || running;
+            bool busy = building || running || translating;
             launch.Text = Lang.T(running ? "Running..." : "Play");
             launch.Enabled = !busy && GameBuilt;
             settings.Text = Lang.T("Settings");
@@ -109,6 +109,11 @@ namespace Zelda_3_Launcher
                 build.Enabled = false;
             }
             if (building) build.Text = Lang.T("Building...");
+            if (translating)
+            {
+                build.Text = Lang.T("Updating the Italian translation...");
+                build.Enabled = false;
+            }
 
             if (ContainsFocus || ActiveControl == null) KeepFocus();
             status.Invalidate();
@@ -127,6 +132,67 @@ namespace Zelda_3_Launcher
             repoState = await Task.Run(() => ReadRepo(fetch));
             checking = false;
             UpdateTexts();
+            if (fetch && repoState.Online)
+                await UpdateItalianTranslation();
+        }
+
+        // La traduzione italiana sta in un repository a parte e cambia anche
+        // senza aggiornamenti del gioco: a ogni controllo si scarica e, se e'
+        // diversa da quella installata, si sostituisce e si ricompilano le
+        // lingue. Se la compilazione non riesce (per esempio il gioco e' aperto
+        // e tiene il file delle risorse) si rimette quella di prima, cosi' al
+        // prossimo avvio si riprova.
+        // Solo con l'italiano scelto per il gioco (Language = it in zelda3.ini)
+        private static bool ItalianSelected()
+        {
+            try
+            {
+                if (!File.Exists(IniFile.UserIni)) return false;
+                var ini = IniFile.Load(IniFile.UserIni);
+                return string.Equals(ini["General"]["Language"]?.Trim(), "it", StringComparison.OrdinalIgnoreCase);
+            }
+            catch { return false; }
+        }
+
+        private async Task UpdateItalianTranslation()
+        {
+            var assets = Path.Combine(Program.repoDir, "assets");
+            var local = Path.Combine(assets, "dialogue_it.txt");
+            if (!GameBuilt || !ItalianSelected() || !File.Exists(local) || !File.Exists(Path.Combine(assets, "font_it.png")))
+                return;
+            var remote = await Task.Run(SettingsWindow.DownloadItalianTranslation);
+            if (remote == null || building || running || translating)
+                return;
+            byte[] old;
+            try
+            {
+                old = File.ReadAllBytes(local);
+                if (old.AsSpan().SequenceEqual(remote))
+                    return;
+            }
+            catch { return; }
+
+            translating = true;
+            UpdateTexts();
+            try
+            {
+                var tmp = local + ".tmp";
+                File.WriteAllBytes(tmp, remote);
+                File.Move(tmp, local, true);
+                var langs = IniFile.AvailableLanguages();
+                if (langs.Length > 0 &&
+                    runProcess("cmd.exe", @"/C cd .\assets && .\python.exe restool.py --languages=" + string.Join(",", langs)))
+                    File.WriteAllBytes(local, old);
+            }
+            catch
+            {
+                try { File.WriteAllBytes(local, old); } catch { }
+            }
+            finally
+            {
+                translating = false;
+                UpdateTexts();
+            }
         }
 
         private static RepoState ReadRepo(bool fetch)

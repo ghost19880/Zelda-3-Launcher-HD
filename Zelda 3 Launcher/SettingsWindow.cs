@@ -669,7 +669,7 @@ namespace Zelda_3_Launcher
             // 0 sharp, 1 soft, 2 soft + black page, 3 soft + white page (CRT beam)
             comboLinear = Combo(image, "Linear Filtering", new[] { "Sharp", "Soft", "Black page", "White page (CRT)" },
                 "Sharp: crisp pixels. Soft: linear filter. Black page: less motion blur (OpenGL, 100 Hz or more). White page: tube TV look with scanlines (OpenGL); from 100 Hz also the Blur Busters CRT beam.");
-            mode7 = Toggle(image, "Enhanced Mode7", "Display the world map with higher resolution.");
+            mode7 = Toggle(image, "Enhanced Mode7", "Display the world map with higher resolution. With OpenGL also the Triforce and the crystals of the maidens are drawn sharp at the resolution of the window.");
             dimFlashes = Toggle(image, "Fewer flashes (VC)", "Fewer flashes during gameplay, like on Virtual Console.");
             dimFlashesGba = Toggle(image, "Fewer flashes (GBA)", "Fewer flashes like on GBA: no white strobing, the screen darkens gradually instead (Ether, Agahnim); hit enemies shake and turn grey instead of flashing; slower lightning.");
             // VC o GBA, non tutti e due
@@ -1869,24 +1869,39 @@ namespace Zelda_3_Launcher
             var tmp = destination + ".tmp";
             try
             {
-                var source = Program.ItalianTranslation;
-                if (source.StartsWith("http"))
-                {
-                    using var client = new HttpClient();
-                    var bytes = client.GetByteArrayAsync(source).Result;
-                    if (bytes.Length == 0) return;
-                    File.WriteAllBytes(tmp, bytes);
-                }
-                else if (File.Exists(source))
-                {
-                    File.Copy(source, tmp, true);
-                }
-                else return;
+                var bytes = DownloadItalianTranslation();
+                if (bytes == null) return;
+                File.WriteAllBytes(tmp, bytes);
                 File.Move(tmp, destination, true);
             }
             catch
             {
                 if (File.Exists(tmp)) File.Delete(tmp);
+            }
+        }
+
+        // La traduzione italiana attuale (da GitHub, o da un file locale se
+        // Program.ItalianTranslation e' un percorso); null senza connessione
+        internal static byte[]? DownloadItalianTranslation()
+        {
+            try
+            {
+                var source = Program.ItalianTranslation;
+                byte[] bytes;
+                if (source.StartsWith("http"))
+                {
+                    using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
+                    bytes = client.GetByteArrayAsync(source).Result;
+                }
+                else if (File.Exists(source))
+                    bytes = File.ReadAllBytes(source);
+                else
+                    return null;
+                return bytes.Length > 0 ? bytes : null;
+            }
+            catch
+            {
+                return null;
             }
         }
 
