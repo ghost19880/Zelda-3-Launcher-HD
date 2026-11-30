@@ -30,7 +30,14 @@ namespace Zelda_3_Launcher
         // Titolo e testo da mostrare in fondo alla finestra mentre si aspetta il tasto
         public Action<string, string>? Status;
         public bool Changed => touched;
-        public bool Capturing => capture != null;
+        // LT or RT has a keyboard key: the options for LT and RT work as with a
+        // controller that has them (Host_TriggersAvailable in the game)
+        public event Action? Lr2Changed;
+        public bool KeyboardLr2 => inputType == 0
+            ? View.LT.Key.Length > 0 || View.RT.Key.Length > 0
+            : (settings["KeyMap"]["LT"] ?? "").Length > 0 || (settings["KeyMap"]["RT"] ?? "").Length > 0;
+        public static bool HasKeyboardLr2(IniData ini) =>
+            (ini["KeyMap"]["LT"] ?? "").Trim().Length > 0 || (ini["KeyMap"]["RT"] ?? "").Trim().Length > 0;
 
         public KeyBindings()
         {
@@ -38,7 +45,23 @@ namespace Zelda_3_Launcher
             View.Input.SelectedIndexChanged += (s, e) => SwitchInput();
             View.AssignAll.Click += (s, e) => AssignAll();
             View.Defaults.Click += (s, e) => RestoreDefaults();
-            foreach (var chip in View.Chips) chip.Click += (s, e) => Start((KeyChip)s!);
+            foreach (var chip in View.Chips.Append(View.LT).Append(View.RT)) chip.Click += (s, e) => Start((KeyChip)s!);
+            // right click takes the key away from LT and RT (the only ones that
+            // may have none); on the controller it puts back the trigger
+            foreach (var chip in new[] { View.LT, View.RT })
+                chip.Cleared += (s, e) =>
+                {
+                    Cancel();
+                    touched = true;
+                    if (inputType == 1)
+                    {
+                        var trigger = s == View.LT ? "LT" : "RT";
+                        TakePadButton((KeyChip)s!, trigger);
+                        ((KeyChip)s!).Key = trigger;
+                        RefreshPadTriggers();
+                    }
+                    Lr2Changed?.Invoke();
+                };
             foreach (var chip in Commands) chip.Click += (s, e) => Start((KeyChip)s!);
             // Pausa senza modificatori: con Shift davanti e' la pausa che scurisce
             Pause.Modifiers = false;
@@ -62,6 +85,17 @@ namespace Zelda_3_Launcher
             View.Input.SelectedIndex = inputType;
             Load();
             loaded = true;
+        }
+
+        // A controller attached or detached while the window is open
+        // (SettingsWindow, WM_DEVICECHANGE): the Controller choice follows it,
+        // and the side shown is the one of the tab opened now
+        public void PadPlugged(bool connected)
+        {
+            if (!loaded || controller == null || connected == controller.connected) return;
+            controller.connected = connected;
+            View.Input.SetEnabled(1, connected);
+            View.Input.SelectedIndex = connected ? 1 : 0;  // SwitchInput
         }
 
         // Rilegge l'ini (dopo il ripristino delle impostazioni)
@@ -120,8 +154,53 @@ namespace Zelda_3_Launcher
         {
             var keys = (settings[PadKey]["Controls"] ?? "").Replace(" ", "").Split(",");
             for (int i = 0; i < View.Chips.Length; i++)
+            {
                 View.Chips[i].Key = i < keys.Length ? keys[i] : "";
+                View.Chips[i].PadButton = inputType == 1;
+            }
             if (inputType == 0 && View.Chips[4].Key.Contains("Shift")) View.Chips[4].Key = @"\";
+            // LT and RT: on the keyboard keys of KeyMap, none at first; on the
+            // controller buttons of GamepadMap, empty = the trigger itself
+            var k = settings[PadKey];
+            View.ShowTriggers(inputType == 1, (k["LT"] ?? "").Trim(), (k["RT"] ?? "").Trim());
+            if (inputType == 1) RefreshPadTriggers();
+        }
+
+        // Pad button names of zelda3.ini compared as the game does (Lb = L1)
+        private static string PadNorm(string b)
+        {
+            var s = b.Trim().ToLowerInvariant();
+            return s == "l1" ? "lb" : s == "r1" ? "rb" : s;
+        }
+
+        // Controller side: a button does one thing only. The one chosen last
+        // takes it and the box that had it is left without (zelda3.ini
+        // commands like HdMenu too); the game's Esc menu does the same
+        // (Config_SetPadButtonForCmd)
+        private void TakePadButton(KeyChip chip, string button)
+        {
+            var b = PadNorm(button);
+            foreach (var other in View.Chips.Append(View.LT).Append(View.RT))
+                if (other != chip && PadNorm(other.Key) == b) other.Key = "";
+            var map = settings["GamepadMap"];
+            foreach (var d in map.ToList())
+            {
+                if (d.KeyName.Equals("Controls", StringComparison.OrdinalIgnoreCase) ||
+                    d.KeyName.Equals("LT", StringComparison.OrdinalIgnoreCase) ||
+                    d.KeyName.Equals("RT", StringComparison.OrdinalIgnoreCase)) continue;
+                var parts = (d.Value ?? "").Split(',').Select(p => p.Trim()).Where(p => p.Length > 0).ToList();
+                if (parts.RemoveAll(p => PadNorm(p) == b) > 0) map[d.KeyName] = string.Join(", ", parts);
+            }
+        }
+
+        // LT/RT with no button: in the game it is the trigger, when no other
+        // box uses it (otherwise LT or RT is on no button)
+        private void RefreshPadTriggers()
+        {
+            foreach (var (chip, trigger) in new[] { (View.LT, "lt"), (View.RT, "rt") })
+                if (chip.Key.Length == 0 && !View.Chips.Append(View.LT).Append(View.RT).Any(c => PadNorm(c.Key) == trigger))
+                    chip.Key = trigger.ToUpperInvariant();
+            View.UpdateMissing();
         }
 
         // Le due serie di tasti (tastiera e controller) restano in memoria:
@@ -129,6 +208,17 @@ namespace Zelda_3_Launcher
         private void KeepPad()
         {
             settings[PadKey]["Controls"] = string.Join(", ", View.Chips.Select(c => c.Key));
+            if (inputType == 0)
+            {
+                settings["KeyMap"]["LT"] = View.LT.Key;
+                settings["KeyMap"]["RT"] = View.RT.Key;
+            }
+            else
+            {
+                // the trigger itself (or no button) is written as nothing
+                settings["GamepadMap"]["LT"] = PadNorm(View.LT.Key) == "lt" ? "" : View.LT.Key;
+                settings["GamepadMap"]["RT"] = PadNorm(View.RT.Key) == "rt" ? "" : View.RT.Key;
+            }
         }
 
         private void SwitchInput()
@@ -182,6 +272,7 @@ namespace Zelda_3_Launcher
             foreach (var option in backup["GamepadMap"]) settings["GamepadMap"][option.KeyName] = option.Value;
             ShowAll();
             touched = true;
+            Lr2Changed?.Invoke();
         }
 
         //
@@ -204,7 +295,7 @@ namespace Zelda_3_Launcher
 
         private void Start(KeyChip chip)
         {
-            if (assigning) return;
+            if (assigning || chip.Fixed) return;
             _ = Capture(chip);
         }
 
@@ -245,6 +336,7 @@ namespace Zelda_3_Launcher
             c.Chip.Waiting = 0;
             c.Chip.Key = key ?? c.Original;
             View.Hot = null;
+            if (c.Chip == View.LT || c.Chip == View.RT) Lr2Changed?.Invoke();
             Status?.Invoke("", Lang.T("Click a box and press the key or button to assign. Hover over an item for details."));
             c.Done.TrySetResult();
         }
@@ -267,7 +359,7 @@ namespace Zelda_3_Launcher
                 if (ev.type == SDL.SDL_EventType.SDL_CONTROLLERBUTTONDOWN)
                 {
                     var name = MyController.ConvertButtonID(ev.cbutton.button);
-                    if (name != null) { Finish(name); return; }
+                    if (name != null) { FinishPad(c, name); return; }
                 }
                 else if (ev.type == SDL.SDL_EventType.SDL_CONTROLLERAXISMOTION)
                 {
@@ -279,18 +371,31 @@ namespace Zelda_3_Launcher
                     if (axis == SDL.SDL_GameControllerAxis.SDL_CONTROLLER_AXIS_TRIGGERLEFT)
                     {
                         if (value > kTriggerPressed) c.LeftTrigger = true;
-                        else if (value < kTriggerReleased && c.LeftTrigger) { Finish("L2"); return; }
+                        else if (value < kTriggerReleased && c.LeftTrigger) { FinishPad(c, "LT"); return; }
                     }
                     else if (axis == SDL.SDL_GameControllerAxis.SDL_CONTROLLER_AXIS_TRIGGERRIGHT)
                     {
                         if (value > kTriggerPressed) c.RightTrigger = true;
-                        else if (value < kTriggerReleased && c.RightTrigger) { Finish("R2"); return; }
+                        else if (value < kTriggerReleased && c.RightTrigger) { FinishPad(c, "RT"); return; }
                     }
                 }
             }
             double left = (c.Stop - DateTime.Now).TotalSeconds;
             if (left <= 0) Finish(null);
             else c.Chip.Waiting = (float)(left / kWait);
+        }
+
+        // A controller button pressed: on the controller side it moves to this box
+        private void FinishPad(Pending c, string name)
+        {
+            bool pad = inputType == 1 && !c.Chip.Command;
+            if (pad) TakePadButton(c.Chip, name);
+            Finish(name);
+            if (pad)
+            {
+                RefreshPadTriggers();
+                Lr2Changed?.Invoke();
+            }
         }
 
         // La tastiera: la finestra passa qui i tasti mentre si aspetta
@@ -327,9 +432,55 @@ namespace Zelda_3_Launcher
                 result = FormatKeyInput(key.Value, mod);
             }
             else result = FormatKeyInput(key.Value);
+            // One keyboard key, one command: in the game a key on two commands
+            // works only for the first one (KeyMapHash_Add), so it is refused
+            // (Pause also takes Shift+ its key, the dimmed pause)
+            var owner = result == null ? null : KeyOwner(c.Chip, result) ?? (c.Chip == Pause ? KeyOwner(c.Chip, "Shift+" + result) : null);
+            if (owner != null)
+            {
+                Lang.Show(Lang.Italian ? "Il tasto " + result + " è già usato da " + owner + ".\n\nResta il tasto di prima: togli prima il tasto all'altro comando."
+                    : "The " + result + " key is already used by " + owner + ".\n\nThe previous key stays: take the key away from the other command first.",
+                    "Key already used", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                result = null;
+            }
             // tasto rifiutato: resta quello di prima
             Finish(result);
             return true;
+        }
+
+        // KeyMap entries the boxes of this page show (the rest are only in zelda3.ini)
+        private static readonly HashSet<string> kShownKeys = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "Controls", "LT", "RT", "CheatLife", "CheatKeys", "CheatWalkThroughWalls", "CheatKillLink", "StopReplay",
+            "Reset", "Turbo", "ReplayTurbo", "WindowBigger", "WindowSmaller", "VolumeUp", "VolumeDown",
+            "ToggleRenderer", "DisplayPerf", "Rewind", "Pause", "PauseDimmed",
+        };
+
+        // Who already has this keyboard key, other than the box being set: a
+        // box of the page or a command of zelda3.ini. Null when it is free.
+        // Ctrl/Shift/Alt make a different key (k and Ctrl+k are two keys)
+        private string? KeyOwner(KeyChip chip, string key)
+        {
+            bool Same(string? a) => (a ?? "").Trim().Equals(key, StringComparison.OrdinalIgnoreCase);
+            var k = settings["KeyMap"];
+            // the 12 buttons and LT/RT: the boxes on the keyboard side, from
+            // the ini on the controller side
+            var controls = inputType == 0 ? View.Chips.Select(c => c.Key).ToArray()
+                : (k["Controls"] ?? "").Split(',');
+            for (int i = 0; i < controls.Length && i < ControllerView.Names.Length; i++)
+                if ((inputType != 0 || View.Chips[i] != chip) && Same(controls[i]))
+                    return Lang.T(ControllerView.Names[i]);
+            foreach (var (t, name) in new[] { (View.LT, "LT"), (View.RT, "RT") })
+                if ((inputType == 0 ? t != chip && Same(t.Key) : Same(k[name])))
+                    return name;
+            // commands; Pause is two keys, the one of the box and Shift+ it
+            foreach (var cmd in Commands)
+                if (cmd != chip && (Same(cmd.Key) || (cmd == Pause && cmd.Key.Length > 0 && Same("Shift+" + cmd.Key))))
+                    return Lang.T(cmd.Caption);
+            foreach (var d in k)
+                if (!kShownKeys.Contains(d.KeyName) && (d.Value ?? "").Split(',').Any(v => Same(v)))
+                    return d.KeyName;
+            return null;
         }
 
         private static bool IsModifier(SDL.SDL_Keycode key) =>
@@ -493,8 +644,9 @@ namespace Zelda_3_Launcher
             View.AssignAll.Text = Lang.T("Stop");
             try
             {
-                foreach (var chip in View.Chips.Concat(Commands))
+                foreach (var chip in View.Chips.Append(View.LT).Append(View.RT).Concat(Commands))
                 {
+                    if (chip.Fixed || !chip.Visible) continue;
                     if (stopAssign) break;
                     var wait = Capture(chip);
                     // Capture annulla l'attesa precedente e con lei la serie: si riparte
@@ -505,7 +657,7 @@ namespace Zelda_3_Launcher
             finally
             {
                 assigning = false;
-                View.AssignAll.Text = Lang.T("Assign All");
+                View.AssignAll.Text = Lang.T("Assign all");
             }
         }
     }
@@ -523,6 +675,25 @@ namespace Zelda_3_Launcher
         // Comando del gioco (non un pulsante del controller) e se accetta Ctrl/Shift/Alt
         public bool Command { get; set; }
         public bool Modifiers { get; set; } = true;
+        // Right click takes the key away (only boxes that may stay empty)
+        public bool Clearable { get; set; }
+        public event EventHandler? Cleared;
+        protected override void OnMouseUp(MouseEventArgs e)
+        {
+            if (e.Button == MouseButtons.Right && Clearable && !fixedKey && waiting == 0 && key.Length > 0)
+            {
+                Key = "";
+                Cleared?.Invoke(this, EventArgs.Empty);
+            }
+            base.OnMouseUp(e);
+        }
+        // The key is a pad button of zelda3.ini: shown with the name written on
+        // the connected controller (Lb = LB, L1 or L)
+        public bool PadButton { get; set; }
+        // LT/RT on a controller without triggers (SNES-style): shown faint
+        // Only shows a button that can't be changed (LT and RT): no click
+        private bool fixedKey;
+        public bool Fixed { get => fixedKey; set { fixedKey = value; Cursor = value ? Cursors.Default : Cursors.Hand; TabStop = !value; SetStyle(ControlStyles.Selectable, !value); Invalidate(); } }
         // 0 = fermo; altrimenti il tempo che resta (1 -> 0)
         public float Waiting { get => waiting; set { waiting = value; Invalidate(); Parent?.Invalidate(); } }
         public bool Hot => hover || waiting > 0;
@@ -542,7 +713,7 @@ namespace Zelda_3_Launcher
         protected override void OnGotFocus(EventArgs e) { Invalidate(); base.OnGotFocus(e); }
         protected override void OnLostFocus(EventArgs e) { Invalidate(); base.OnLostFocus(e); }
         protected override void OnEnabledChanged(EventArgs e) { Invalidate(); base.OnEnabledChanged(e); }
-        protected override void OnMouseDown(MouseEventArgs e) { Focus(); base.OnMouseDown(e); }
+        protected override void OnMouseDown(MouseEventArgs e) { if (!fixedKey) Focus(); base.OnMouseDown(e); }
 
         protected override void OnKeyDown(KeyEventArgs e)
         {
@@ -561,7 +732,7 @@ namespace Zelda_3_Launcher
             Theme.Smooth(g);
             var r = new RectangleF(0.5f, 0.5f, Width - 2, Height - 2);
             bool wait = waiting > 0;
-            Theme.FillRound(g, !Enabled ? Theme.Deep : wait ? Theme.Deep : hover ? Theme.Hover : Theme.Input, r, 7);
+            Theme.FillRound(g, !Enabled || fixedKey ? Theme.Deep : wait ? Theme.Deep : hover ? Theme.Hover : Theme.Input, r, 7);
             if (wait)
             {
                 Theme.DrawRound(g, Theme.Accent, r, 7);
@@ -572,8 +743,8 @@ namespace Zelda_3_Launcher
             }
             else if (Focused && ShowFocusCues)
                 Theme.DrawRound(g, Theme.AccentLight, r, 7);
-            string text = wait ? Lang.T("Press...") : key.Length > 0 ? Shown(key, Font, Width - 8) : "—";
-            var color = !Enabled ? Theme.Faint : wait ? Theme.AccentLight : key.Length > 0 ? Theme.Text : Theme.Faint;
+            string text = wait ? Lang.T("Press...") : key.Length > 0 ? (PadButton ? MyController.PadLabel(key) : Shown(key)) : "—";
+            var color = !Enabled ? Theme.Faint : fixedKey ? Theme.Muted : wait ? Theme.AccentLight : key.Length > 0 ? Theme.Text : Theme.Faint;
             TextRenderer.DrawText(g, text, wait ? Theme.Body : Font, new Rectangle(4, 0, Width - 8, Height - 1), color,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
         }
@@ -589,7 +760,7 @@ namespace Zelda_3_Launcher
             ["Return"] = "Invio", ["Up"] = "F. su", ["Down"] = "F. giù", ["Left"] = "F. sinistra", ["Right"] = "F. destra",
         };
 
-        public static string Shown(string key, Font font, int width)
+        public static string Shown(string key)
         {
             if (!Lang.Italian) return key;
             int plus = key.LastIndexOf('+', key.Length - 2 < 0 ? 0 : key.Length - 2);
@@ -600,10 +771,10 @@ namespace Zelda_3_Launcher
 
     // Il controller disegnato, con le caselle dei 12 pulsanti ai lati
     // collegate al pulsante da una linea; sopra la scelta tastiera/controller
-    internal class ControllerView : Control
+    internal partial class ControllerView : Control
     {
         public readonly Segmented Input = new(new[] { "Keyboard", "Controller" }) { Width = 230 };
-        public readonly FlatButton AssignAll = new() { Text = "Assign All", Width = 150, Height = 30 };
+        public readonly FlatButton AssignAll = new() { Text = "Assign all", Width = 150, Height = 30 };
         public readonly FlatButton Defaults = new() { Text = "Default keys", Width = 150, Height = 30 };
 
         // Nell'ordine di zelda3.ini: su, giu', sinistra, destra, select, start, A, B, X, Y, L, R
@@ -614,7 +785,16 @@ namespace Zelda_3_Launcher
         private static readonly int[] kLeft = { 10, 0, 2, 3, 1, 4 };
         private static readonly int[] kRight = { 11, 8, 9, 6, 7, 5 };
 
-        private const int kTop = 48, kPadW = 440, kRow = 42, kGap = 34;
+        // LT and RT are not on the SNES controller: floating above L and R.
+        // On the controller the box only shows them (in the game they are
+        // fixed: L and R that never hold items, see HandleGamepadInput); on
+        // the keyboard they are the LT and RT keys of KeyMap
+        public readonly KeyChip LT = new(), RT = new();
+        private KeyChip[] Triggers => new[] { LT, RT };
+
+        private const int kTop = 90, kPadW = 440, kRow = 42, kGap = 34;
+        // LT and RT floating above L and R: left edge, top, size (in the drawing)
+        private const float kTrigX = 60, kTrigY = -14, kTrigW = 60, kTrigH = 28;
         private KeyChip? hot;
         // Colours of the buttons as in the game (HdHud_ButtonColor): the North
         // American controller with English (US), French (CA) and Redux
@@ -636,6 +816,40 @@ namespace Zelda_3_Launcher
                 Chips[i].Width = 104;
                 Controls.Add(Chips[i]);
             }
+            foreach (var (chip, name) in new[] { (LT, "LT"), (RT, "RT") })
+            {
+                chip.Caption = name;
+                chip.Width = 104;
+                chip.Clearable = true;
+                Controls.Add(chip);
+            }
+        }
+
+        // LT and RT: buttons of the controller (the triggers at first) or keys
+        // of the keyboard (none at first)
+        public void ShowTriggers(bool pad, string lt, string rt)
+        {
+            padMode = pad;
+            Invalidate();
+            LT.PadButton = RT.PadButton = pad;
+            LT.Key = lt;
+            RT.Key = rt;
+            UpdateMissing();
+        }
+
+        // A controller without LT and RT (SNES-style) cannot have them: on the
+        // Controller side no boxes and no triggers on the drawing
+        private bool NoTriggers => padMode && triggersMissing;
+        public void UpdateMissing() => LT.Visible = RT.Visible = !NoTriggers;
+
+        // The connected controller has no LT and RT (SNES-style). Also repaints
+        // the names of the connected controller (MyController.Shown)
+        private bool triggersMissing;
+        public void SetConnectedPad(bool missing)
+        {
+            triggersMissing = missing;
+            UpdateMissing();
+            Invalidate(true);
         }
 
         private int PadLeft => (Width - kPadW) / 2;
@@ -652,12 +866,14 @@ namespace Zelda_3_Launcher
                 Chips[kLeft[row]].Location = new Point(x0 - kGap - Chips[kLeft[row]].Width, y);
                 Chips[kRight[row]].Location = new Point(x0 + kPadW + kGap, y);
             }
+            LT.Location = new Point(x0 - kGap - LT.Width, kTop + 6 - kRow);
+            RT.Location = new Point(x0 + kPadW + kGap, kTop + 6 - kRow);
             base.OnLayout(e);
         }
 
         // Punto del pulsante a cui arriva la linea, nel disegno (440 x 236), e il
         // raggio del pulsante: la linea passa sotto e il puntino resta sul bordo
-        private static (PointF at, float radius) Anchor(int i) => i switch
+        private static (PointF at, float radius) ButtonAnchor(int i) => i switch
         {
             0 => (new(91, 103), 0),     // su
             1 => (new(91, 157), 0),     // giu'
@@ -695,11 +911,24 @@ namespace Zelda_3_Launcher
         private const float kLX = 91, kRX = 339, kCY = 130, kBR = 91;
         private const float kDpadX = kLX, kPlateX = kRX, kBtn = 16.5f, kBtnDX = 41, kBtnDY = 31.5f;
 
+        // Controller side with a modern controller connected (it has LT and RT):
+        // its own drawing (Xbox, PlayStation or Switch Pro) instead of the SNES one
+        private bool padMode;
+        // Keyboard: the Switch Pro drawing (A B X Y where the SNES has them,
+        // and LT/RT as triggers); the SNES drawing only for an SNES-style pad
+        private MyController.Family Modern =>
+            !padMode ? MyController.Family.Nintendo : !triggersMissing ? MyController.Shown : MyController.Family.None;
+
         protected override void OnPaint(PaintEventArgs e)
         {
             var g = e.Graphics;
             g.Clear(BackColor);
             Theme.Smooth(g);
+            if (Modern != MyController.Family.None)
+            {
+                PaintModern(g, Modern);
+                return;
+            }
             float ox = PadLeft, oy = kTop;
             PointF P(float x, float y) => new(ox + x, oy + y);
             RectangleF R(float x, float y, float w, float h) => new(ox + x, oy + y, w, h);
@@ -760,6 +989,31 @@ namespace Zelda_3_Launcher
                 g.FillPath(b, path);
                 using var pen = new Pen(kBodyEdge, 1.5f) { LineJoin = LineJoin.Round };
                 g.DrawPath(pen, path);
+            }
+            // LT and RT floating above L and R, shaped as a trigger: rounded
+            // on the side away from the controller (the top), almost square
+            // towards it, the name printed inside
+            void Trigger(float x, string name)
+            {
+                const float rt = 13, rb = 5;
+                using var path = new GraphicsPath();
+                var r = R(x, kTrigY, kTrigW, kTrigH);
+                path.AddArc(r.Left, r.Top, 2 * rt, 2 * rt, 180, 90);
+                path.AddArc(r.Right - 2 * rt, r.Top, 2 * rt, 2 * rt, 270, 90);
+                path.AddArc(r.Right - 2 * rb, r.Bottom - 2 * rb, 2 * rb, 2 * rb, 0, 90);
+                path.AddArc(r.Left, r.Bottom - 2 * rb, 2 * rb, 2 * rb, 90, 90);
+                path.CloseFigure();
+                using var fill = new LinearGradientBrush(r, kBodyTop, kShoulder, 90f);
+                g.FillPath(fill, path);
+                using var pen = new Pen(kBodyEdge, 1.5f) { LineJoin = LineJoin.Round };
+                g.DrawPath(pen, path);
+                TextRenderer.DrawText(g, name, Theme.Bold, Rectangle.Round(r), kPrint,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+            }
+            if (!NoTriggers)
+            {
+                Trigger(kTrigX, MyController.PadLabel("LT"));
+                Trigger(kPadW - kTrigX - kTrigW, MyController.PadLabel("RT"));
             }
             Shoulder(kLX, kCY, true, kLX + 51);
             Shoulder(kRX, kCY, false, kRX - 51);
@@ -845,7 +1099,7 @@ namespace Zelda_3_Launcher
                 foreach (var (i, left) in new[] { (kLeft[row], true), (kRight[row], false) })
                 {
                     var chip = Chips[i];
-                    var (a, radius) = Anchor(i);
+                    var (a, radius) = ButtonAnchor(i);
                     var center = P(a.X, a.Y);
                     var start = new PointF(left ? chip.Right + 2 : chip.Left - 2, chip.Top + chip.Height / 2f);
                     var elbow = new PointF(left ? ox + 14 : ox + kPadW - 14, start.Y);
@@ -854,11 +1108,15 @@ namespace Zelda_3_Launcher
                     bool lit = chip == hot || chip.Hot;
                     // light line on a dark border: it stands out both on the
                     // dark page and on the grey controller
-                    var line = new[] { start, elbow, ends[i] };
-                    using (var under = new Pen(Theme.Back, lit ? 4f : 3f) { LineJoin = LineJoin.Round })
-                        g.DrawLines(under, line);
-                    using var pen = new Pen(lit ? Theme.Accent : Theme.Muted, lit ? 1.6f : 1.2f) { LineJoin = LineJoin.Round };
-                    g.DrawLines(pen, line);
+                    // on the controller side a box left with no button has no line
+                    if (!padMode || chip.Key.Length > 0)
+                    {
+                        var line = new[] { start, elbow, ends[i] };
+                        using (var under = new Pen(Theme.Back, lit ? 4f : 3f) { LineJoin = LineJoin.Round })
+                            g.DrawLines(under, line);
+                        using var pen = new Pen(lit ? Theme.Accent : Theme.Muted, lit ? 1.6f : 1.2f) { LineJoin = LineJoin.Round };
+                        g.DrawLines(pen, line);
+                    }
 
                     var text = Lang.T(Names[i]);
                     var size = TextRenderer.MeasureText(text, Theme.Body);
@@ -866,6 +1124,30 @@ namespace Zelda_3_Launcher
                         : new Point(chip.Right + 10, chip.Top + (chip.Height - size.Height) / 2);
                     TextRenderer.DrawText(g, text, Theme.Body, at, lit ? Theme.Text : Theme.Muted);
                 }
+            }
+
+            // LT and RT: to the middle of the floating band
+            var trigEnds = new PointF[2];
+            for (int t = 0; t < 2 && !NoTriggers; t++)
+            {
+                var chip = Triggers[t];
+                bool left = t == 0;
+                // to the outer side of the trigger, off the printed name
+                var a = left ? P(kTrigX, kTrigY + kTrigH / 2) : P(kPadW - kTrigX, kTrigY + kTrigH / 2);
+                var start = new PointF(left ? chip.Right + 2 : chip.Left - 2, chip.Top + chip.Height / 2f);
+                var elbow = new PointF(left ? ox + 14 : ox + kPadW - 14, start.Y);
+                trigEnds[t] = a;
+                bool lit = chip == hot || chip.Hot;
+                var line = new[] { start, elbow, a };
+                using (var under = new Pen(Theme.Back, lit ? 4f : 3f) { LineJoin = LineJoin.Round })
+                    g.DrawLines(under, line);
+                using var pen = new Pen(lit ? Theme.Accent : Theme.Muted, lit ? 1.6f : 1.2f) { LineJoin = LineJoin.Round };
+                g.DrawLines(pen, line);
+                var text = chip.Caption;
+                var size = TextRenderer.MeasureText(text, Theme.Body);
+                var at = left ? new Point(chip.Left - 10 - size.Width, chip.Top + (chip.Height - size.Height) / 2)
+                    : new Point(chip.Right + 10, chip.Top + (chip.Height - size.Height) / 2);
+                TextRenderer.DrawText(g, text, Theme.Body, at, lit ? Theme.Text : Theme.Muted);
             }
 
             // A B X Y with the colours of the game for the chosen language, a
@@ -915,11 +1197,20 @@ namespace Zelda_3_Launcher
             // Puntini in cima a tutto
             for (int i = 0; i < Chips.Length; i++)
             {
+                if (padMode && Chips[i].Key.Length == 0) continue;
                 bool lit = Chips[i] == hot || Chips[i].Hot;
                 using var dot = new SolidBrush(lit ? Theme.AccentLight : Theme.Text);
                 using var ring = new Pen(Theme.Back, 1.5f);
                 g.FillEllipse(dot, ends[i].X - 3.5f, ends[i].Y - 3.5f, 7, 7);
                 g.DrawEllipse(ring, ends[i].X - 3.5f, ends[i].Y - 3.5f, 7, 7);
+            }
+            for (int t = 0; t < 2 && !NoTriggers; t++)
+            {
+                bool lit = Triggers[t] == hot || Triggers[t].Hot;
+                using var dot = new SolidBrush(lit ? Theme.AccentLight : Theme.Text);
+                using var ring = new Pen(Theme.Back, 1.5f);
+                g.FillEllipse(dot, trigEnds[t].X - 3.5f, trigEnds[t].Y - 3.5f, 7, 7);
+                g.DrawEllipse(ring, trigEnds[t].X - 3.5f, trigEnds[t].Y - 3.5f, 7, 7);
             }
         }
     }

@@ -58,11 +58,8 @@ namespace Zelda_3_Launcher
         public static DialogResult Show(string text, string caption, MessageBoxButtons b, MessageBoxIcon i, MessageBoxDefaultButton d) => DarkMessage.Show(M(text), T(caption), b, i, d);
 
         // Testo originale (inglese) dei controlli, per poter tornare all'inglese
-        // e per il codice che riconosce le scelte dal testo dei pulsanti
         private class Original { public string Text = ""; public string? Tip; }
         private static readonly ConditionalWeakTable<Control, Original> originals = new();
-
-        public static string OrigText(this Control c) => originals.TryGetValue(c, out var o) ? o.Text : c.Text;
 
         // Traduce (o riporta in inglese) un form e tutti i suoi controlli
         public static void Apply(Control root, ToolTip? tip)
@@ -145,19 +142,21 @@ namespace Zelda_3_Launcher
             ["X button for items"] = "Tasto X per gli strumenti",
             ["Switch items with L and R"] = "Cambio strumenti con L e R",
             ["L and R buttons for items"] = "Tasti L e R per gli strumenti",
-            ["Limit L/R Switch to First 4 Items"] = "L/R solo sui primi 4 strumenti",
-            ["Allow Turning While Dashing"] = "Sterzata durante la corsa",
-            ["Mirror Teleports to Dark World"] = "Specchio verso il Mondo delle Tenebre",
+            ["Limit L/R switch to first 4 items"] = "L/R solo sui primi 4 strumenti",
+            ["Switch items with LT and RT"] = "Cambio strumenti con LT e RT",
+            ["Limit LT/RT switch to first 4 items"] = "LT/RT solo sui primi 4 strumenti",
+            ["Allow turning while dashing"] = "Sterzata durante la corsa",
+            ["Mirror teleports to Dark World"] = "Specchio verso il Mondo delle Tenebre",
             ["Collect Items w/ Sword"] = "Raccogli strumenti con la spada",
             ["Break Pots w/ Sword"] = "Rompi vasi con la spada",
-            ["Disable Low Heart Beep"] = "Niente bip con pochi cuori",
+            ["Disable low heart beep"] = "Niente bip con pochi cuori",
             ["Save hearts and magic state"] = "Salva stato cuori e magia",
-            ["Skip Intro w/ Keypress"] = "Salta intro con un tasto",
-            ["Indicate Max Resources"] = "Evidenzia risorse al massimo",
-            ["More Active Bombs"] = "Più bombe attive",
-            ["Larger Wallet"] = "Borsa più grande",
-            ["Miscellaneous Minor Fixes"] = "Correzioni minori varie",
-            ["Game Changing Bug Fixes"] = "Correzioni maggiori",
+            ["Skip intro with a key"] = "Salta intro con un tasto",
+            ["Indicate max resources"] = "Evidenzia risorse al massimo",
+            ["More active bombs"] = "Più bombe attive",
+            ["Larger wallet"] = "Borsa più grande",
+            ["Miscellaneous minor fixes"] = "Correzioni minori varie",
+            ["Game changing bug fixes"] = "Correzioni maggiori",
             ["Various GBA fixes"] = "Correzioni varie GBA",
             ["Various bug fixes from the GBA version."] = "Correzioni errori vari derivati dalla versione GBA.",
             ["Enchanted rocks"] = "Rocce incantate",
@@ -175,18 +174,18 @@ namespace Zelda_3_Launcher
             ["Adds a ninth point to the bird travel map: the eastern summit of Death Mountain, on the plateau with the pegs above Turtle Rock."] =
                 "Aggiunge un nono punto alla mappa del volo con l'uccello: la cima a est del Monte Morte, sulla piattaforma dei pioli sopra la Rocca Tartaruga.",
             ["Autosave"] = "Autosalva",
-            ["Performance in Title"] = "Prestazioni nel titolo",
-            ["Unchanged Sprites"] = "Sprite invariati",
+            ["Performance in title"] = "Prestazioni nel titolo",
+            ["Unchanged sprites"] = "Sprite invariati",
             ["Extend Y"] = "Estendi Y",
-            ["Disable Frame Delay"] = "No ritardo frame",
-            ["No Visual Fixes"] = "Senza correzioni",
+            ["Disable frame delay"] = "Niente ritardo dei frame",
+            ["No visual fixes"] = "Niente correzioni grafiche",
             ["Aspect Ratio"] = "Proporzioni",
             ["Normal (4:3)"] = "Normale (4:3)",
             ["Widescreen (16:9)"] = "Panoramico (16:9)",
             ["Steam Deck (16:10)"] = "Steam Deck (16:10)",
             ["Laptop / tablet (3:2)"] = "Portatile / tablet (3:2)",
             ["Ultrawide (18:9)"] = "Ultrapanoramico (18:9)",
-            ["Window Size"] = "Dimensione finestra",
+            ["Window size"] = "Dimensione finestra",
             ["Auto"] = "Automatica",
             ["Custom"] = "Personalizzata",
             ["Fullscreen Mode"] = "Schermo intero",
@@ -194,19 +193,19 @@ namespace Zelda_3_Launcher
             ["Borderless Fullscreen"] = "Schermo intero senza bordi",
             ["Fullscreen"] = "Schermo intero esclusivo",
             ["Optimized SNES PPU"] = "PPU SNES ottimizzata",
-            ["No Sprite Limit"] = "No limite sprite",
-            ["Linear Filtering"] = "Filtro lineare",
+            ["No sprite limit"] = "Niente limite degli sprite",
+            ["Linear filtering"] = "Filtro lineare",
             ["Enhanced Mode7"] = "Mode7 migliorato",
             ["Stretch"] = "Allarga",
             ["Fewer flashes (VC)"] = "Meno flash VC",
             ["Fewer flashes (GBA)"] = "Meno flash GBA",
             ["Render Method:"] = "Rendering:",
             ["Window Scaling:"] = "Scala finestra:",
-            ["Custom Link Sprites"] = "Sprite di Link personalizzati",
+            ["Custom Link sprites"] = "Sprite di Link personalizzati",
             ["Custom Sprite Downloads"] = "Scarica sprite",
-            ["Use GLSL Shader"] = "Usa shader GLSL",
+            ["Use GLSL shader"] = "Usa shader GLSL",
             ["Suggested Shaders"] = "Shader consigliati",
-            ["Enable Audio"] = "Attiva audio",
+            ["Enable audio"] = "Attiva audio",
             ["Audio Channels"] = "Canali audio",
             ["Stereo"] = "Stereo",
             ["Mono"] = "Mono",
@@ -216,12 +215,13 @@ namespace Zelda_3_Launcher
             ["MSU Settings"] = "Impostazioni MSU",
             ["Resume MSU"] = "Riprendi MSU",
             ["MSU Volume:"] = "Volume MSU:",
-            ["MSU Version"] = "Versione MSU",
+            ["MSU version"] = "Versione MSU",
             ["MSU Directory:"] = "Cartella MSU:",
             ["Copying MSU Files..."] = "Copia dei file MSU...",
 
             // Suggerimenti delle impostazioni
             ["Limit the items you will cycle through to just the first four items."] = "Con L e R scorri solo i primi quattro strumenti.",
+            ["Limit the items you will cycle through with LT and RT to just the first four items."] = "Con LT e RT scorri solo i primi quattro strumenti.",
             ["Allows you to turn when dashing with the Pegasus Boots, as in Ancient Stone Tablets."] = "Puoi cambiare direzione mentre corri con i Calzari di Pegaso come su Ancient Stone Tablets.",
             ["Magic Mirror works in both directions."] = "Lo Specchio Magico funziona in entrambe le direzioni.",
             ["You can collect items with your sword from a distance"] = "Puoi raccogliere strumenti a distanza con la spada",
@@ -318,22 +318,22 @@ namespace Zelda_3_Launcher
 
             // Tasti
             ["Keymapper Utility"] = "Assegnazione tasti",
-            ["Input Type"] = "Input",
+            ["Input type"] = "Input",
             ["Keyboard"] = "Tastiera",
             ["Controller"] = "Controller",
-            ["Assign All Input"] = "Assegna tutti i tasti",
-            ["Assign All"] = "Assegna tutti",
+            ["Assign all Input"] = "Assegna tutti i tasti",
+            ["Assign all"] = "Assegna tutti",
             ["Cheats"] = "Trucchi",
-            ["Give One Key:"] = "Dai una chiave:",
+            ["Give one key:"] = "Dai una chiave:",
             ["Turbo:"] = "Turbo:",
             ["No Clip:"] = "No clip:",
             ["Restore Health:"] = "Ripristina salute:",
             ["Game Functions"] = "Funzioni di gioco",
-            ["Volume Down:"] = "Volume giù:",
-            ["Volume Up:"] = "Volume su:",
-            ["Decrease Window Size:"] = "Riduci finestra:",
-            ["Increase Window Size:"] = "Ingrandisci finestra:",
-            ["Dim When Paused"] = "Scurisci in pausa",
+            ["Volume down:"] = "Volume giù:",
+            ["Volume up:"] = "Volume su:",
+            ["Decrease window size:"] = "Riduci finestra:",
+            ["Increase window size:"] = "Ingrandisci finestra:",
+            ["Dim when paused"] = "Scurisci in pausa",
             ["Controller rumble"] = "Vibrazione del controller",
             ["Vibrates the controller as in Four Swords Adventures: bombs, damage, Pegasus Boots crashes, landings, hammer, medallions, boss defeats. Choosing a strength gives a test rumble."] = "Fa vibrare il controller come in Four Swords Adventures: bombe, danni, schianti con i Calzari di Pegaso, atterraggi, martello, medaglioni, boss sconfitti. Scegliendo una forza il controller vibra per prova.",
             ["Pause:"] = "Pausa:",
@@ -342,13 +342,13 @@ namespace Zelda_3_Launcher
                 "Finché tieni premuto il tasto il gioco torna indietro nel tempo, come negli emulatori, fino a un minuto; lasciato il tasto riprende da lì.",
             ["Reset:"] = "Reset:",
             ["Replays"] = "Replay",
-            ["Replay Controls"] = "Comandi dei replay",
+            ["Replay controls"] = "Comandi dei replay",
             ["The game has an integrated replay and savestate system; its controls are listed here."] =
                 "Il gioco ha un sistema integrato di replay e salvataggi rapidi; qui sono elencati i comandi.",
-            ["Toggle Replay Speed:"] = "Velocità replay:",
-            ["Stop Replay:"] = "Ferma replay:",
+            ["Toggle replay speed:"] = "Velocità replay:",
+            ["Stop replay:"] = "Ferma replay:",
             ["Performance"] = "Prestazioni",
-            ["Toggle Renderer:"] = "Cambia renderer:",
+            ["Toggle renderer:"] = "Cambia renderer:",
             ["ToggleFPS:"] = "Mostra FPS:",
             ["Set each input sequentially (hit ESC to skip to the next input)."] = "Assegna i tasti uno dopo l'altro (ESC passa al successivo).",
             ["Select the input type you want to configure"] = "Scegli il tipo di comando da configurare",
@@ -374,20 +374,20 @@ namespace Zelda_3_Launcher
             ["Left"] = "Sinistra",
             ["Right"] = "Destra",
             ["Pause"] = "Pausa",
-            ["Increase Window Size"] = "Ingrandisci finestra",
-            ["Decrease Window Size"] = "Riduci finestra",
-            ["Volume Up"] = "Volume su",
-            ["Volume Down"] = "Volume giù",
+            ["Increase window size"] = "Ingrandisci finestra",
+            ["Decrease window size"] = "Riduci finestra",
+            ["Volume up"] = "Volume su",
+            ["Volume down"] = "Volume giù",
             ["Restore Health"] = "Ripristina salute",
             ["One Key"] = "Una chiave",
             ["No Clip"] = "Attraversa muri",
-            ["Toggle Replay Speed"] = "Velocità replay",
-            ["Stop Replay"] = "Ferma replay",
-            ["Toggle Renderer"] = "Cambia renderer",
+            ["Toggle replay speed"] = "Velocità replay",
+            ["Stop replay"] = "Ferma replay",
+            ["Toggle renderer"] = "Cambia renderer",
             ["Toggle FPS"] = "Mostra FPS",
-            ["Reset Game"] = "Riavvia il gioco",
+            ["Reset game"] = "Riavvia il gioco",
             ["Default keys"] = "Tasti predefiniti",
-            ["Give One Key"] = "Dai una chiave",
+            ["Give one key"] = "Dai una chiave",
             ["Stop"] = "Ferma",
             ["Press..."] = "Premi...",
             ["Press a key"] = "Premi un tasto",
@@ -401,6 +401,8 @@ namespace Zelda_3_Launcher
                 "Scegli se configurare la tastiera o il controller. Controller si può scegliere quando ne è collegato uno.",
             ["Puts back the default keys of both keyboard and controller. They are saved with Save."] =
                 "Rimette i tasti predefiniti della tastiera e del controller. Si salvano con Salva.",
+            ["The triggers of modern controllers: L and R that never hold items. They change page in the modern item menu, zoom the world map and, when L and R hold items, switch the item of Y.\n\nAt first the triggers on the controller, Y and U on the keyboard; right click takes the key away."] =
+                "I grilletti dei controller moderni: L e R che non tengono mai strumenti. Cambiano pagina nel menu moderno, ingrandiscono la mappa del mondo e, se L e R tengono strumenti, cambiano quello di Y.\n\nAll'inizio i grilletti sul controller, Y e U sulla tastiera; il tasto destro lo toglie.",
             ["Click the box and press the key, or the controller button if Controller is chosen above. Esc cancels; after 5 seconds the previous one stays."] =
                 "Fai clic sulla casella e premi il tasto, o il pulsante del controller se sopra è scelto Controller. Esc annulla; dopo 5 secondi resta quello di prima.",
             ["Switches between the renderers while playing."] = "Cambia il sistema di rendering durante il gioco.",
@@ -425,7 +427,7 @@ namespace Zelda_3_Launcher
             ["Dynamic lighting"] = "Illuminazione dinamica",
             ["Glow around torches, fire and lava; dark rooms are lit only by burning flames."] =
                 "Aloni attorno a torce, fuoco e lava; le stanze buie sono illuminate solo dalle fiamme accese.",
-            ["Heat and flames effect"] = "Effetto calore e fiamme",
+            ["Heat and flames effect"] = "Calore e fiamme",
             ["The heat makes the air shimmer and sparks rise from torches, braziers, fire and lava."] =
                 "Il calore fa tremolare l'aria e scintille salgono da torce, bracieri, fuoco e lava.",
             ["Sun rays from windows"] = "Raggi del sole dalle finestre",
@@ -441,7 +443,7 @@ namespace Zelda_3_Launcher
             ["Realistic water and waterfalls"] = "Acqua e cascate realistiche",
             ["Water as in Four Swords Adventures: depth, foam along the shores and around rocks, moving surface; flowing waterfalls with mist."] =
                 "Acqua come in Four Swords Adventures: profondità, schiuma lungo le rive e attorno ai sassi, superficie che si muove; cascate che scorrono con nebbia.",
-            ["Tell whirlpools from Zoras"] = "Distingui vortici da Zora",
+            ["Tell whirlpools from Zoras"] = "Vortici distinti dagli Zora",
             ["Teleport whirlpools give off magic sparkles."] = "I vortici di teletrasporto emettono bagliori magici.",
             ["Room below in pits"] = "Stanza sotto le buche",
             ["Dungeon pits show the room you fall into, darker and with depth, instead of the plain pattern."] = "Nelle buche dei labirinti si vede la stanza in cui si cade, più scura e in profondità, invece della trama originale.",
@@ -490,8 +492,8 @@ namespace Zelda_3_Launcher
             ["Changing floor on the dungeon map is faster, and the dungeon's name is shown at the top.\n\nNot together with \"Modern dungeon map\": turning one on turns the other off."] =
                 "Sulla mappa del labirinto il cambio di piano è più rapido e in alto compare il nome del labirinto.\n\nNon insieme a \"Mappa dei labirinti moderna\": accesa una, l'altra si spegne.",
             ["Modern dungeon map"] = "Mappa dei labirinti moderna",
-            ["The dungeon map in HD like the modern item menu, with the floors, the boss skull and the dungeon items. With an item on X it is the third page of the menu.\n\nNot together with \"Improved dungeon map\": turning one on turns the other off."] =
-                "La mappa in HD come il menu strumenti moderno: piani, teschio del boss e strumenti del labirinto. Con uno strumento su X è la terza pagina del menu.\n\nNon insieme alla mappa migliorata: accesa una, l'altra si spegne.",
+            ["The dungeon map in HD like the modern item menu: floors, boss skull and dungeon items; with an item on X it is the third page of the menu.\n\nNot together with \"Improved dungeon map\": turning one on turns the other off."] =
+                "Mappa in HD come il menu strumenti moderno: piani, teschio del boss e strumenti del labirinto; con uno strumento su X è la terza pagina.\n\nNon insieme alla mappa migliorata: accesa una, l'altra si spegne.",
             ["Progressive map"] = "Mappa progressiva",
             ["The map starts covered by clouds and is uncovered area by area as Link visits it."] =
                 "La mappa all'inizio è coperta dalle nuvole e si scopre un'area alla volta, man mano che Link la visita.",
@@ -511,19 +513,19 @@ namespace Zelda_3_Launcher
             ["Gold Medicine"] = "Pozione d'oro",
             ["As in Ancient Stone Tablets, a fourth cauldron in the Magic Shop, 50 rupees, one medicine per day (resets at midnight). Refills life and magic, and for 10 minutes the Spin Attack recharges in half the time."] =
                 "Come su Ancient Stone Tablets, un quarto calderone nella Bottega Magica, 50 rupie, una pozione al giorno (si resetta a mezzanotte). Riempie vita, magia e per 10 minuti l'attacco rotante si ricarica in metà tempo.",
-            ["Palace 6 as on GBA"] = "Palazzo 6 come GBA",
+            ["Palace 6 as on GBA"] = "Palazzo 6 come su GBA",
             ["Changes the Palace 6 puzzle to match the GBA version."] = "Modifica l'enigma del Palazzo 6 perché rispecchi la versione GBA.",
             ["Getting a magic item refills the magic meter, the Master Sword also the hearts; the Bow comes with 10 arrows."] =
                 "Ottenere uno strumento magico riempie la barra della magia, la Spada Suprema anche i cuori; l'Arco arriva con 10 frecce.",
-            ["Burn and freeze interaction"] = "Interazione bruciatura e congelamento",
+            ["Burn and freeze interaction"] = "Bruciare e congelare",
             ["The world physically reacts to fire and ice: the lamp, the rods, the bombs and the medallions burn or freeze bushes, grass and water; a bomb sets off the bombs near it. In the rain fire doesn't catch and bombs fizzle out."] =
-                "Lanterna, bacchette, bombe e medaglioni bruciano o congelano cespugli, erba e acqua; una bomba fa esplodere le vicine. Con la pioggia niente fuoco e le bombe si spengono.",
+                "Lanterna, bacchette, bombe e medaglioni bruciano o congelano cespugli, erba e acqua; una bomba fa scoppiare le vicine. Con la pioggia fuoco e micce si spengono.",
             ["Fewer flashes during gameplay, like on Virtual Console."] =
                 "Meno lampeggiamenti durante il gioco come su Virtual Console.",
             ["Fewer flashes like on GBA: no white strobing, the screen darkens gradually instead (Ether, Agahnim); hit enemies shake and turn grey instead of flashing; slower lightning."] =
                 "Meno lampeggiamenti come su GBA: niente lampi bianchi, lo schermo si scurisce piano (Etere, Agahnim); i nemici colpiti tremano e diventano grigi invece di lampeggiare; lampi più lenti.",
-            ["Swords collect hearts and rupees, the stronger ones break signs and pots; arrows break pots, the hammer bushes and small rocks; the lamp and fire rod cut grass, the lamp flame hurts enemies. While swimming B makes Link dive; B cancels the bird travel."] =
-                "Le spade raccolgono cuori e rupie, le più forti rompono cartelli e vasi, le frecce i vasi, il martello cespugli e sassi; Lanterna e Bacchetta del Fuoco tagliano l'erba, la fiamma della Lanterna ferisce i nemici. Nuotando, B fa immergere Link; B annulla il viaggio con l'uccello.",
+            ["Swords collect hearts and rupees, the stronger ones break signs and pots; arrows break pots, the hammer bushes and rocks; lamp and fire rod cut grass. Swimming, B dives; B cancels the bird travel."] =
+                "Le spade prendono cuori e rupie e le più forti rompono cartelli e vasi; frecce: vasi; martello: cespugli e sassi; Lanterna e Bacchetta del Fuoco tagliano l'erba. Nuotando B fa tuffare Link; B annulla il volo.",
             ["Enemy damage as on GBA"] = "Danni dei nemici come su GBA",
             ["Enemies take the damage of the GBA version: some change with Ether, Bombos, Quake, the hookshot and the magic powder. Takes effect when the game starts."] =
                 "I nemici subiscono i danni della versione GBA: alcuni cambiano con i Medaglioni dell'Etere, della Fiamma e Sisma, l'Arpione e la Polvere Magica. Vale dall'avvio del gioco.",
@@ -532,7 +534,7 @@ namespace Zelda_3_Launcher
                 "Come su GBA, una volta ottenuto il Retino per Farfalle: tenendo la carica della spada più a lungo, l'attacco rotante diventa la Giravolta Tornado. Premi B mentre giri per fare un altro giro e muoverti con la croce; ogni giro costa magia.",
             ["Items as in FSA"] = "Strumenti come FSA",
             ["Hold the button, as in Four Swords Adventures: the boomerang waits in mid-air, the bow charges a faster arrow, the rods keep a stream going (magic), the charged hammer hits twice as hard with a shock wave. Bomb fuses spark and smoke."] =
-                "Tieni premuto il tasto, come in Four Swords Adventures: il boomerang resta a mezz'aria, l'arco carica una freccia più veloce, le bacchette fanno un getto continuo (magia), il martello carico colpisce il doppio con un'onda d'urto e le micce fumano.",
+                "Tieni premuto il tasto, come in FSA: il boomerang resta a mezz'aria, l'arco carica una freccia più veloce, le bacchette fanno un getto (magia), il martello carico colpisce il doppio con un'onda d'urto; le micce fumano.",
             ["Arrows stuck in walls"] = "Frecce piantate nei muri",
             ["The arrows of Link and of the enemies stay stuck in walls instead of vanishing."] =
                 "Le frecce di Link e dei nemici restano piantate nei muri invece di sparire.",
@@ -546,11 +548,21 @@ namespace Zelda_3_Launcher
             ["Items and controls"] = "Strumenti e comandi",
             ["Bug fixes"] = "Correzioni",
             ["In the item menu, hold X and pick an item (modern menu: cursor on it, then X): X will use it.\n\nWith an item on X, Select opens the map; to save and quit, press Select in the item menu. One item per button among Y, X, L and R."] =
-                "Nel menu strumenti tieni premuto X e scegli uno strumento (menu moderno: cursore sullo strumento e X).\n\nCon uno strumento su X la mappa si apre con Select; per salvare e uscire, Select nel menu strumenti. Uno strumento per tasto.",
-            ["L and R change the item of the Y button without opening the menu.\n\nNot together with \"L and R buttons for items\": turning one on turns the other off."] =
-                "L e R cambiano lo strumento del tasto Y senza aprire il menu.\n\nNon si può usare insieme a \"Tasti L e R per gli strumenti\": accendendone una, l'altra si spegne.",
-            ["In the item menu, hold L or R and pick an item (modern menu: cursor on it, then L or R): that button will use it. One item per button.\n\nNot together with \"Switch items with L and R\": turning one on turns the other off."] =
-                "Nel menu strumenti tieni premuto L o R e scegli uno strumento (menu moderno: cursore sullo strumento e L o R): quel tasto lo userà. Uno strumento per tasto.\n\nNon insieme a \"Cambio strumenti con L e R\": accesa una, l'altra si spegne.",
+                "Nel menu strumenti tieni premuto X e scegli uno strumento (menu moderno: cursore e X).\n\nCon uno strumento su X, Select apre la mappa; per salvare e uscire, Select nel menu strumenti.",
+            ["L and R change the item of the Y button without opening the menu.\n\nWith an SNES-style controller not together with \"L and R buttons for items\"; with LT and RT (or keys for them) both can be on, switching with LT and RT."] =
+                "L e R cambiano lo strumento del tasto Y senza aprire il menu.\n\nCon un controller stile Super Nintendo non va insieme a \"Tasti L e R per gli strumenti\"; con LT e RT (o tasti per loro) sì, e si cambia con LT e RT.",
+            ["L and R change the item of the Y button without opening the menu.\n\nController with LT and RT or keys for them: it can be on together with \"L and R buttons for items\", and then the items are switched with LT and RT."] =
+                "L e R cambiano lo strumento del tasto Y senza aprire il menu.\n\nController con LT e RT o tasti per loro: può stare accesa insieme a \"Tasti L e R per gli strumenti\", e allora gli strumenti si cambiano con LT e RT.",
+            ["LT and RT change the item of the Y button without opening the menu, while L and R hold items.\n\nOnly with a controller that has LT and RT or keyboard keys for them (Controls)."] =
+                "LT e RT cambiano lo strumento del tasto Y senza aprire il menu, mentre L e R tengono gli strumenti.\n\nSolo con un controller che ha LT e RT o tasti della tastiera per loro (Controlli).",
+            ["In the item menu, hold L or R and pick an item (modern menu: cursor on it, then L or R).\n\nWith an SNES-style controller not together with \"Switch items with L and R\"; with LT and RT (or keys for them) both can be on."] =
+                "Nel menu strumenti tieni premuto L o R e scegli uno strumento (menu moderno: cursore e L o R).\n\nCon un controller stile Super Nintendo non va con \"Cambio strumenti con L e R\"; con LT e RT (o tasti per loro) sì.",
+            ["In the item menu, hold L or R and pick an item (modern menu: cursor on it, then L or R).\n\nWith LT and RT (or keys for them) and \"Switch items\" on, the items are switched with LT and RT."] =
+                "Nel menu strumenti tieni premuto L o R e scegli uno strumento (menu moderno: cursore e L o R).\n\nCon LT e RT (o tasti per loro) e \"Cambio strumenti\" acceso, gli strumenti si cambiano con LT e RT.",
+            ["L and R change the item of the Y button without opening the menu."] =
+                "L e R cambiano lo strumento del tasto Y senza aprire il menu.",
+            ["In the item menu, hold L or R and pick an item (modern menu: cursor on it, then L or R): that button will use it. One item per button."] =
+                "Nel menu strumenti tieni premuto L o R e scegli uno strumento (menu moderno: cursore sullo strumento e L o R): quel tasto lo userà. Uno strumento per tasto.",
             ["Unable to save zelda3.ini:\n\n"] = "Impossibile salvare zelda3.ini:\n\n",
             ["Error"] = "Errore",
 
@@ -681,7 +693,7 @@ namespace Zelda_3_Launcher
             ["Magic consumption normal or halved by the bat."] =
                 "Consumo di magia normale o dimezzato dal pipistrello.",
             ["Rupees"] = "Rupie",
-            ["Rupees of the game file (999, or 9999 with the Larger Wallet option)."] = "Rupie della partita: fino a 999, o fino a 9999 se nel launcher è accesa l'opzione Borsa più grande (Strumenti).",
+            ["Rupees of the game file (999, or 9999 with the Larger wallet option)."] = "Rupie della partita: fino a 999, o fino a 9999 se nel launcher è accesa l'opzione Borsa più grande (Strumenti).",
             ["Rupees in the fountain"] = "Rupie nella fonte",
             ["Rupees already thrown into the fountain of the Lake Hylia fairy."] = "Rupie già gettate nella fonte della fata del Lago Hylia.",
             ["Hookshot"] = "Arpione",
@@ -817,10 +829,18 @@ namespace Zelda_3_Launcher
             ["Controls"] = "Controlli",
             ["Advanced"] = "Avanzate",
             ["Window, rendering and performance"] = "Finestra, rendering e prestazioni",
-            ["Image, HD look and effects"] = "Immagine, aspetto HD ed effetti",
+            ["Screen, HD look, style and effects"] = "Schermo, aspetto HD, stile ed effetti",
+            ["Window, rendering, performance and language"] = "Finestra, rendering, prestazioni e lingua",
+            ["HUD, maps and dialogue"] = "HUD, mappe e dialoghi",
+            ["How the world moves, travel, dungeons, saves and fixes"] = "Come si muove il mondo, viaggi, labirinti, salvataggi e correzioni",
+            ["Screen"] = "Schermo",
+            ["Style and colors"] = "Stile e colori",
+            ["Music and sounds"] = "Musica e suoni",
+            ["Playing"] = "Partita",
+            ["Window and volume"] = "Finestra e volume",
             ["How the world moves, what the screen shows, dialogue and saves"] =
                 "Come si muove il mondo, cosa mostra lo schermo, dialoghi e salvataggi",
-            ["Items, controls and fixes of the original game"] = "Strumenti, comandi e correzioni del gioco originale",
+            ["Items, weapons and how they act on the world"] = "Strumenti, armi e come interagiscono col mondo",
             ["Sound output and MSU music"] = "Uscita audio e musica MSU",
             ["Keyboard and controller buttons"] = "Tasti della tastiera e del controller",
             ["Compatibility, custom files and maintenance"] = "Compatibilità, file personalizzati e manutenzione",
@@ -880,7 +900,7 @@ namespace Zelda_3_Launcher
                 "Finestra: il gioco sta in una finestra con le proporzioni e la scala scelte. Senza bordi: schermo intero senza cambiare la modalità dello schermo. Esclusivo: schermo intero esclusivo.",
             ["Auto resizes the window to match the selected aspect ratio; Custom uses the width and height below."] =
                 "Automatica adatta la finestra alle proporzioni scelte; Personalizzata usa larghezza e altezza qui sotto.",
-            ["Window size in pixels when Window Size is Custom."] = "Dimensione della finestra in pixel quando è Personalizzata.",
+            ["Window size in pixels when Window size is Custom."] = "Dimensione della finestra in pixel quando è Personalizzata.",
             ["Size of the game window when not fullscreen: 1 = 100%, 2 = 200%, 3 = 300%..."] =
                 "Grandezza della finestra del gioco quando non è a schermo intero: 1 = 100%, 2 = 200%, 3 = 300%...",
             ["Rendering software used. SDL-software rendering may give better performance on Raspberry Pi. Shaders need OpenGL: choosing SDL turns them off."] =
@@ -905,6 +925,7 @@ namespace Zelda_3_Launcher
             ["Installing the new launcher..."] = "Installazione del nuovo launcher...",
             ["Local changes"] = "Modifiche locali",
             ["Invalid Input"] = "Tasto non valido",
+            ["Key already used"] = "Tasto già usato",
             ["Save Changes"] = "Salva modifiche",
             ["Confirmation"] = "Conferma",
             ["Invalid ROM Hash"] = "Hash della ROM non valido",

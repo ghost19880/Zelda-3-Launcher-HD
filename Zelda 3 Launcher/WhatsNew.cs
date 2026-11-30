@@ -15,6 +15,21 @@ namespace Zelda_3_Launcher
         // Add an entry for every release.
         private static readonly (string version, string en, string it)[] kChanges =
         {
+            ("1.8.2",
+             "• Drawings of the connected Xbox, PlayStation or Switch Pro controller, with its button names (LB/LT, L1/L2, L/ZL); the keyboard uses the Switch Pro one.\n" +
+             "• LT and RT can be assigned on keyboard (Y and U at first) and controller; an SNES-style controller has no LT and RT.\n" +
+             "• Switch items with LT and RT together with L and R buttons for items, with a controller that has LT and RT or keyboard keys for them.\n" +
+             "• A keyboard key already used by another command is refused; a controller button moves to the last command chosen.\n" +
+             "• A controller connected or disconnected while the launcher is open is detected.\n" +
+             "• Settings reorganized: new Interface tab (HUD, maps, dialogue), Language in General.\n" +
+             "• New pixel-art icons: the Triforce for the launcher, a sword for the game.",
+             "• Disegni del controller collegato Xbox, PlayStation o Switch Pro, coi nomi dei suoi tasti (LB/LT, L1/L2, L/ZL); la tastiera usa quello dello Switch Pro.\n" +
+             "• LT e RT assegnabili su tastiera (all'inizio Y e U) e controller; il controller classico non ha LT e RT.\n" +
+             "• Cambio strumenti con LT e RT insieme ai tasti L e R per gli strumenti, con un controller che ha LT e RT o coi loro tasti sulla tastiera.\n" +
+             "• Un tasto della tastiera già usato da un altro comando viene rifiutato; un pulsante del controller passa all'ultimo comando scelto.\n" +
+             "• Il controller collegato o staccato a launcher aperto viene rilevato.\n" +
+             "• Impostazioni riordinate: nuova scheda Interfaccia (HUD, mappe, dialoghi), Lingua in Generale.\n" +
+             "• Nuove icone in pixel art: la Triforza per il launcher, una spada per il gioco."),
             ("1.8.1",
              "• The launcher updates itself: it downloads the new version, restarts and keeps settings, game and saves.\n" +
              "• Controller drawn like the SNES pad, with the button colours of the game for the language.\n" +

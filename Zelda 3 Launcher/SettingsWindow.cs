@@ -65,7 +65,7 @@ namespace Zelda_3_Launcher
                 "Changing floor on the dungeon map is faster, and the dungeon's name is shown at the top.\n\nNot together with \"Modern dungeon map\": turning one on turns the other off.",
                 "Improved dungeon map: faster floor change, dungeon name at the top"),
             ModernDungeonMap = new("Features", "ModernDungeonMap", "Modern dungeon map",
-                "The dungeon map in HD like the modern item menu, with the floors, the boss skull and the dungeon items. With an item on X it is the third page of the menu.\n\nNot together with \"Improved dungeon map\": turning one on turns the other off.",
+                "The dungeon map in HD like the modern item menu: floors, boss skull and dungeon items; with an item on X it is the third page of the menu.\n\nNot together with \"Improved dungeon map\": turning one on turns the other off.",
                 "Modern dungeon map: the dungeon map in HD like the modern item menu, with the dungeon items; with ItemOnX it is the third page of that menu"),
             // split from EnhancedMode7, which drew them before
             SharpTriforce = new("Graphics", "SharpTriforce", "3D Triforce and crystals",
@@ -86,20 +86,20 @@ namespace Zelda_3_Launcher
                 "In the item menu, hold X and pick an item (modern menu: cursor on it, then X): X will use it.\n\nWith an item on X, Select opens the map; to save and quit, press Select in the item menu. One item per button among Y, X, L and R.",
                 "X button for items: hold X in the item menu to give it an item; with an item on X, Select opens the map", false, From: "ItemSwitchLR"),
             ItemSwitch = new("Features", "ItemSwitchLR", "Switch items with L and R",
-                "L and R change the item of the Y button without opening the menu.\n\nNot together with \"L and R buttons for items\": turning one on turns the other off.",
+                "L and R change the item of the Y button without opening the menu.",
                 "L and R switch the item of the Y button without opening the menu", false),
             ItemOnLR = new("Features", "ItemOnLR", "L and R buttons for items",
-                "In the item menu, hold L or R and pick an item (modern menu: cursor on it, then L or R): that button will use it. One item per button.\n\nNot together with \"Switch items with L and R\": turning one on turns the other off.",
+                "In the item menu, hold L or R and pick an item (modern menu: cursor on it, then L or R): that button will use it. One item per button.",
                 "L and R buttons for items: hold L or R in the item menu to give it an item", false, From: "ItemSwitchLR"),
-            ItemSwitchLimit = new("Features", "ItemSwitchLRLimit", "Limit L/R Switch to First 4 Items",
+            ItemSwitchLimit = new("Features", "ItemSwitchLRLimit", "Limit L/R switch to first 4 items",
                 "Limit the items you will cycle through to just the first four items.",
                 "L/R only cycle through the first four items", false),
-            TurnWhileDashing = new("Features", "TurnWhileDashing", "Allow Turning While Dashing",
+            TurnWhileDashing = new("Features", "TurnWhileDashing", "Allow turning while dashing",
                 "Allows you to turn when dashing with the Pegasus Boots, as in Ancient Stone Tablets.", "Allow turning while dashing", false),
-            MirrorToDarkworld = new("Features", "MirrorToDarkworld", "Mirror Teleports to Dark World",
+            MirrorToDarkworld = new("Features", "MirrorToDarkworld", "Mirror teleports to Dark World",
                 "Magic Mirror works in both directions.", "Magic Mirror works in both directions", false),
             SwordInteraction = new("Features", "SwordAndItemsInteraction", "Sword and items as on GBA",
-                "Swords collect hearts and rupees, the stronger ones break signs and pots; arrows break pots, the hammer bushes and small rocks; the lamp and fire rod cut grass, the lamp flame hurts enemies. While swimming B makes Link dive; B cancels the bird travel.",
+                "Swords collect hearts and rupees, the stronger ones break signs and pots; arrows break pots, the hammer bushes and rocks; lamp and fire rod cut grass. Swimming, B dives; B cancels the bird travel.",
                 "Swords and items behave like on GBA and interact with the world; while swimming B makes Link dive, B cancels the bird travel", false),
             GbaDamage = new("Features", "GbaEnemyDamage", "Enemy damage as on GBA",
                 "Enemies take the damage of the GBA version: some change with Ether, Bombos, Quake, the hookshot and the magic powder. Takes effect when the game starts.",
@@ -131,14 +131,14 @@ namespace Zelda_3_Launcher
             LakeClearing = new("Features", "LakeClearing", "Map like A Link Between Worlds",
                 "The map now has the shortcuts of Zelda: A Link Between Worlds.",
                 "Map like A Link Between Worlds: the map has the shortcuts of Zelda: A Link Between Worlds", false),
-            MoreBombs = new("Features", "MoreActiveBombs", "More Active Bombs",
+            MoreBombs = new("Features", "MoreActiveBombs", "More active bombs",
                 "Can have 5 active bombs instead of 2.", "5 active bombs instead of 2", false),
-            LargerWallet = new("Features", "CarryMoreRupees", "Larger Wallet",
+            LargerWallet = new("Features", "CarryMoreRupees", "Larger wallet",
                 "Can carry 9999 rupees.", "Carry up to 9999 rupees", false),
             BirdPoint9 = new("Features", "BirdTravelPoint9", "Bird travel point 9",
                 "Adds the ninth bird travel point of the GBA version, on the eastern summit of Death Mountain. It appears once Turtle Rock is open.",
                 "Ninth bird travel point on the eastern summit of Death Mountain", false),
-            NoLowHealthBeep = new("Features", "DisableLowHealthBeep", "Disable Low Heart Beep",
+            NoLowHealthBeep = new("Features", "DisableLowHealthBeep", "Disable low heart beep",
                 "Disables the beeping when you are low health.", "No beep at low health", false),
             SaveHearts = new("Features", "SaveHeartsAndMagic", "Save hearts and magic state",
                 "Save and quit remembers the hearts and magic you have instead of giving back the starting ones; on the file select, hearts that aren't full are shown.",
@@ -146,14 +146,14 @@ namespace Zelda_3_Launcher
             TriforceTitle = new("Graphics", "TriforceTitle", "Title \"Triforce of the Gods\"",
                 "The title screen shows \"Triforce of the Gods\" instead of \"A Link to the Past\", like the Japanese title. With the dialogue in Italian it shows \"La Triforza degli Dei\".",
                 "Title subtitle \"Triforce of the Gods\" (\"La Triforza degli Dei\" in Italian) instead of \"A Link to the Past\""),
-            SkipIntro = new("Features", "SkipIntroOnKeypress", "Skip Intro w/ Keypress",
+            SkipIntro = new("Features", "SkipIntroOnKeypress", "Skip intro with a key",
                 "You can skip the intro as in the EUR version.", "Skip the intro with a key", false),
-            MaxInYellow = new("Features", "ShowMaxItemsInYellow", "Indicate Max Resources",
+            MaxInYellow = new("Features", "ShowMaxItemsInYellow", "Indicate max resources",
                 "Values will appear as yellow/orange when you have max resources (rupees, arrows, bombs).",
                 "Show maxed rupees, arrows and bombs in yellow", false),
-            MiscFixes = new("Features", "MiscBugFixes", "Miscellaneous Minor Fixes",
+            MiscFixes = new("Features", "MiscBugFixes", "Miscellaneous minor fixes",
                 "Miscellaneous bug fixes.", "Miscellaneous minor bug fixes", false),
-            GameFixes = new("Features", "GameChangingBugFixes", "Game Changing Bug Fixes",
+            GameFixes = new("Features", "GameChangingBugFixes", "Game changing bug fixes",
                 "Some bug fixes that are significant enough to impact game behavior.",
                 "Bug fixes that change game behavior", false),
             GbaFixes = new("Features", "GbaMinorFixes", "Various GBA fixes",
@@ -175,7 +175,7 @@ namespace Zelda_3_Launcher
             CheatRefill = new("Cheats", "Refill", "Fill hearts and magic",
                 "The key fills hearts and magic to the maximum. Holding Shift with it also gives bombs, arrows and rupees.",
                 "Refill: fill hearts and magic (key CheatLife; CheatEquipment also bombs, arrows and rupees)", false),
-            CheatKey = new("Cheats", "GiveKey", "Give One Key",
+            CheatKey = new("Cheats", "GiveKey", "Give one key",
                 "The key gives a small key if you have none.",
                 "GiveKey: one small key when you have none (key CheatKeys)", false),
             CheatOneHit = new("Cheats", "OneHitKill", "Instant kill (any enemy in one hit)",
@@ -296,6 +296,31 @@ namespace Zelda_3_Launcher
         private Label saveInfo = null!, backupInfo = null!;
         private bool loading = true, dirty, saved, failed, refilling, noTestRumble;
 
+        // Cambio strumenti e tasti L e R per gli strumenti insieme solo con un
+        // controller collegato: il cambio passa su LT e RT (come nel gioco),
+        // only on a controller that has them (not an SNES-style one)
+        private bool padTriggers;
+        // or LT and RT have keyboard keys (Controls): the same as a controller
+        private bool lr2Keys;
+        private bool Lr2 => padTriggers || lr2Keys;
+        // una volta sola, poco dopo l'avviso di Windows (WndProc): SDL nota il
+        // controller con un attimo di ritardo
+        private readonly System.Windows.Forms.Timer padTimer = new() { Interval = 500 };
+        // checks left after a device change: a controller (Bluetooth above all)
+        // can take a few seconds to be ready
+        private int padChecks;
+        private const string kSwitchTipNoPad =
+            "L and R change the item of the Y button without opening the menu.\n\nWith an SNES-style controller not together with \"L and R buttons for items\"; with LT and RT (or keys for them) both can be on, switching with LT and RT.";
+        private const string kSwitchTipPad =
+            "L and R change the item of the Y button without opening the menu.\n\nController with LT and RT or keys for them: it can be on together with \"L and R buttons for items\", and then the items are switched with LT and RT.";
+        private const string kSwitchTipLR2 =
+            "LT and RT change the item of the Y button without opening the menu, while L and R hold items.\n\nOnly with a controller that has LT and RT or keyboard keys for them (Controls).";
+        private const string kOnLRTipNoPad =
+            "In the item menu, hold L or R and pick an item (modern menu: cursor on it, then L or R).\n\nWith an SNES-style controller not together with \"Switch items with L and R\"; with LT and RT (or keys for them) both can be on.";
+        private const string kOnLRTipPad =
+            "In the item menu, hold L or R and pick an item (modern menu: cursor on it, then L or R).\n\nWith LT and RT (or keys for them) and \"Switch items\" on, the items are switched with LT and RT.";
+        private const string kLimitTipLR2 = "Limit the items you will cycle through with LT and RT to just the first four items.";
+
         // Controlli delle opzioni con una logica propria
         private ToggleSwitch fourSwords = null!, resume = null!, performance = null!, frameDelay = null!, ppu = null!,
             extendY = null!, stretch = null!, mode7 = null!, dimFlashes = null!, dimFlashesGba = null!,
@@ -306,7 +331,7 @@ namespace Zelda_3_Launcher
             comboSamples = null!, comboChannels = null!, comboMsu = null!;
         private Stepper stepScale = null!, stepMsuVolume = null!;
         private TextBox textWidth = null!, textHeight = null!, textLink = null!, textShader = null!, textMsu = null!;
-        private FieldRow rowCustomSize = null!, rowLink = null!, rowShader = null!, rowMsuFolder = null!;
+        private FieldRow rowCustomSize = null!, rowLink = null!, rowShader = null!;
         private LinkPreview linkPreview = null!;
         private readonly List<Control> audioRows = new(), msuRows = new();
 
@@ -328,6 +353,7 @@ namespace Zelda_3_Launcher
             BuildFrame();
             BuildGeneral();
             BuildGraphics();
+            BuildInterface();
             BuildGameplay();
             BuildItems();
             BuildAudio();
@@ -338,6 +364,7 @@ namespace Zelda_3_Launcher
 
             Lang.Apply(this, null);
             RefillCombos();
+            UpdateConnectedPad();
 
             try
             {
@@ -354,6 +381,14 @@ namespace Zelda_3_Launcher
                 }
             }
             loading = false;
+            // controller collegato o staccato mentre la finestra e' aperta
+            padTimer.Tick += (s, e) =>
+            {
+                UpdateConnectedPad();
+                ApplyItemSwitchRule();
+                if (--padChecks <= 0) padTimer.Stop();
+                else padTimer.Interval = 1500;
+            };
             ShowPage(pages[0]);
         }
 
@@ -618,12 +653,12 @@ namespace Zelda_3_Launcher
 
         private void BuildGeneral()
         {
-            var p = AddPage("General", "Window, rendering and performance");
+            var p = AddPage("General", "Window, rendering, performance and language");
 
             var window = AddCard(p, 0, "Window");
             comboDisplay = Combo(window, "Display mode", new[] { "Windowed", "Borderless Fullscreen", "Fullscreen" },
                 "Windowed: the game plays within a window at your aspect ratio and window scaling. Borderless: fullscreen without changing the screen mode. Fullscreen: exclusive fullscreen mode.");
-            comboWindowSize = Combo(window, "Window Size", new[] { "Auto", "Custom" },
+            comboWindowSize = Combo(window, "Window size", new[] { "Auto", "Custom" },
                 "Auto resizes the window to match the selected aspect ratio; Custom uses the width and height below.");
             var size = new Panel { Width = 200, Height = 28, BackColor = Theme.CardBack };
             var inputWidth = new InputBox { Width = 84, Location = new Point(0, 0) };
@@ -635,7 +670,7 @@ namespace Zelda_3_Launcher
             size.Controls.AddRange(new Control[] { inputWidth, x, inputHeight });
             textWidth.TextChanged += Changed;
             textHeight.TextChanged += Changed;
-            rowCustomSize = Field(window, "Width × height", size, "Window size in pixels when Window Size is Custom.");
+            rowCustomSize = Field(window, "Width × height", size, "Window size in pixels when Window size is Custom.");
             stepScale = Step(window, "Window scaling", 1, 10, 1, "Size of the game window when not fullscreen: 1 = 100%, 2 = 200%, 3 = 300%...");
             comboWindowSize.SelectedIndexChanged += (s, e) => rowCustomSize.Enabled = comboWindowSize.SelectedIndex == 1;
 
@@ -651,83 +686,67 @@ namespace Zelda_3_Launcher
             };
             ppu = Toggle(perf, "Optimized SNES PPU", "Use an optimized SNES PPU implementation (potentially buggy).");
             ppu.CheckedChanged += (s, e) => ApplyRendererRule();
-            frameDelay = Toggle(perf, "Disable Frame Delay", "Disable the SDL_Delay that happens on each frame (Gives slightly better performance if your display is set to exactly 60Hz).");
-            performance = Toggle(perf, "Performance in Title", "Show current performance in window title.");
-        }
+            frameDelay = Toggle(perf, "Disable frame delay", "Disable the SDL_Delay that happens on each frame (Gives slightly better performance if your display is set to exactly 60Hz).");
+            performance = Toggle(perf, "Performance in title", "Show current performance in window title.");
 
-        private void BuildGraphics()
-        {
-            var p = AddPage("Graphics", "Image, HD look and effects");
-
-            var image = AddCard(p, 0, "Image");
-            comboAspect = Combo(image, "Aspect ratio", new[] { "Normal (4:3)", "Widescreen (16:9)", "Steam Deck (16:10)", "Laptop / tablet (3:2)", "Ultrawide (18:9)" },
-                "This is the aspect ratio which the game will render. All aspect ratios other than Normal will result in black bars on the left and right in various scenarios.");
-            extendY = Toggle(image, "Extend Y", "Displays 240 vertical lines rather than the default 224.");
-            stretch = Toggle(image, "Stretch", "Stretches the graphics to take up the entire window/screen regardless of aspect ratio.");
-            // 0 sharp, 1 soft, 2 soft + black page, 3 soft + white page (CRT beam)
-            comboLinear = Combo(image, "Linear Filtering", new[] { "Sharp", "Soft", "Black page", "White page (CRT)" },
-                "Sharp: crisp pixels. Soft: linear filter. Black page: less motion blur (OpenGL, 100 Hz or more). White page: tube TV look with scanlines (OpenGL); from 100 Hz also the Blur Busters CRT beam.");
-            mode7 = Toggle(image, "Enhanced Mode7", "Display the world map with higher resolution.");
-            Toggle(image, SharpTriforce);
-            dimFlashes = Toggle(image, "Fewer flashes (VC)", "Fewer flashes during gameplay, like on Virtual Console.");
-            dimFlashesGba = Toggle(image, "Fewer flashes (GBA)", "Fewer flashes like on GBA: no white strobing, the screen darkens gradually instead (Ether, Agahnim); hit enemies shake and turn grey instead of flashing; slower lightning.");
-            // VC o GBA, non tutti e due
-            dimFlashes.CheckedChanged += (s, e) => { if (dimFlashes.Checked) dimFlashesGba.Checked = false; ApplyFlashRainRule(); };
-            dimFlashesGba.CheckedChanged += (s, e) => { if (dimFlashesGba.Checked) dimFlashes.Checked = false; ApplyFlashRainRule(); };
-
-            var hd = AddCard(p, 0, "HD look");
-            Toggle(hd, HighRefresh);
-            Toggle(hd, Lighting);
-            fourSwords = Toggle(hd, "Four Swords Adventures shader", "Painted look in the style of Four Swords Adventures (uses OpenGL). The HUD, text and characters stay sharp.");
-            fourSwords.CheckedChanged += (s, e) =>
-            {
-                if (fourSwords.Checked) customShader.Checked = false;
-                UpdateShaderState();
-            };
-
-            var effects = AddCard(p, 1, "Effects");
-            foreach (var o in kEffects) Toggle(effects, o);
-        }
-
-        private void BuildGameplay()
-        {
-            var p = AddPage("Gameplay", "How the world moves, what the screen shows, dialogue and saves");
-
-            var world = AddCard(p, 0, "World and transitions");
-            Toggle(world, FastTransitions);
-            Toggle(world, ContinuousWorld);
-            Toggle(world, SoftIris);
-
-            var dialogue = AddCard(p, 0, "Dialogue");
-            comboTextSpeed = Combo(dialogue, "Speed", new[] { "Original", "Fast holding A or B", "Instant" },
-                "How fast the dialogue text appears.");
-            Toggle(dialogue, HdText);
-            Toggle(dialogue, ModernText);
-            // nitido o moderno, non tutti e due (nel gioco vince il moderno)
-            options[HdText].CheckedChanged += (s, e) => { if (options[HdText].Checked) options[ModernText].Checked = false; };
-            options[ModernText].CheckedChanged += (s, e) => { if (options[ModernText].Checked) options[HdText].Checked = false; };
-            comboLanguage = Combo(dialogue, "Language", kLanguages.Select(l => l.text).ToArray(),
+            // the language is of the whole game and of the launcher
+            var language = AddCard(p, 1, "Language");
+            comboLanguage = Combo(language, "Language", kLanguages.Select(l => l.text).ToArray(),
                 "Language of the dialogue. Other languages need a ROM of that version; the launcher is in Italian when the dialogue is.");
             comboLanguage.SelectedIndexChanged += comboLanguage_Select;
             // the controller in the keys page has the button colours of the game
             // for that language (also while loading the ini)
             comboLanguage.SelectedIndexChanged += (s, e) =>
                 keys.View.UsController = GetLanguage().abbreviated is "us" or "fr-c" or "redux";
+        }
 
-            var maps = AddCard(p, 0, "Maps");
-            Toggle(maps, ImprovedWorldMap);
-            var improvedDungeon = Toggle(maps, ImprovedDungeonMap);
-            var modernDungeon = Toggle(maps, ModernDungeonMap);
-            // migliorata oppure moderna: accesa una, l'altra si spegne
-            improvedDungeon.CheckedChanged += (s, e) => { if (improvedDungeon.Checked) modernDungeon.Checked = false; };
-            modernDungeon.CheckedChanged += (s, e) => { if (modernDungeon.Checked) improvedDungeon.Checked = false; };
-            Toggle(maps, ProgressiveMap);
-            Toggle(maps, LakeClearing);
-            Toggle(maps, PitDepth);
+        private void BuildGraphics()
+        {
+            var p = AddPage("Graphics", "Screen, HD look, style and effects");
 
-            var hud = AddCard(p, 1, "Interface");
+            var image = AddCard(p, 0, "Screen");
+            comboAspect = Combo(image, "Aspect ratio", new[] { "Normal (4:3)", "Widescreen (16:9)", "Steam Deck (16:10)", "Laptop / tablet (3:2)", "Ultrawide (18:9)" },
+                "This is the aspect ratio which the game will render. All aspect ratios other than Normal will result in black bars on the left and right in various scenarios.");
+            extendY = Toggle(image, "Extend Y", "Displays 240 vertical lines rather than the default 224.");
+            stretch = Toggle(image, "Stretch", "Stretches the graphics to take up the entire window/screen regardless of aspect ratio.");
+            // 0 sharp, 1 soft, 2 soft + black page, 3 soft + white page (CRT beam)
+            comboLinear = Combo(image, "Linear filtering", new[] { "Sharp", "Soft", "Black page", "White page (CRT)" },
+                "Sharp: crisp pixels. Soft: linear filter. Black page: less motion blur (OpenGL, 100 Hz or more). White page: tube TV look with scanlines (OpenGL); from 100 Hz also the Blur Busters CRT beam.");
+
+            var hd = AddCard(p, 0, "HD look");
+            Toggle(hd, HighRefresh);
+            Toggle(hd, Lighting);
+            mode7 = Toggle(hd, "Enhanced Mode7", "Display the world map with higher resolution.");
+            Toggle(hd, SharpTriforce);
+
+            // colour and look choices, not effects
+            var style = AddCard(p, 0, "Style and colors");
+            fourSwords = Toggle(style, "Four Swords Adventures shader", "Painted look in the style of Four Swords Adventures (uses OpenGL). The HUD, text and characters stay sharp.");
+            fourSwords.CheckedChanged += (s, e) =>
+            {
+                if (fourSwords.Checked) customShader.Checked = false;
+                UpdateShaderState();
+            };
+            foreach (var o in kEffects.Where(o => o == BlondLink || o.Key == "OfficialArtwork")) Toggle(style, o);
+            Toggle(style, TriforceTitle);
+
+            var effects = AddCard(p, 1, "Effects");
+            foreach (var o in kEffects.Where(o => o != BlondLink && o.Key != "OfficialArtwork")) Toggle(effects, o);
+            Toggle(effects, PitDepth);
+            // fewer flashes: next to rain and lightning, which they change (ApplyFlashRainRule)
+            dimFlashes = Toggle(effects, "Fewer flashes (VC)", "Fewer flashes during gameplay, like on Virtual Console.");
+            dimFlashesGba = Toggle(effects, "Fewer flashes (GBA)", "Fewer flashes like on GBA: no white strobing, the screen darkens gradually instead (Ether, Agahnim); hit enemies shake and turn grey instead of flashing; slower lightning.");
+            // VC o GBA, non tutti e due
+            dimFlashes.CheckedChanged += (s, e) => { if (dimFlashes.Checked) dimFlashesGba.Checked = false; ApplyFlashRainRule(); };
+            dimFlashesGba.CheckedChanged += (s, e) => { if (dimFlashesGba.Checked) dimFlashes.Checked = false; ApplyFlashRainRule(); };
+        }
+
+        private void BuildInterface()
+        {
+            var p = AddPage("Interface", "HUD, maps and dialogue");
+
+            var hud = AddCard(p, 0, "HUD");
             var modernHud = Toggle(hud, ModernHud);
-            Toggle(hud, ModernItems);
             var gbaHud = Toggle(hud, GbaHud);
             // HUD moderno oppure HUD GBA: accesa una, l'altra si spegne
             modernHud.CheckedChanged += (s, e) => { if (modernHud.Checked) gbaHud.Checked = false; };
@@ -736,30 +755,34 @@ namespace Zelda_3_Launcher
             Toggle(hud, ButtonHints);
             Toggle(hud, MaxInYellow);
 
-            var saves = AddCard(p, 1, "Saves and start");
-            resume = Toggle(saves, "Resume where you left off", "Saves the game state when you quit and reloads it at the next start.");
-            Toggle(saves, SkipIntro);
-            Toggle(saves, TriforceTitle);
-            Toggle(saves, SaveHearts);
+            var maps = AddCard(p, 1, "Maps");
+            Toggle(maps, ImprovedWorldMap);
+            var improvedDungeon = Toggle(maps, ImprovedDungeonMap);
+            var modernDungeon = Toggle(maps, ModernDungeonMap);
+            // migliorata oppure moderna: accesa una, l'altra si spegne
+            improvedDungeon.CheckedChanged += (s, e) => { if (improvedDungeon.Checked) modernDungeon.Checked = false; };
+            modernDungeon.CheckedChanged += (s, e) => { if (modernDungeon.Checked) improvedDungeon.Checked = false; };
+            Toggle(maps, ProgressiveMap);
+            Toggle(maps, LakeClearing);
+
+            var dialogue = AddCard(p, 1, "Dialogue");
+            comboTextSpeed = Combo(dialogue, "Speed", new[] { "Original", "Fast holding A or B", "Instant" },
+                "How fast the dialogue text appears.");
+            Toggle(dialogue, HdText);
+            Toggle(dialogue, ModernText);
+            // nitido o moderno, non tutti e due (nel gioco vince il moderno)
+            options[HdText].CheckedChanged += (s, e) => { if (options[HdText].Checked) options[ModernText].Checked = false; };
+            options[ModernText].CheckedChanged += (s, e) => { if (options[ModernText].Checked) options[HdText].Checked = false; };
         }
 
-        private void BuildItems()
+        private void BuildGameplay()
         {
-            var p = AddPage("Items", "Items, controls and fixes of the original game");
+            var p = AddPage("Gameplay", "How the world moves, travel, dungeons, saves and fixes");
 
-            var selection = AddCard(p, 0, "Item selection");
-            var onX = Toggle(selection, ItemOnX);
-            var quick = Toggle(selection, ItemSwitch);
-            var onLR = Toggle(selection, ItemOnLR);
-            var limit = Toggle(selection, ItemSwitchLimit);
-            Toggle(selection, ExtendedInventory);
-            options[ModernItems].CheckedChanged += (s, e) => ApplyModernItemsRule();
-            onX.CheckedChanged += (s, e) => ApplyItemSwitchRule();
-            // cambio oggetti con L e R oppure tasti L e R per gli oggetti: accesa
-            // una, l'altra si spegne
-            quick.CheckedChanged += (s, e) => { if (quick.Checked) onLR.Checked = false; ApplyItemSwitchRule(); };
-            onLR.CheckedChanged += (s, e) => { if (onLR.Checked) quick.Checked = false; ApplyItemSwitchRule(); };
-            comboAspect.SelectedIndexChanged += (s, e) => ApplyAspectRule();
+            var world = AddCard(p, 0, "World and transitions");
+            Toggle(world, FastTransitions);
+            Toggle(world, ContinuousWorld);
+            Toggle(world, SoftIris);
 
             var travel = AddCard(p, 0, "Movement and travel");
             Toggle(travel, TurnWhileDashing);
@@ -769,14 +792,46 @@ namespace Zelda_3_Launcher
             var dungeons = AddCard(p, 0, "Dungeons");
             Toggle(dungeons, IcePalaceGba);
 
-            var fixes = AddCard(p, 0, "Bug fixes");
+            var saves = AddCard(p, 1, "Saves and start");
+            resume = Toggle(saves, "Resume where you left off", "Saves the game state when you quit and reloads it at the next start.");
+            Toggle(saves, SkipIntro);
+            Toggle(saves, SaveHearts);
+
+            var fixes = AddCard(p, 1, "Bug fixes");
             Toggle(fixes, MiscFixes);
             Toggle(fixes, GameFixes);
             Toggle(fixes, GbaFixes);
             Link(fixes, "", "What the fixes change, on the Zelda3 HD wiki.",
                 ("List on the wiki", "https://github.com/ghost19880/zelda3/wiki/Bug-fixes"));
+        }
 
-            var world = AddCard(p, 1, "World interaction");
+        private void BuildItems()
+        {
+            var p = AddPage("Items", "Items, weapons and how they act on the world");
+
+            var selection = AddCard(p, 0, "Item selection");
+            var onX = Toggle(selection, ItemOnX);
+            var quick = Toggle(selection, ItemSwitch);
+            var onLR = Toggle(selection, ItemOnLR);
+            var limit = Toggle(selection, ItemSwitchLimit);
+            Toggle(selection, ModernItems);
+            Toggle(selection, ExtendedInventory);
+            options[ModernItems].CheckedChanged += (s, e) => ApplyModernItemsRule();
+            onX.CheckedChanged += (s, e) => ApplyItemSwitchRule();
+            // cambio oggetti con L e R oppure tasti L e R per gli oggetti: accesa
+            // una, l'altra si spegne; con un controller collegato tutte e due
+            // (il cambio passa su LT e RT)
+            quick.CheckedChanged += (s, e) => { if (quick.Checked && !Lr2 && !loading) onLR.Checked = false; ApplyItemSwitchRule(); };
+            onLR.CheckedChanged += (s, e) => { if (onLR.Checked && !Lr2 && !loading) quick.Checked = false; ApplyItemSwitchRule(); };
+            // descrizione secondo il controller e l'altra opzione
+            HoverDynamic(quick, () => onLR.Checked && Lr2 ? ("Switch items with LT and RT", kSwitchTipLR2)
+                : ("Switch items with L and R", Lr2 ? kSwitchTipPad : kSwitchTipNoPad));
+            HoverDynamic(onLR, () => ("L and R buttons for items", Lr2 ? kOnLRTipPad : kOnLRTipNoPad));
+            HoverDynamic(limit, () => onLR.Checked ? ("Limit LT/RT switch to first 4 items", kLimitTipLR2)
+                : ("Limit L/R switch to first 4 items", ItemSwitchLimit.Tip));
+            comboAspect.SelectedIndexChanged += (s, e) => ApplyAspectRule();
+
+            var world = AddCard(p, 0, "World interaction");
             Toggle(world, SwordInteraction);
             Toggle(world, FsaItems);
             Toggle(world, BurnFreeze);
@@ -797,20 +852,22 @@ namespace Zelda_3_Launcher
             var p = AddPage("Audio", "Sound output and MSU music");
 
             var output = AddCard(p, 0, "Output");
-            enableAudio = Toggle(output, "Enable Audio", "Enable audio output by the game.");
+            enableAudio = Toggle(output, "Enable audio", "Enable audio output by the game.");
             comboFrequency = Combo(output, "Frequency", kFrequencies, "DSP frequency in samples per second.");
             comboSamples = Combo(output, "Buffer", kSamples, "Audio buffer size in samples.");
             comboChannels = Combo(output, "Channels", new[] { "Mono", "Stereo" },
                 "Mono: uniform audio output across all speakers. Stereo: outputs audio to the left or right speakers based where the sound is generated on screen.");
             foreach (Control c in output.Controls) if (c != enableAudio) audioRows.Add(c);
             enableAudio.CheckedChanged += (s, e) => UpdateAudioState();
-            Toggle(output, NoLowHealthBeep);
-            Toggle(output, AlbwMusic);
+
+            var sounds = AddCard(p, 0, "Music and sounds");
+            Toggle(sounds, AlbwMusic);
+            Toggle(sounds, NoLowHealthBeep);
 
             var msu = AddCard(p, 1, "MSU music");
             enableMsu = Toggle(msu, "Enable MSU", "Enable MSU support for audio.\n\nSupports MSU or MSU Deluxe in PCM or OPUZ format.");
-            comboMsu = Combo(msu, "MSU Version", new[] { "MSU", "MSU Deluxe", "OPUZ", "OPUZ Deluxe" }, "Select the version of MSU you wish to use.");
-            rowMsuFolder = PathField(msu, "Folder", out textMsu, "Directory where MSU files are located.", BrowseMsu);
+            comboMsu = Combo(msu, "MSU version", new[] { "MSU", "MSU Deluxe", "OPUZ", "OPUZ Deluxe" }, "Select the version of MSU you wish to use.");
+            PathField(msu, "Folder", out textMsu, "Directory where MSU files are located.", BrowseMsu);
             stepMsuVolume = Step(msu, "MSU volume", 0, 100, 5, "Volume of MSU output (0-100).");
             stepMsuVolume.TypeStep = 1;  // a mano qualsiasi valore: il gioco legge un numero intero
             resumeMsu = Toggle(msu, "Resume MSU", "Resume MSU music from the same point in the track when returning to an area.");
@@ -824,22 +881,25 @@ namespace Zelda_3_Launcher
             var p = AddPage("Controls", "Keyboard and controller buttons");
             keysPage = p.Panel;
             keys.Status = (t, b) => desc.Show(t, b);
+            keys.Lr2Changed += () => { lr2Keys = keys.KeyboardLr2; ApplyItemSwitchRule(); };
 
             var pad = new Card { Text = "Controller" };
             pad.Controls.Add(keys.View);
             p.Panel.Controls.Add(pad);
             p.Wide = pad;
-            Hover(keys.View.Input, "Input Type", "Select the input type you want to configure. Controller can be chosen when one is connected.");
-            Hover(keys.View.AssignAll, "Assign All", "Set each input sequentially (hit ESC to skip to the next input).");
+            Hover(keys.View.Input, "Input type", "Select the input type you want to configure. Controller can be chosen when one is connected.");
+            Hover(keys.View.AssignAll, "Assign all", "Set each input sequentially (hit ESC to skip to the next input).");
             Hover(keys.View.Defaults, "Default keys", "Puts back the default keys of both keyboard and controller. They are saved with Save.");
             for (int i = 0; i < keys.View.Chips.Length; i++)
                 Hover(keys.View.Chips[i], ControllerView.Names[i],
                     "Click the box and press the key, or the controller button if Controller is chosen above. Esc cancels; after 5 seconds the previous one stays.");
+            Hover(keys.View.LT, "LT", "The triggers of modern controllers: L and R that never hold items. They change page in the modern item menu, zoom the world map and, when L and R hold items, switch the item of Y.\n\nAt first the triggers on the controller, Y and U on the keyboard; right click takes the key away.");
+            Hover(keys.View.RT, "RT", "The triggers of modern controllers: L and R that never hold items. They change page in the modern item menu, zoom the world map and, when L and R hold items, switch the item of Y.\n\nAt first the triggers on the controller, Y and U on the keyboard; right click takes the key away.");
 
-            var game = AddCard(p, 0, "Game Functions");
-            KeyField(game, "Reset Game", keys.Reset, "Reset the game.");
+            var game = AddCard(p, 0, "Playing");
+            KeyField(game, "Reset game", keys.Reset, "Reset the game.");
             KeyField(game, "Pause", keys.Pause, "Pause the game without opening the menu.");
-            keys.Dim = Toggle(game, "Dim When Paused", "If enabled, the game will dim when paused via the special pause key.");
+            keys.Dim = Toggle(game, "Dim when paused", "If enabled, the game will dim when paused via the special pause key.");
             KeyField(game, "Rewind", keys.Rewind, "While the key is held the game goes back in time, as in the emulators, up to one minute; let go and it plays on from there.");
             comboRumble = Combo(game, "Controller rumble", new[] { "Off", "Light", "Medium", "Strong" },
                 "Vibrates the controller as in Four Swords Adventures: bombs, damage, Pegasus Boots crashes, landings, hammer, medallions, boss defeats. Choosing a strength gives a test rumble.");
@@ -848,15 +908,17 @@ namespace Zelda_3_Launcher
             {
                 if (!loading && !noTestRumble) MyController.TestRumble(comboRumble.SelectedIndex);
             };
-            KeyField(game, "Increase Window Size", keys.WindowBigger, "Increase window scale by a factor of 1.");
-            KeyField(game, "Decrease Window Size", keys.WindowSmaller, "Decrease window scale by a factor of 1.");
-            KeyField(game, "Volume Up", keys.VolumeUp, "Increases the volume output of the game.");
-            KeyField(game, "Volume Down", keys.VolumeDown, "Decreases the volume output of the game.");
+
+            var windowKeys = AddCard(p, 0, "Window and volume");
+            KeyField(windowKeys, "Increase window size", keys.WindowBigger, "Increase window scale by a factor of 1.");
+            KeyField(windowKeys, "Decrease window size", keys.WindowSmaller, "Decrease window scale by a factor of 1.");
+            KeyField(windowKeys, "Volume up", keys.VolumeUp, "Increases the volume output of the game.");
+            KeyField(windowKeys, "Volume down", keys.VolumeDown, "Decreases the volume output of the game.");
 
             // i tasti dei trucchi sono nella scheda Trucchi
             var replays = AddCard(p, 1, "Replays");
-            KeyField(replays, "Toggle Replay Speed", keys.ReplayTurbo, "Toggle between Turbo and regular speed of the replays.");
-            KeyField(replays, "Stop Replay", keys.StopReplay, "Stop the current replay in progress.");
+            KeyField(replays, "Toggle replay speed", keys.ReplayTurbo, "Toggle between Turbo and regular speed of the replays.");
+            KeyField(replays, "Stop replay", keys.StopReplay, "Stop the current replay in progress.");
             // i tasti fissi dei salvataggi rapidi e dei replay
             var note = new Label
             {
@@ -865,12 +927,12 @@ namespace Zelda_3_Launcher
                 Text = "F1 - F10: Load savestates/replays\nShift+F1 - F10: Saves savestate/replay\n" +
                     "Ctrl: When held while loading a savestate, the game replays itself up to point of the savestate rather than immediately load the savestate.",
             };
-            Hover(note, "Replay Controls", "The game has an integrated replay and savestate system; its controls are listed here.");
+            Hover(note, "Replay controls", "The game has an integrated replay and savestate system; its controls are listed here.");
             replays.Controls.Add(note);
 
             // under the replays: the two columns end at about the same height
             var perf = AddCard(p, 1, "Performance");
-            KeyField(perf, "Toggle Renderer", keys.Renderer, "Switches between the renderers while playing.");
+            KeyField(perf, "Toggle renderer", keys.Renderer, "Switches between the renderers while playing.");
             KeyField(perf, "Toggle FPS", keys.Fps, "Shows or hides the frames per second while playing.");
         }
 
@@ -1068,9 +1130,9 @@ namespace Zelda_3_Launcher
             var p = AddPage("Advanced", "Compatibility, custom files and maintenance");
 
             var compat = AddCard(p, 0, "Compatibility");
-            spriteLimit = Toggle(compat, "No Sprite Limit", "Remove the sprite limit per scan line.");
-            unchangedSprites = Toggle(compat, "Unchanged Sprites", "Avoid changing sprite spawn/die behavior. (Required for replay compatibility).");
-            noVisualFixes = Toggle(compat, "No Visual Fixes", "Avoid fixing some graphics glitches. If enabled, memory compare will not work.");
+            spriteLimit = Toggle(compat, "No sprite limit", "Remove the sprite limit per scan line.");
+            unchangedSprites = Toggle(compat, "Unchanged sprites", "Avoid changing sprite spawn/die behavior. (Required for replay compatibility).");
+            noVisualFixes = Toggle(compat, "No visual fixes", "Avoid fixing some graphics glitches. If enabled, memory compare will not work.");
 
             var maintenance = AddCard(p, 0, "Maintenance");
             var reset = new FlatButton { Text = "Reset", Width = 150, Height = 30, Style = FlatButton.Kind.Danger };
@@ -1082,7 +1144,7 @@ namespace Zelda_3_Launcher
                 "Downloads the latest version, puts back the game files changed by hand (it asks first) and rebuilds zelda3.exe. Settings and saves are kept.");
 
             var files = AddCard(p, 1, "Custom files");
-            customLink = Toggle(files, "Custom Link Sprites", "Enables custom ZSPR Link sprites. Not available with Blond Link (Graphics).");
+            customLink = Toggle(files, "Custom Link sprites", "Enables custom ZSPR Link sprites. Not available with Blond Link (Graphics).");
             rowLink = PathField(files, "", out textLink, "The path where your .zspr file is located.", BrowseSprite);
             linkPreview = new LinkPreview();
             Hover(linkPreview, "", "Preview of the chosen sprite: Link standing in the four directions, then from the front with the Blue and Red Mail and as a bunny.");
@@ -1092,7 +1154,7 @@ namespace Zelda_3_Launcher
             linkPreview.SizeChanged += (s, e) => { files.PerformLayout(); if (current != null) LayoutPage(current); };
             Link(files, "", "Click here for some custom sprites you can download.",
                 ("Custom Sprite Downloads", "https://snesrev.github.io/sprites-gfx/snes/zelda3/link/"));
-            customShader = Toggle(files, "Use GLSL Shader", "This will enable the use of GLSL shaders.\r\n\r\nThis is only supported by the OpenGL renderer.");
+            customShader = Toggle(files, "Use GLSL shader", "This will enable the use of GLSL shaders.\r\n\r\nThis is only supported by the OpenGL renderer.");
             rowShader = PathField(files, "", out textShader, "The path where your .glsl or .slslp file is located.", BrowseShader);
             Link(files, "", "Shaders you can download", ("Suggested Shaders", "https://github.com/snesrev/glsl-shaders"));
             customLink.CheckedChanged += (s, e) => ApplyBlondLinkRule();
@@ -1198,12 +1260,45 @@ namespace Zelda_3_Launcher
             options[ExtendedInventory].Enabled = !options[ModernItems].Checked;
         }
 
+        // Controller connected now: its triggers (the options for LT and RT) and
+        // the names of its shoulders and triggers on screen
+        private void UpdateConnectedPad()
+        {
+            MyController.Shown = MyController.PadFamily();
+            padTriggers = MyController.PadHasTriggers();
+            keys.View.SetConnectedPad(MyController.Shown != MyController.Family.None && !padTriggers);
+            keys.PadPlugged(MyController.Shown != MyController.Family.None);
+            desc.Invalidate();
+        }
+
         private void ApplyItemSwitchRule()
         {
-            bool quick = options[ItemSwitch].Checked;
-            options[ItemSwitchLimit].Enabled = quick;
+            var quickT = options[ItemSwitch];
+            bool quick = quickT.Checked, onLR = options[ItemOnLR].Checked;
+            // tutte e due accese e controller staccato: il cambio su LT e RT si
+            // ferma (resta salvato) finche' non si ricollega
+            quickT.Enabled = Lr2 || !(quick && onLR);
+            options[ItemSwitchLimit].Enabled = quick && quickT.Enabled;
             if (!quick)
                 options[ItemSwitchLimit].Checked = false;
+            UpdateItemSwitchTexts();
+        }
+
+        // "LT e RT" al posto di "L e R" quando L e R tengono gli strumenti
+        private void UpdateItemSwitchTexts()
+        {
+            bool lr2 = options[ItemOnLR].Checked;
+            options[ItemSwitch].Text = MyController.TriggerText(Lang.T(lr2 ? "Switch items with LT and RT" : "Switch items with L and R"));
+            options[ItemSwitchLimit].Text = MyController.TriggerText(Lang.T(lr2 ? "Limit LT/RT switch to first 4 items" : "Limit L/R switch to first 4 items"));
+        }
+
+        // Descrizione calcolata al passaggio del mouse (dopo quella fissa di Hover)
+        private void HoverDynamic(Control c, Func<(string text, string tip)> get)
+        {
+            void Show(object? s, EventArgs e) { var (text, tip) = get(); desc.Show(text, tip); }
+            c.MouseEnter += Show;
+            c.GotFocus += Show;
+            foreach (Control child in c.Controls) HoverDynamic(child, get);
         }
 
         // Link biondo ridisegna Link sopra quello originale: acceso lui, il Link
@@ -1268,6 +1363,7 @@ namespace Zelda_3_Launcher
         private void Relocalize()
         {
             Lang.Apply(this, null);
+            UpdateItemSwitchTexts();
             keys.View.Invalidate();
             RefillCombos();
             Text = Lang.T("Settings");
@@ -1333,6 +1429,7 @@ namespace Zelda_3_Launcher
                 IniFile.RestoreDefaults(iniFile);
 
             var ini = IniFile.Load(iniFile);
+            lr2Keys = KeyBindings.HasKeyboardLr2(ini);
 
             foreach (var (o, t) in options)
             {
@@ -1667,8 +1764,25 @@ namespace Zelda_3_Launcher
             return base.ProcessCmdKey(ref msg, keyData);
         }
 
+        // Windows avvisa tutte le finestre quando un dispositivo viene attaccato
+        // o staccato (WM_DEVICECHANGE, DBT_DEVNODES_CHANGED): solo allora si
+        // ricontrolla il controller, niente controlli continui
+        protected override void WndProc(ref Message m)
+        {
+            const int WM_DEVICECHANGE = 0x0219;
+            if (m.Msg == WM_DEVICECHANGE && !loading)
+            {
+                padTimer.Stop();  // piu' avvisi di fila: un controllo solo
+                padTimer.Interval = 500;
+                padChecks = 3;
+                padTimer.Start();
+            }
+            base.WndProc(ref m);
+        }
+
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
+            padTimer.Stop();
             keys.Cancel();
             if (!saved && (dirty || keys.Changed))
             {

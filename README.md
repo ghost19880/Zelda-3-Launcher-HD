@@ -81,26 +81,26 @@ There are a number of settings available for you to change here. I will briefly 
 - X button for items: hold X in the item menu to assign an item to X. If X has an item, SELECT becomes the map button and `Save and Quit` moves to SELECT while the item menu is open.
 - Switch items with L and R: L and R cycle through the items of the Y button without opening the menu.
 - L and R buttons for items: hold L or R in the item menu to assign an item to that button (not together with switching items with L and R). An item can be on one button only among Y, X, L and R, and the HUD shows the buttons that take items.
-- Limit L/R Switch to First 4 Items: This can only be enabled when the above option is turned on. It limits the quick swaping of items to just the first four items.
-- Allow Turning While Dashing: Allows you to turn when dashing with the Pegasus Boots, as in Ancient Stone Tablets.
-- Mirror Teleports to Dark World: This allows you to use the Magic Mirror regardless of which world you are in to swap back and forth between them.
+- Limit L/R switch to first 4 items: This can only be enabled when the above option is turned on. It limits the quick swaping of items to just the first four items.
+- Allow turning while dashing: Allows you to turn when dashing with the Pegasus Boots, as in Ancient Stone Tablets.
+- Mirror teleports to Dark World: This allows you to use the Magic Mirror regardless of which world you are in to swap back and forth between them.
 - Collect Items w/Sword: Allows you to collect items like hearts and rupees with a swing of your sword.
 - Break Pots w/Sword: Allows you break pots with your sword if you have the Master Sword or higher.
-- Disable Low Heart Beep
+- Disable low heart beep
 - Skip Intro w/Keypress: Allows you to skip the Triforce intro when you boot the game.
-- Indicate Max Resources: When you have as many of an item as you can carry (bombs, rupees, etc.), the numbers will change color to yellow/orange.
-- More Active Bombs: You are normally allowed only two bombs at once. This allows you to place up to five at once.
+- Indicate max resources: When you have as many of an item as you can carry (bombs, rupees, etc.), the numbers will change color to yellow/orange.
+- More active bombs: You are normally allowed only two bombs at once. This allows you to place up to five at once.
 - Large Wallet
 - Bug fixes: miscellaneous minor fixes, game changing fixes and GBA minor fixes ([list on the wiki](https://github.com/ghost19880/zelda3/wiki/Bug-fixes)).
 - Cancel Bird: the sword button (B) cancels traveling via bird/flute, like on GBA.
 
 ### General
 - Autosave: Essentially a "sleep mode". Automatically creates savestates as you close the game and will restart you in the exact same place the next time you start your game.
-- Performance in Title: Displays the current FPS in the title bar of the window.
+- Performance in title: Displays the current FPS in the title bar of the window.
 - Unchange Sprites: Ensures matching behavior to the original SNES version.
 - Extend Y: Extends the vertical pixel height from 224 to 240.
-- Disable Frame Delay: Disables SDL_Delay each frame. Can provide a performance boost if your display is set to 60hz).
-- No Visual Fixes: Ensure that no graphical glitches are fixed.
+- Disable frame delay: Disables SDL_Delay each frame. Can provide a performance boost if your display is set to 60hz).
+- No visual fixes: Ensure that no graphical glitches are fixed.
 - Aspect Ratio
   * Normal (4:3): This is the original aspect ratio of the game as output by the SNES.
   * Widescreen (16:9): This is the standard widescreen format used by most modern monitors and televisions.
@@ -109,7 +109,7 @@ There are a number of settings available for you to change here. I will briefly 
   * Ultrawide (18:9): The widest the game can show (448 pixels). On 21:9 monitors only two thin black bands remain at the sides.
 
 ### Graphics
-- Window Size
+- Window size
   * Auto: This will automatically size the window based on your selected `Fullscreen Mode` and `Window Scaling`.
   * Custom: Allows you to set the size of your window. The `Aspect Ratio` setting will still be respected, so if your window is not the same aspect ratio as that, you will end up with black bars.
 - Fullscreen Mode
@@ -117,25 +117,25 @@ There are a number of settings available for you to change here. I will briefly 
   * Borderless Fullscreen: This is still a window as part of your overall desktop, but it covers everything on a single monitor to appear as if it is fullscreen. This is generally considered the best performing option of the two fullscreen options.
   * Fullscreen: The screen is fully in control of a given monitor.
 - Optimized SNES PPU: Use a more optimized but potentially buggy SNES PPU implementation.
-- No Sprite Limit: No longer limits the number of sprites allowed to be rendered thus elminating flicker.
-- Linear Filtering: Apply a linear filter to enlarged graphics. Results in a generally blurry image.
+- No sprite limit: No longer limits the number of sprites allowed to be rendered thus elminating flicker.
+- Linear filtering: Apply a linear filter to enlarged graphics. Results in a generally blurry image.
 - Enhanced Mode7: Results in a higher resolution map.
 - Fewer flashes (VC / GBA): Lessens the flashing like the 3DS Virtual Console release or like the GBA version (only one at a time; both turn off improved rain and lightning).
 - Stretch: Enabling this stretches the output to match the window size, this includes fullscreen modes, resulting a squashed or stretched visual. This can however be used to emulate a CRT since the 4:3 aspect ratio of a TV did not actually match the true 8:7 aspect ratio the SNES output.
 - Window Scaling: Integer scaling of the display window. Only worked in `Windowed` mode.
 - Render Method: Allows you to choose between SDL, SDL-Software, or OpenGL rendering. **NOTE: This setting may be overridden when certain other options are selected if they require a specific renderer to be used.**
-- Custom Link Sprites: Allows you to select and load ZSPR files in order to use a custom Link sprite. A link is also provided to a database of options for quick and easy availability.
-- Use GLSL Shader: Allows you to select and load shaders to change how the visuals are rendered. A link is provided to a list of verified compatible shaders for you to select from.
+- Custom Link sprites: Allows you to select and load ZSPR files in order to use a custom Link sprite. A link is also provided to a database of options for quick and easy availability.
+- Use GLSL shader: Allows you to select and load shaders to change how the visuals are rendered. A link is provided to a list of verified compatible shaders for you to select from.
 
 ### Sound
-- Enable Audio
+- Enable audio
 - Audio Channels: Mono or Stereo
 - Audio Frequency
 - Audio Samples: Defaults to 512, but the larger the number the less cracking, but the longer lag between the audio and visuals.
 - Enables MSU: Allows you to use high-quality audio tracks instead of the game's originals audio tracks.
   * Resume MSU: Resumes a track when you return to a given area rather than restarting from the beginning each time.
   * MSU Volume
-  * MSU Version: MSU, MSU-Deluxe, OPUZ, and OPUZ-Deluxe
+  * MSU version: MSU, MSU-Deluxe, OPUZ, and OPUZ-Deluxe
   * MSU Directory: The default MSU directory and the current file naming convention are always displayed here and only changes if the directory of a new set of MSU files. The files are copied into the required directory for use by `zelda3` and will be stored in the `msu` directory.
 
 # Keymapper Utility
@@ -144,32 +144,32 @@ There are a number of settings available for you to change here. I will briefly 
 
 This utility allows you to set all the available standard controls (SNES controller) and additional hotkeys for `zelda3` exclusive functionality. The keyboard and gamepad settings are stored simultaneously for the main controls in the INI, so you must select which version you want to set for those controls specifically. The hotkeys however are unique so they can be freely set to either a gamepad or keyboard input.
 
-You can hit the `Assign All Input` button to be sequentially moved from input to input so that you can set all keys without having to click on each individual input.
+You can hit the `Assign all` button to be sequentially moved from input to input so that you can set all keys without having to click on each individual input.
 
 ### Game Functions
 - Reset
 - Pause: This pauses the game without bringing up the item menu.
-- Dim When Paused: This toggles whether the screen dims when using the above pause function.
-- Increase Window Size
-- Decrease Window Size
-- Volume Up
-- Volume Down
+- Dim when paused: This toggles whether the screen dims when using the above pause function.
+- Increase window size
+- Decrease window size
+- Volume up
+- Volume down
 
 ### Cheats
 All off at the start: the keys work only when the cheat is turned on in the Cheats tab.
 - No Clip: Allows you to freely walk through walls.
 - Kill Link: Link dies at once.
 - Restore Health: Full heal Link and restore magic (with Shift also bombs, arrows and rupees).
-- Give One Key: This hotkey will set your dungeon key count to 1 if you have no keys.
+- Give one key: This hotkey will set your dungeon key count to 1 if you have no keys.
 - Turbo: Increases game speed while held (always active, no switch).
 - Always active when on: instant kill, infinite life, magic, rupees, bombs and arrows.
 
 ### Replays
-- Toggle Replay Speed: Toggles replay speed between realtime and turbo.
+- Toggle replay speed: Toggles replay speed between realtime and turbo.
 - Stop Repaly: Stops the current replay and you assume control of the game.
 
 ### Performance
-- Toggle Renderer: Allows you to toggle between the new optimized PPU or the original SNES PPU.
+- Toggle renderer: Allows you to toggle between the new optimized PPU or the original SNES PPU.
 - Toggle FPS: Toggle a FPS display in the upper left corner of the game.
 
 # Other Tools

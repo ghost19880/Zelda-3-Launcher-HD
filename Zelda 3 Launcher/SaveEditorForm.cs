@@ -524,7 +524,7 @@ namespace Zelda_3_Launcher
                 "Magic consumption normal or halved by the bat.");
 
             var money = AddCard(page, cols, 1, "Rupees");
-            Typed(money, "Rupees", 0x360, rupeeMax, "Rupees of the game file (999, or 9999 with the Larger Wallet option).");
+            Typed(money, "Rupees", 0x360, rupeeMax, "Rupees of the game file (999, or 9999 with the Larger wallet option).");
             Number(money, "Rupees in the fountain", 0x36A, 0, 99, 1, "Rupees already thrown into the fountain of the Lake Hylia fairy.");
         }
 

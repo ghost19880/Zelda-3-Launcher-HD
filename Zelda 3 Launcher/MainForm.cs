@@ -16,6 +16,8 @@ namespace Zelda_3_Launcher
         public MainForm()
         {
             InitializeComponent();
+            // the window has the icon of the exe (Triforza.ico)
+            Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath) ?? Icon;
             Lang.Apply(this, null);
             UpdateTexts();
             RefreshStatus(fetch: true);

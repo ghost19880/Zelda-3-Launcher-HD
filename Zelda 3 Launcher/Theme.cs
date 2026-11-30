@@ -711,7 +711,7 @@ namespace Zelda_3_Launcher
             // voce senza descrizione: riquadro vuoto, niente titolo da solo
             if (string.IsNullOrWhiteSpace(body)) return;
             int x = 18;
-            string t = Lang.T(title);
+            string t = MyController.TriggerText(Lang.T(title));
             if (t.Length > 0)
             {
                 t += ":";
@@ -719,7 +719,7 @@ namespace Zelda_3_Launcher
                 x += TextRenderer.MeasureText(g, t, Theme.Bold, Size.Empty, TextFormatFlags.NoPadding).Width + 10;
             }
             // Il testo va a capo: si toglie quello che non entra in tre righe
-            string b = Lang.T(body).Replace("\n\n", " ").Replace('\n', ' ');
+            string b = MyController.TriggerText(Lang.T(body)).Replace("\n\n", " ").Replace('\n', ' ');
             TextRenderer.DrawText(g, b, Theme.Body, new Rectangle(x, 10, Width - x - 14, Height - 16), Theme.Muted,
                 TextFormatFlags.WordBreak | TextFormatFlags.EndEllipsis | TextFormatFlags.TextBoxControl);
         }
