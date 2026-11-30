@@ -21,7 +21,7 @@ namespace Zelda_3_Launcher
             RefreshStatus(fetch: true);
 
             // Controlla se su GitHub c'e' una versione piu' recente del launcher
-            this.Shown += (s, e) => { KeepFocus(); LauncherUpdate.CheckAsync(this); };
+            this.Shown += (s, e) => { KeepFocus(); WhatsNew.ShowOnce(); LauncherUpdate.CheckAsync(this); };
         }
 
         private FlatButton[] Buttons => new[] { launch, settings, build };

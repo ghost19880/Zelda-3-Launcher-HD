@@ -67,6 +67,13 @@ namespace Zelda_3_Launcher
             ModernDungeonMap = new("Features", "ModernDungeonMap", "Modern dungeon map",
                 "The dungeon map in HD like the modern item menu, with the floors, the boss skull and the dungeon items. With an item on X it is the third page of the menu.\n\nNot together with \"Improved dungeon map\": turning one on turns the other off.",
                 "Modern dungeon map: the dungeon map in HD like the modern item menu, with the dungeon items; with ItemOnX it is the third page of that menu"),
+            // split from EnhancedMode7, which drew them before
+            SharpTriforce = new("Graphics", "SharpTriforce", "3D Triforce and crystals",
+                "With OpenGL on, the Triforce and the Crystals are drawn in 3D, sharp at the resolution of the window.",
+                "3D Triforce and crystals: with OpenGL the Triforce and the crystals of the maidens are drawn in 3D, sharp at the resolution of the window", From: "EnhancedMode7"),
+            AlbwMusic = new("Sound", "AlbwMusic", "Music as in A Link Between Worlds",
+                "Zelda's Lullaby and the Death Mountain theme are longer, with the verses of the modern Zelda games.",
+                "Music as in A Link Between Worlds: Zelda's Lullaby and the Death Mountain theme are longer, with the verses of the modern Zelda games"),
             ProgressiveMap = new("Features", "ProgressiveMap", "Progressive map",
                 "The map starts covered by clouds and is uncovered area by area as Link visits it.",
                 "Progressive map: the map starts hidden and is uncovered by the player, one area at a time, where Link walks"),
@@ -92,14 +99,11 @@ namespace Zelda_3_Launcher
             MirrorToDarkworld = new("Features", "MirrorToDarkworld", "Mirror Teleports to Dark World",
                 "Magic Mirror works in both directions.", "Magic Mirror works in both directions", false),
             SwordInteraction = new("Features", "SwordAndItemsInteraction", "Sword and items as on GBA",
-                "Swords collect hearts and rupees, the stronger ones break signs and pots; arrows break pots, the hammer bushes and small rocks; the lamp and fire rod cut grass, the lamp flame hurts enemies.",
-                "Swords and items behave like on GBA and interact with the world", false),
+                "Swords collect hearts and rupees, the stronger ones break signs and pots; arrows break pots, the hammer bushes and small rocks; the lamp and fire rod cut grass, the lamp flame hurts enemies. While swimming B makes Link dive; B cancels the bird travel.",
+                "Swords and items behave like on GBA and interact with the world; while swimming B makes Link dive, B cancels the bird travel", false),
             GbaDamage = new("Features", "GbaEnemyDamage", "Enemy damage as on GBA",
                 "Enemies take the damage of the GBA version: some change with Ether, Bombos, Quake, the hookshot and the magic powder. Takes effect when the game starts.",
                 "Enemy damage as on GBA (Ether, Bombos, Quake, hookshot, powder); applied when the game starts", From: "SwordAndItemsInteraction"),
-            FlipperDive = new("Features", "FlipperDive", "Dive with the flippers",
-                "While swimming, B makes Link dive underwater for a moment, as on GBA.",
-                "Dive with the flippers: while swimming, B makes Link dive for a moment (as on GBA)", From: "SwordAndItemsInteraction"),
             HurricaneSpin = new("Features", "HurricaneSpin", "Hurricane Spin",
                 "As on GBA, once you have the Bug-Catching Net: hold the sword charge longer and the spin attack becomes a Hurricane Spin. Press B while spinning to spin again and move with the D-pad; each spin costs magic.",
                 "Hurricane Spin as on GBA, once you have the Bug-Catching Net: hold the charge longer, press B while spinning to spin again (costs magic)", From: "SwordAndItemsInteraction"),
@@ -131,8 +135,6 @@ namespace Zelda_3_Launcher
                 "Can have 5 active bombs instead of 2.", "5 active bombs instead of 2", false),
             LargerWallet = new("Features", "CarryMoreRupees", "Larger Wallet",
                 "Can carry 9999 rupees.", "Carry up to 9999 rupees", false),
-            CancelBird = new("Features", "CancelBirdTravel", "Cancel Bird",
-                "Allows you to cancel bird travel with the sword button (B), like on GBA.", "Cancel bird travel with the sword button (B), like on GBA", false),
             BirdPoint9 = new("Features", "BirdTravelPoint9", "Bird travel point 9",
                 "Adds the ninth bird travel point of the GBA version, on the eastern summit of Death Mountain. It appears once Turtle Rock is open.",
                 "Ninth bird travel point on the eastern summit of Death Mountain", false),
@@ -200,9 +202,9 @@ namespace Zelda_3_Launcher
             new("Graphics", "FxHeatAndFlames", "Heat and flames effect",
                 "The heat makes the air shimmer and sparks rise from torches, braziers, fire and lava.",
                 "Heat and flames: embers from torches, braziers, fire and lava, air shimmering above lava"),
-            new("Graphics", "FxWindowRays", "Light rays from windows",
+            new("Graphics", "FxWindowRays", "Sun rays from windows",
                 "Light shafts with floating dust in rooms with windows.",
-                "Light rays and dust from windows"),
+                "Sun rays and dust from windows"),
             new("Graphics", "FxItemGlow", "Glow on received items",
                 "Light rays behind Link when he holds up a newly found item.",
                 "Ray glow when Link holds up an item"),
@@ -436,6 +438,7 @@ namespace Zelda_3_Launcher
         {
             var p = new Page { Title = nav, Subtitle = subtitle };
             p.Panel = new Panel { Dock = DockStyle.Fill, AutoScroll = true, BackColor = Theme.Back, Visible = false };
+            Theme.DarkScrollBars(p.Panel);
             p.Nav = new NavItem { Text = nav };
             p.Nav.Click += (s, e) => ShowPage(p);
             host.Controls.Add(p.Panel);
@@ -469,12 +472,15 @@ namespace Zelda_3_Launcher
             LayoutPage(p);
         }
 
-        // Due colonne di riquadri, larghe uguali; la pagina scorre se serve
+        // Two columns of cards, each always half of the page (also in a
+        // larger window); the page scrolls when needed. The room of the
+        // scroll bar is always kept, so the columns have the same width on
+        // every page, with or without the bar
         private void LayoutPage(Page p)
         {
             const int gap = 14;
             var pos = p.Panel.AutoScrollPosition;
-            int width = p.Panel.ClientSize.Width;
+            int width = p.Panel.Width - SystemInformation.VerticalScrollBarWidth;
             int colW = (width - gap) / 2;
             int top = 0;
             if (p.Wide != null)
@@ -483,7 +489,6 @@ namespace Zelda_3_Launcher
                 p.Wide.SetBounds(pos.X, pos.Y, Math.Max(width, 860), p.Wide.ContentHeight);
                 top = p.Wide.Height + gap;
             }
-            int bottom = top;
             for (int c = 0; c < 2; c++)
             {
                 int y = top;
@@ -492,17 +497,9 @@ namespace Zelda_3_Launcher
                     card.SetBounds(c * (colW + gap) + pos.X, y + pos.Y, colW, card.ContentHeight);
                     y += card.Height + gap;
                 }
-                bottom = Math.Max(bottom, y);
             }
-            // Le colonne finiscono alla stessa altezza: l'ultimo riquadro si allunga
-            for (int c = 0; c < 2; c++)
-            {
-                var last = p.Columns[c].LastOrDefault();
-                if (last == null) continue;
-                last.Height = Math.Max(last.Height, bottom - gap - (last.Top - pos.Y));
-            }
-            // Senza barra di scorrimento le colonne si allargano a tutta la pagina
-            if (p.Panel.ClientSize.Width != width) LayoutPage(p);
+            // every card is as tall as its options: a short card stays short
+            // (the columns are balanced by how the cards are placed)
         }
 
         private Card AddCard(Page p, int column, string text)
@@ -650,6 +647,7 @@ namespace Zelda_3_Launcher
                 // gli shader funzionano solo con OpenGL: scegliendo SDL si spengono
                 if (!loading && comboRender.SelectedIndex != 2)
                     fourSwords.Checked = customShader.Checked = false;
+                ApplySharpTriforceRule();
             };
             ppu = Toggle(perf, "Optimized SNES PPU", "Use an optimized SNES PPU implementation (potentially buggy).");
             ppu.CheckedChanged += (s, e) => ApplyRendererRule();
@@ -669,7 +667,8 @@ namespace Zelda_3_Launcher
             // 0 sharp, 1 soft, 2 soft + black page, 3 soft + white page (CRT beam)
             comboLinear = Combo(image, "Linear Filtering", new[] { "Sharp", "Soft", "Black page", "White page (CRT)" },
                 "Sharp: crisp pixels. Soft: linear filter. Black page: less motion blur (OpenGL, 100 Hz or more). White page: tube TV look with scanlines (OpenGL); from 100 Hz also the Blur Busters CRT beam.");
-            mode7 = Toggle(image, "Enhanced Mode7", "Display the world map with higher resolution. With OpenGL also the Triforce and the crystals of the maidens are drawn sharp at the resolution of the window.");
+            mode7 = Toggle(image, "Enhanced Mode7", "Display the world map with higher resolution.");
+            Toggle(image, SharpTriforce);
             dimFlashes = Toggle(image, "Fewer flashes (VC)", "Fewer flashes during gameplay, like on Virtual Console.");
             dimFlashesGba = Toggle(image, "Fewer flashes (GBA)", "Fewer flashes like on GBA: no white strobing, the screen darkens gradually instead (Ether, Agahnim); hit enemies shake and turn grey instead of flashing; slower lightning.");
             // VC o GBA, non tutti e due
@@ -710,6 +709,10 @@ namespace Zelda_3_Launcher
             comboLanguage = Combo(dialogue, "Language", kLanguages.Select(l => l.text).ToArray(),
                 "Language of the dialogue. Other languages need a ROM of that version; the launcher is in Italian when the dialogue is.");
             comboLanguage.SelectedIndexChanged += comboLanguage_Select;
+            // the controller in the keys page has the button colours of the game
+            // for that language (also while loading the ini)
+            comboLanguage.SelectedIndexChanged += (s, e) =>
+                keys.View.UsController = GetLanguage().abbreviated is "us" or "fr-c" or "redux";
 
             var maps = AddCard(p, 0, "Maps");
             Toggle(maps, ImprovedWorldMap);
@@ -760,13 +763,18 @@ namespace Zelda_3_Launcher
 
             var travel = AddCard(p, 0, "Movement and travel");
             Toggle(travel, TurnWhileDashing);
-            Toggle(travel, FlipperDive);
             Toggle(travel, MirrorToDarkworld);
-            Toggle(travel, CancelBird);
             Toggle(travel, BirdPoint9);
 
             var dungeons = AddCard(p, 0, "Dungeons");
             Toggle(dungeons, IcePalaceGba);
+
+            var fixes = AddCard(p, 0, "Bug fixes");
+            Toggle(fixes, MiscFixes);
+            Toggle(fixes, GameFixes);
+            Toggle(fixes, GbaFixes);
+            Link(fixes, "", "What the fixes change, on the Zelda3 HD wiki.",
+                ("List on the wiki", "https://github.com/ghost19880/zelda3/wiki/Bug-fixes"));
 
             var world = AddCard(p, 1, "World interaction");
             Toggle(world, SwordInteraction);
@@ -782,13 +790,6 @@ namespace Zelda_3_Launcher
             Toggle(items, HurricaneSpin);
             Toggle(items, MoreBombs);
             Toggle(items, LargerWallet);
-
-            var fixes = AddCard(p, 1, "Bug fixes");
-            Toggle(fixes, MiscFixes);
-            Toggle(fixes, GameFixes);
-            Toggle(fixes, GbaFixes);
-            Link(fixes, "", "What the fixes change, on the Zelda3 HD wiki.",
-                ("List on the wiki", "https://github.com/ghost19880/zelda3/wiki/Bug-fixes"));
         }
 
         private void BuildAudio()
@@ -804,6 +805,7 @@ namespace Zelda_3_Launcher
             foreach (Control c in output.Controls) if (c != enableAudio) audioRows.Add(c);
             enableAudio.CheckedChanged += (s, e) => UpdateAudioState();
             Toggle(output, NoLowHealthBeep);
+            Toggle(output, AlbwMusic);
 
             var msu = AddCard(p, 1, "MSU music");
             enableMsu = Toggle(msu, "Enable MSU", "Enable MSU support for audio.\n\nSupports MSU or MSU Deluxe in PCM or OPUZ format.");
@@ -1016,7 +1018,7 @@ namespace Zelda_3_Launcher
             }
             catch (Exception ex)
             {
-                MessageBox.Show(Lang.T("Unable to import the save:") + "\n\n" + ex.Message, Lang.T("Error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
+                DarkMessage.Show(Lang.T("Unable to import the save:") + "\n\n" + ex.Message, Lang.T("Error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -1035,7 +1037,7 @@ namespace Zelda_3_Launcher
             }
             catch (Exception ex)
             {
-                MessageBox.Show(Lang.T("Unable to make a copy of the save:") + "\n\n" + ex.Message, Lang.T("Error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
+                DarkMessage.Show(Lang.T("Unable to make a copy of the save:") + "\n\n" + ex.Message, Lang.T("Error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
             UpdateSaveInfo();
@@ -1057,7 +1059,7 @@ namespace Zelda_3_Launcher
             }
             catch (Exception ex)
             {
-                MessageBox.Show(Lang.T("Unable to restore the save:") + "\n\n" + ex.Message, Lang.T("Error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
+                DarkMessage.Show(Lang.T("Unable to restore the save:") + "\n\n" + ex.Message, Lang.T("Error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -1153,6 +1155,17 @@ namespace Zelda_3_Launcher
             }
             ApplyAspectRule();
             ApplyFlashRainRule();
+            ApplySharpTriforceRule();
+        }
+
+        // The 3D Triforce is drawn by OpenGL over the optimized PPU's frame:
+        // off and locked without either (like the shaders with SDL)
+        private void ApplySharpTriforceRule()
+        {
+            if (ppu == null || comboRender == null || !options.TryGetValue(SharpTriforce, out var t)) return;
+            bool on = ppu.Checked && comboRender.SelectedIndex == 2;
+            t.Enabled = on;
+            if (!on && !loading) t.Checked = false;
         }
 
         // Con meno flash VC niente pioggia e lampi migliorati: si spegne e non si
@@ -1217,6 +1230,7 @@ namespace Zelda_3_Launcher
             ApplyAspectRule();
             ApplyFlashRainRule();
             fourSwords.Checked = on;
+            ApplySharpTriforceRule();
             // "Attiva tutto" non fa la vibrazione di prova
             noTestRumble = true;
             if (on)
@@ -1636,7 +1650,7 @@ namespace Zelda_3_Launcher
             }
             catch (Exception ex)
             {
-                MessageBox.Show(Lang.T("Unable to save zelda3.ini:\n\n") + ex.Message, Lang.T("Error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
+                DarkMessage.Show(Lang.T("Unable to save zelda3.ini:\n\n") + ex.Message, Lang.T("Error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return false;
             }
             finally

@@ -18,6 +18,16 @@ namespace Zelda_3_Launcher
             ApplyTheme();
         }
 
+        // Text (null: unchanged) and progress in thousandths, for a caller
+        // that does the work itself (LauncherUpdate)
+        public void ShowStatus(string? text, int permille)
+        {
+            if (text != null) updateLabel.Text = text;
+            progBar.Maximum = 1000;
+            progBar.Value = permille;
+            updateLabel.Refresh();
+        }
+
         // Riquadro scuro con il bordo, come il resto del launcher
         private void ApplyTheme()
         {

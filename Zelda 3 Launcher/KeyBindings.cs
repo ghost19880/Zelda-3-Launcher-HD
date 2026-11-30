@@ -511,7 +511,7 @@ namespace Zelda_3_Launcher
     }
 
     // Casella di un tasto: si clicca e si preme il tasto nuovo
-    internal class KeyChip : Control
+    internal partial class KeyChip : Control
     {
         private string key = "";
         private float waiting;
@@ -572,10 +572,29 @@ namespace Zelda_3_Launcher
             }
             else if (Focused && ShowFocusCues)
                 Theme.DrawRound(g, Theme.AccentLight, r, 7);
-            string text = wait ? Lang.T("Press...") : key.Length > 0 ? key : "—";
+            string text = wait ? Lang.T("Press...") : key.Length > 0 ? Shown(key, Font, Width - 8) : "—";
             var color = !Enabled ? Theme.Faint : wait ? Theme.AccentLight : key.Length > 0 ? Theme.Text : Theme.Faint;
             TextRenderer.DrawText(g, text, wait ? Theme.Body : Font, new Rectangle(4, 0, Width - 8, Height - 1), color,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+        }
+    }
+
+    partial class KeyChip
+    {
+        // Italian names of some keys, only on screen (zelda3.ini keeps the SDL
+        // names): Return = Invio, the arrows "F. su", "F. giù"... Modifiers
+        // (Ctrl+...) stay as they are
+        private static readonly Dictionary<string, string> kItalianKeys = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Return"] = "Invio", ["Up"] = "F. su", ["Down"] = "F. giù", ["Left"] = "F. sinistra", ["Right"] = "F. destra",
+        };
+
+        public static string Shown(string key, Font font, int width)
+        {
+            if (!Lang.Italian) return key;
+            int plus = key.LastIndexOf('+', key.Length - 2 < 0 ? 0 : key.Length - 2);
+            string mods = plus >= 0 ? key[..(plus + 1)] : "", name = key[(plus + 1)..];
+            return kItalianKeys.TryGetValue(name, out var it) ? mods + it : key;
         }
     }
 
@@ -597,6 +616,10 @@ namespace Zelda_3_Launcher
 
         private const int kTop = 48, kPadW = 440, kRow = 42, kGap = 34;
         private KeyChip? hot;
+        // Colours of the buttons as in the game (HdHud_ButtonColor): the North
+        // American controller with English (US), French (CA) and Redux
+        private bool us = true;
+        public bool UsController { get => us; set { if (us != value) { us = value; Invalidate(); } } }
         public KeyChip? Hot { get => hot; set { hot = value; Invalidate(); } }
 
         public ControllerView()
@@ -636,25 +659,41 @@ namespace Zelda_3_Launcher
         // raggio del pulsante: la linea passa sotto e il puntino resta sul bordo
         private static (PointF at, float radius) Anchor(int i) => i switch
         {
-            0 => (new(105, 100), 0),    // su
-            1 => (new(105, 160), 0),    // giu'
-            2 => (new(75, 130), 0),     // sinistra
-            3 => (new(135, 130), 0),    // destra
-            4 => (new(186, 160), 0),    // select
-            5 => (new(226, 160), 0),    // start
-            6 => (new(375, 130), 19),   // A
-            7 => (new(335, 170), 19),   // B
-            8 => (new(335, 90), 19),    // X
-            9 => (new(295, 130), 19),   // Y
-            10 => (new(80, 24), 0),     // L
-            _ => (new(360, 24), 0),     // R
+            0 => (new(91, 103), 0),     // su
+            1 => (new(91, 157), 0),     // giu'
+            2 => (new(64, 130), 0),     // sinistra
+            3 => (new(118, 130), 0),    // destra
+            4 => (new(175, 144.5f), 0), // select (centre of its capsule)
+            5 => (new(221.5f, 144.5f), 0), // start
+            6 => (new(380, 130), 18.5f),    // A
+            7 => (new(339, 161.5f), 18.5f), // B
+            8 => (new(339, 98.5f), 18.5f),  // X
+            9 => (new(298, 130), 18.5f),    // Y
+            10 => (new(98, 36), 0),     // L (middle of the visible part)
+            _ => (new(332, 36), 0),     // R
         };
 
         // Colori del controller: la forma del Super Nintendo nei toni scuri del launcher
-        private static readonly Color kBody = Color.FromArgb(0x2a, 0x34, 0x48), kBodyEdge = Color.FromArgb(0x3a, 0x46, 0x5e),
-            kDish = Color.FromArgb(0x24, 0x2d, 0x3f), kDishEdge = Color.FromArgb(0x33, 0x3e, 0x55),
-            kPlate = Color.FromArgb(0x19, 0x20, 0x2e), kPill = Color.FromArgb(0x2e, 0x38, 0x4e),
-            kShoulder = Color.FromArgb(0x22, 0x2b, 0x3c), kKeys = Color.FromArgb(0x12, 0x18, 0x22);
+        // Colours of the real grey controller (the same for every language, only
+        // A B X Y change): body, D-pad dish, D-pad and its arrows, ring of the
+        // face buttons and its diagonal connectors, Start/Select, printed text,
+        // cable. Edges and shoulders are shades of the body
+        private static readonly Color kBody = Color.FromArgb(0xa8, 0xaa, 0xaa), kBodyTop = Color.FromArgb(0xb4, 0xb6, 0xb6),
+            kBodyEdge = Color.FromArgb(0x8a, 0x8c, 0x8c),
+            kDish = Color.FromArgb(0xa3, 0xa5, 0xa4), kDishEdge = Color.FromArgb(0x92, 0x94, 0x93),
+            kPlate = Color.FromArgb(0x71, 0x76, 0x79), kPill = Color.FromArgb(0xa2, 0xa3, 0xa0),
+            kShoulder = Color.FromArgb(0x9a, 0x9c, 0x9c), kKeys = Color.FromArgb(0x3c, 0x33, 0x31),
+            kArrows = Color.FromArgb(0x51, 0x51, 0x51), kStartSelect = Color.FromArgb(0x4e, 0x59, 0x55),
+            kPrint = Color.FromArgb(0x36, 0x3a, 0x3a), kCable = Color.FromArgb(0x08, 0x09, 0x07);
+
+        // Proportions of the real controller (144 x 61 mm, 2.36:1), measured
+        // pixel by pixel on a technical drawing and scaled to a body 430 x 182:
+        // round ends of radius 91 (centres 91 and 339, middle line 130); the
+        // D-pad dish (51) on the left centre, the ring of the face buttons (79)
+        // on the right one; buttons of radius 17.5, 37.5 apart across and
+        // 31.5 up and down; the waist is straight, 22 above the bottom
+        private const float kLX = 91, kRX = 339, kCY = 130, kBR = 91;
+        private const float kDpadX = kLX, kPlateX = kRX, kBtn = 16.5f, kBtnDX = 41, kBtnDY = 31.5f;
 
         protected override void OnPaint(PaintEventArgs e)
         {
@@ -682,52 +721,124 @@ namespace Zelda_3_Launcher
                 return path;
             }
 
-            // Dorsali L e R: spuntano dal bordo di sopra
-            Theme.FillRound(g, kShoulder, R(36, 16, 136, 30), 12);
-            Theme.FillRound(g, kShoulder, R(268, 16, 136, 30), 12);
-            Theme.DrawRound(g, kBodyEdge, R(36, 16, 136, 30), 12);
-            Theme.DrawRound(g, kBodyEdge, R(268, 16, 136, 30), 12);
+            // Cable out of the top edge, in the middle
+            using (var cable = new SolidBrush(kCable))
+                g.FillRectangle(cable, R(208, 0, 13, kCY - kBR + 2));
+
+            // Dorsali L e R: like the real controller they follow its outline, a
+            // curved band on the top corner of each end; the body covers its
+            // inner half. From 40 degrees down the round end (left of the top
+            // for L) up to its top, then straight along the top edge to x end
+            void Shoulder(float cx, float cy, bool left, float end)
+            {
+                // both ends rounded: half circles as wide as the band
+                const float ro = kBR + 6, ri = kBR - 8, arc = 27, rm = (ro + ri) / 2, rc = (ro - ri) / 2;
+                float rad = (left ? 270 - arc : 270 + arc) * MathF.PI / 180;
+                float ex = cx + rm * MathF.Cos(rad), ey = cy + rm * MathF.Sin(rad);
+                float ea = left ? 270 - arc : 270 + arc;
+                using var path = new GraphicsPath();
+                if (left)
+                {
+                    path.AddArc(C(cx, cy, ro), 270 - arc, arc);
+                    path.AddLine(P(cx, cy - ro), P(end, cy - ro));
+                    path.AddArc(C(end, cy - rm, rc), 270, 180);
+                    path.AddLine(P(end, cy - ri), P(cx, cy - ri));
+                    path.AddArc(C(cx, cy, ri), 270, -arc);
+                    path.AddArc(C(ex, ey, rc), ea + 180, 180);
+                }
+                else
+                {
+                    path.AddLine(P(end, cy - ro), P(cx, cy - ro));
+                    path.AddArc(C(cx, cy, ro), 270, arc);
+                    path.AddArc(C(ex, ey, rc), ea, 180);
+                    path.AddArc(C(cx, cy, ri), 270 + arc, -arc);
+                    path.AddLine(P(cx, cy - ri), P(end, cy - ri));
+                    path.AddArc(C(end, cy - rm, rc), 90, 180);
+                }
+                path.CloseFigure();
+                using var b = new SolidBrush(kShoulder);
+                g.FillPath(b, path);
+                using var pen = new Pen(kBodyEdge, 1.5f) { LineJoin = LineJoin.Round };
+                g.DrawPath(pen, path);
+            }
+            Shoulder(kLX, kCY, true, kLX + 51);
+            Shoulder(kRX, kCY, false, kRX - 51);
 
             // Corpo "a osso": due cerchi, sopra dritto, sotto la vita incavata
             using (var body = new GraphicsPath())
             {
-                body.AddLine(P(105, 30), P(335, 30));
-                body.AddArc(C(335, 130, 100), 270, 205);
-                var r1 = P(335 + 100 * MathF.Cos(115 * MathF.PI / 180), 130 + 100 * MathF.Sin(115 * MathF.PI / 180));
-                var l1 = P(105 + 100 * MathF.Cos(65 * MathF.PI / 180), 130 + 100 * MathF.Sin(65 * MathF.PI / 180));
-                body.AddBezier(r1, P(262, 204), P(178, 204), l1);
-                body.AddArc(C(105, 130, 100), 65, 205);
+                body.AddLine(P(kLX, kCY - kBR), P(kRX, kCY - kBR));
+                body.AddArc(C(kRX, kCY, kBR), 270, 200);
+                var r1 = P(kRX + kBR * MathF.Cos(110 * MathF.PI / 180), kCY + kBR * MathF.Sin(110 * MathF.PI / 180));
+                var l1 = P(kLX + kBR * MathF.Cos(70 * MathF.PI / 180), kCY + kBR * MathF.Sin(70 * MathF.PI / 180));
+                // straight waist between the two grips, 22 above the bottom
+                const float waist = kCY + kBR - 22;
+                body.AddBezier(r1, P(300, kCY + kBR - 6), P(292, waist), P(283, waist));
+                body.AddLine(P(283, waist), P(147, waist));
+                body.AddBezier(P(147, waist), P(138, waist), P(130, kCY + kBR - 6), l1);
+                body.AddArc(C(kLX, kCY, kBR), 70, 200);
                 body.CloseFigure();
-                using var fill = new LinearGradientBrush(R(0, 30, 440, 200), Color.FromArgb(0x30, 0x3b, 0x51), kBody, 90f);
+                using var fill = new LinearGradientBrush(R(0, kCY - kBR, 440, 2 * kBR), kBodyTop, kBody, 90f);
                 g.FillPath(fill, body);
                 using var pen = new Pen(kBodyEdge, 1.5f);
                 g.DrawPath(pen, body);
             }
 
             // Conca della croce e piastra scura dei pulsanti
-            using (var b = new SolidBrush(kDish)) g.FillEllipse(b, C(105, 130, 60));
-            using (var pen = new Pen(kDishEdge, 1.2f)) g.DrawEllipse(pen, C(105, 130, 60));
-            using (var b = new SolidBrush(kPlate)) g.FillEllipse(b, C(335, 130, 79));
-            using (var pen = new Pen(kDishEdge, 1.2f)) g.DrawEllipse(pen, C(335, 130, 79));
-            // le due capsule in diagonale: Y-X e B-A
+            using (var b = new SolidBrush(kDish)) g.FillEllipse(b, C(kDpadX, kCY, 51));
+            using (var pen = new Pen(kDishEdge, 1.2f)) g.DrawEllipse(pen, C(kDpadX, kCY, 51));
+            using (var b = new SolidBrush(kPlate)) g.FillEllipse(b, C(kPlateX, kCY, 81));
+            using (var pen = new Pen(kDishEdge, 1.2f)) g.DrawEllipse(pen, C(kPlateX, kCY, 81));
+            // le due capsule in diagonale: Y-X e B-A, close around the buttons
+            // with a light rim (measured on a photo of the controller)
             using (var b = new SolidBrush(kPill))
+            using (var rim = new Pen(Color.FromArgb(0xc6, 0xc8, 0xc8), 1.5f))
             {
-                using var p1 = Capsule(new(295, 130), new(335, 90), 26);
-                using var p2 = Capsule(new(335, 170), new(375, 130), 26);
+                using var p1 = Capsule(new(kPlateX - kBtnDX, kCY), new(kPlateX, kCY - kBtnDY), 21);
+                using var p2 = Capsule(new(kPlateX, kCY + kBtnDY), new(kPlateX + kBtnDX, kCY), 21);
                 g.FillPath(b, p1);
                 g.FillPath(b, p2);
+                g.DrawPath(rim, p1);
+                g.DrawPath(rim, p2);
             }
 
-            // Lettere fuori dai pulsanti, come sul controller vero
-            void Letter(string t, float x, float y) =>
-                TextRenderer.DrawText(g, t, Theme.Bold, Rectangle.Round(C(x, y, 10)), Theme.Muted,
-                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
-            Letter("X", 377, 50);
-            Letter("A", 418, 96);
-            Letter("Y", 251, 154);
-            Letter("B", 297, 212);
+            // Croce con le frecce in rilievo e l'incavo al centro
+            using (var cross = new GraphicsPath())
+            {
+                cross.AddPath(Theme.Round(R(kDpadX - 35, kCY - 13, 70, 26), 4), false);
+                cross.AddPath(Theme.Round(R(kDpadX - 13, kCY - 35, 26, 70), 4), false);
+                cross.FillMode = FillMode.Winding;
+                using var b = new SolidBrush(kKeys);
+                g.FillPath(b, cross);
+            }
+            using (var b = new SolidBrush(kArrows))
+            {
+                g.FillEllipse(b, C(kDpadX, kCY, 8));
+                void Arrow(float x, float y, float ux, float uy)
+                {
+                    // triangolo che punta verso (ux, uy)
+                    float px = -uy, py = ux;
+                    g.FillPolygon(b, new[] { P(x + ux * 5, y + uy * 5), P(x - ux * 3.5f + px * 5, y - uy * 3.5f + py * 5), P(x - ux * 3.5f - px * 5, y - uy * 3.5f - py * 5) });
+                }
+                Arrow(kDpadX, kCY - 26, 0, -1);
+                Arrow(kDpadX, kCY + 26, 0, 1);
+                Arrow(kDpadX - 26, kCY, -1, 0);
+                Arrow(kDpadX + 26, kCY, 1, 0);
+            }
 
-            // Linee dalle caselle ai pulsanti (sotto i pulsanti)
+            // Select e Start inclinati
+            using (var b = new SolidBrush(kStartSelect))
+            {
+                // tilted by 35 degrees, as on the photo
+                using var s1 = Capsule(new(166, 150.8f), new(184, 138.2f), 6);
+                using var s2 = Capsule(new(212.5f, 150.8f), new(230.5f, 138.2f), 6);
+                g.FillPath(b, s1);
+                g.FillPath(b, s2);
+            }
+            TextRenderer.DrawText(g, "SELECT", Theme.Caption, Rectangle.Round(R(140, 160, 70, 16)), kPrint, TextFormatFlags.HorizontalCenter);
+            TextRenderer.DrawText(g, "START", Theme.Caption, Rectangle.Round(R(186.5f, 160, 70, 16)), kPrint, TextFormatFlags.HorizontalCenter);
+
+            // Linee dalle caselle ai pulsanti (over the cross, Select and Start up to their dot, under A B X Y)
             var ends = new PointF[Chips.Length];
             for (int row = 0; row < 6; row++)
             {
@@ -741,8 +852,13 @@ namespace Zelda_3_Launcher
                     float dx = elbow.X - center.X, dy = elbow.Y - center.Y, len = MathF.Max(1, MathF.Sqrt(dx * dx + dy * dy));
                     ends[i] = new PointF(center.X + dx / len * radius, center.Y + dy / len * radius);
                     bool lit = chip == hot || chip.Hot;
-                    using var pen = new Pen(lit ? Theme.Accent : Theme.Faint, lit ? 1.6f : 1f);
-                    g.DrawLines(pen, new[] { start, elbow, ends[i] });
+                    // light line on a dark border: it stands out both on the
+                    // dark page and on the grey controller
+                    var line = new[] { start, elbow, ends[i] };
+                    using (var under = new Pen(Theme.Back, lit ? 4f : 3f) { LineJoin = LineJoin.Round })
+                        g.DrawLines(under, line);
+                    using var pen = new Pen(lit ? Theme.Accent : Theme.Muted, lit ? 1.6f : 1.2f) { LineJoin = LineJoin.Round };
+                    g.DrawLines(pen, line);
 
                     var text = Lang.T(Names[i]);
                     var size = TextRenderer.MeasureText(text, Theme.Body);
@@ -752,62 +868,58 @@ namespace Zelda_3_Launcher
                 }
             }
 
-            // Croce con le frecce in rilievo e l'incavo al centro
-            using (var cross = new GraphicsPath())
+            // A B X Y with the colours of the game for the chosen language, a
+            // shine on top and the letter in the middle in a darker tone (as the
+            // buttons in the game's HUD)
+            Color Tone(char ch) => us ? (ch == 'X' || ch == 'Y' ? Color.FromArgb(0x9e, 0xa0, 0xb8) : Color.FromArgb(0x62, 0x57, 0x94))
+                : ch == 'A' ? Color.FromArgb(0xeb, 0x1a, 0x1d) : ch == 'B' ? Color.FromArgb(0xfe, 0xce, 0x15)
+                : ch == 'X' ? Color.FromArgb(0x07, 0x49, 0xb4) : Color.FromArgb(0x00, 0x8d, 0x45);
+            void Button(float x, float y, char ch)
             {
-                cross.AddPath(Theme.Round(R(57, 113, 96, 34), 5), false);
-                cross.AddPath(Theme.Round(R(88, 82, 34, 96), 5), false);
-                cross.FillMode = FillMode.Winding;
-                using var b = new SolidBrush(kKeys);
-                g.FillPath(b, cross);
-            }
-            using (var b = new SolidBrush(Color.FromArgb(0x1d, 0x25, 0x33)))
-            {
-                g.FillEllipse(b, C(105, 130, 9));
-                void Arrow(float x, float y, float ux, float uy)
+                var c = Tone(ch);
+                if (us && (ch == 'X' || ch == 'Y'))
                 {
-                    // triangolo che punta verso (ux, uy)
-                    float px = -uy, py = ux;
-                    g.FillPolygon(b, new[] { P(x + ux * 6, y + uy * 6), P(x - ux * 4 + px * 6, y - uy * 4 + py * 6), P(x - ux * 4 - px * 6, y - uy * 4 - py * 6) });
+                    // North American X and Y: light from the centre, darker
+                    // towards the edge, nothing else
+                    using var path = new GraphicsPath();
+                    path.AddEllipse(C(x, y, kBtn));
+                    Color Mix(Color k, Color to, float t) => Color.FromArgb((int)(k.R + (to.R - k.R) * t), (int)(k.G + (to.G - k.G) * t), (int)(k.B + (to.B - k.B) * t));
+                    using var pb = new PathGradientBrush(path) { CenterPoint = P(x, y), CenterColor = Mix(c, Color.White, 0.3f), SurroundColors = new[] { Mix(c, Color.Black, 0.3f) } };
+                    g.FillPath(pb, path);
                 }
-                Arrow(105, 96, 0, -1);
-                Arrow(105, 164, 0, 1);
-                Arrow(71, 130, -1, 0);
-                Arrow(139, 130, 1, 0);
-            }
-
-            // Select e Start inclinati
-            using (var b = new SolidBrush(kKeys))
-            {
-                using var s1 = Capsule(new(176, 168), new(196, 152), 6.5f);
-                using var s2 = Capsule(new(216, 168), new(236, 152), 6.5f);
-                g.FillPath(b, s1);
-                g.FillPath(b, s2);
-            }
-            TextRenderer.DrawText(g, "SELECT", Theme.Caption, Rectangle.Round(R(151, 176, 70, 16)), Theme.Faint, TextFormatFlags.HorizontalCenter);
-            TextRenderer.DrawText(g, "START", Theme.Caption, Rectangle.Round(R(191, 176, 70, 16)), Theme.Faint, TextFormatFlags.HorizontalCenter);
-
-            // A B X Y con i colori del Super Nintendo e un riflesso in alto
-            void Button(float x, float y, Color c)
-            {
-                using var b = new SolidBrush(c);
-                g.FillEllipse(b, C(x, y, 17));
-                using var shine = new SolidBrush(Color.FromArgb(70, Color.White));
-                g.FillEllipse(shine, R(x - 9, y - 13, 12, 8));
+                else
+                {
+                    using var b = new SolidBrush(c);
+                    g.FillEllipse(b, C(x, y, kBtn));
+                    using var shine = new SolidBrush(Color.FromArgb(70, Color.White));
+                    g.FillEllipse(shine, R(x - 9, y - 12.5f, 12, 7.5f));
+                }
                 using var pen = new Pen(Color.FromArgb(90, Color.Black), 1.5f);
-                g.DrawEllipse(pen, C(x, y, 17));
+                g.DrawEllipse(pen, C(x, y, kBtn));
             }
-            Button(335, 90, Color.FromArgb(0x2f, 0x5f, 0xc8));
-            Button(375, 130, Color.FromArgb(0xd0, 0x2e, 0x2e));
-            Button(335, 170, Color.FromArgb(0xe6, 0xb4, 0x1e));
-            Button(295, 130, Color.FromArgb(0x22, 0x9a, 0x55));
+            Button(kPlateX, kCY - kBtnDY, 'X');
+            Button(kPlateX + kBtnDX, kCY, 'A');
+            Button(kPlateX, kCY + kBtnDY, 'B');
+            Button(kPlateX - kBtnDX, kCY, 'Y');
+            // letters printed in light grey on the ring, outside the buttons
+            // (where the photo of the controller has them)
+            var ink = Color.FromArgb(0xc6, 0xc8, 0xc8);
+            void Print(string t, float x, float y) =>
+                TextRenderer.DrawText(g, t, Theme.Bold, Rectangle.Round(C(x, y, 9)), ink,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+            Print("X", kPlateX + 30, kCY - kBtnDY - 22);
+            Print("A", kPlateX + kBtnDX + 25, kCY - 17);
+            Print("Y", kPlateX - kBtnDX - 27, kCY + 16);
+            Print("B", kPlateX - 30, kCY + kBtnDY + 23);
 
             // Puntini in cima a tutto
             for (int i = 0; i < Chips.Length; i++)
             {
                 bool lit = Chips[i] == hot || Chips[i].Hot;
-                using var dot = new SolidBrush(lit ? Theme.AccentLight : Theme.Muted);
-                g.FillEllipse(dot, ends[i].X - 3, ends[i].Y - 3, 6, 6);
+                using var dot = new SolidBrush(lit ? Theme.AccentLight : Theme.Text);
+                using var ring = new Pen(Theme.Back, 1.5f);
+                g.FillEllipse(dot, ends[i].X - 3.5f, ends[i].Y - 3.5f, 7, 7);
+                g.DrawEllipse(ring, ends[i].X - 3.5f, ends[i].Y - 3.5f, 7, 7);
             }
         }
     }

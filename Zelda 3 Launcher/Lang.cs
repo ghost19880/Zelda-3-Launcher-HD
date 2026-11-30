@@ -51,11 +51,11 @@ namespace Zelda_3_Launcher
             return en;
         }
 
-        public static DialogResult Show(string text) => MessageBox.Show(M(text));
-        public static DialogResult Show(string text, string caption) => MessageBox.Show(M(text), T(caption));
-        public static DialogResult Show(string text, string caption, MessageBoxButtons b) => MessageBox.Show(M(text), T(caption), b);
-        public static DialogResult Show(string text, string caption, MessageBoxButtons b, MessageBoxIcon i) => MessageBox.Show(M(text), T(caption), b, i);
-        public static DialogResult Show(string text, string caption, MessageBoxButtons b, MessageBoxIcon i, MessageBoxDefaultButton d) => MessageBox.Show(M(text), T(caption), b, i, d);
+        public static DialogResult Show(string text) => DarkMessage.Show(M(text));
+        public static DialogResult Show(string text, string caption) => DarkMessage.Show(M(text), T(caption));
+        public static DialogResult Show(string text, string caption, MessageBoxButtons b) => DarkMessage.Show(M(text), T(caption), b);
+        public static DialogResult Show(string text, string caption, MessageBoxButtons b, MessageBoxIcon i) => DarkMessage.Show(M(text), T(caption), b, i);
+        public static DialogResult Show(string text, string caption, MessageBoxButtons b, MessageBoxIcon i, MessageBoxDefaultButton d) => DarkMessage.Show(M(text), T(caption), b, i, d);
 
         // Testo originale (inglese) dei controlli, per poter tornare all'inglese
         // e per il codice che riconosce le scelte dal testo dei pulsanti
@@ -169,7 +169,6 @@ namespace Zelda_3_Launcher
             ["Title \"Triforce of the Gods\""] = "Titolo \"La Triforza degli Dei\"",
             ["The title screen shows \"Triforce of the Gods\" instead of \"A Link to the Past\", like the Japanese title. With the dialogue in Italian it shows \"La Triforza degli Dei\"."] =
                 "Nella schermata del titolo compare \"La Triforza degli Dei\" al posto di \"A Link to the Past\", come nel titolo giapponese. Con i dialoghi in un'altra lingua compare \"Triforce of the Gods\".",
-            ["Cancel Bird"] = "Annulla viaggio uccello",
             ["Bird travel point 9"] = "Punto di volo 9",
             ["Adds the ninth bird travel point of the GBA version, on the eastern summit of Death Mountain. It appears once Turtle Rock is open."] =
                 "Aggiunge il nono punto di volo della versione GBA, in cima al Monte Morte a est. Compare quando la Rocca Tartaruga è aperta.",
@@ -237,7 +236,6 @@ namespace Zelda_3_Launcher
             ["Can carry 9999 rupees."] = "Puoi portare 9999 rupie.",
             ["Miscellaneous bug fixes."] = "Correzioni di errori varie.",
             ["Some bug fixes that are significant enough to impact game behavior."] = "Correzioni di errori abbastanza importanti da cambiare il comportamento del gioco.",
-            ["Allows you to cancel bird travel with the sword button (B), like on GBA."] = "Puoi annullare il viaggio con l'uccello col tasto della spada (B), come su GBA.",
             ["Displays 240 vertical lines rather than the default 224."] = "Mostra 240 righe verticali invece delle 224 originali.",
             ["Avoid fixing some graphics glitches. If enabled, memory compare will not work."] = "Non corregge alcuni difetti grafici. Se attivo, il confronto della memoria non funziona.",
             ["Avoid changing sprite spawn/die behavior. (Required for replay compatibility)."] = "Non cambia la comparsa e scomparsa degli sprite (serve per la compatibilità dei replay).",
@@ -260,7 +258,11 @@ namespace Zelda_3_Launcher
             ["Automatically resize window to match selected aspect ratio"] = "Ridimensiona la finestra in base alle proporzioni scelte",
             ["Use an optimized SNES PPU implementation (potentially buggy)."] = "Usa una versione ottimizzata della PPU dello SNES (può avere difetti).",
             ["This sets the scaling of the game window when not fullscreen"] = "La scala della finestra di gioco quando non è a schermo intero",
-            ["Display the world map with higher resolution. With OpenGL also the Triforce and the crystals of the maidens are drawn sharp at the resolution of the window."] = "Mostra la mappa del mondo ad alta risoluzione. Con OpenGL anche la Triforza e i cristalli delle fanciulle sono disegnati nitidi alla risoluzione della finestra.",
+            ["Display the world map with higher resolution."] = "Mostra la mappa del mondo ad alta risoluzione.",
+            ["3D Triforce and crystals"] = "Triforza e cristalli in 3D",
+            ["With OpenGL on, the Triforce and the Crystals are drawn in 3D, sharp at the resolution of the window."] = "Con OpenGL attivo la Triforza e i Cristalli sono disegnati in 3D, nitidi alla risoluzione della finestra.",
+            ["Music as in A Link Between Worlds"] = "Musiche come A Link Between Worlds",
+            ["Zelda's Lullaby and the Death Mountain theme are longer, with the verses of the modern Zelda games."] = "La ninnananna di Zelda e il tema del Monte Morte sono più lunghe con le strofe degli Zelda moderni.",
             ["Remove the sprite limit per scan line."] = "Rimuove il limite di sprite per riga.",
             ["Use linear filter. Softens image and results in less crisp pixels."] = "Usa il filtro lineare: l'immagine è più morbida e i pixel meno netti.",
             ["Sharp"] = "Nitido",
@@ -426,7 +428,7 @@ namespace Zelda_3_Launcher
             ["Heat and flames effect"] = "Effetto calore e fiamme",
             ["The heat makes the air shimmer and sparks rise from torches, braziers, fire and lava."] =
                 "Il calore fa tremolare l'aria e scintille salgono da torce, bracieri, fuoco e lava.",
-            ["Light rays from windows"] = "Raggi dalle finestre",
+            ["Sun rays from windows"] = "Raggi del sole dalle finestre",
             ["Light shafts with floating dust in rooms with windows."] = "Fasci di luce con pulviscolo nelle stanze con le finestre.",
             ["Glow on received items"] = "Bagliore degli strumenti ricevuti",
             ["Light rays behind Link when he holds up a newly found item."] = "Raggi luminosi dietro Link quando solleva uno strumento appena trovato.",
@@ -520,8 +522,8 @@ namespace Zelda_3_Launcher
                 "Meno lampeggiamenti durante il gioco come su Virtual Console.",
             ["Fewer flashes like on GBA: no white strobing, the screen darkens gradually instead (Ether, Agahnim); hit enemies shake and turn grey instead of flashing; slower lightning."] =
                 "Meno lampeggiamenti come su GBA: niente lampi bianchi, lo schermo si scurisce piano (Etere, Agahnim); i nemici colpiti tremano e diventano grigi invece di lampeggiare; lampi più lenti.",
-            ["Swords collect hearts and rupees, the stronger ones break signs and pots; arrows break pots, the hammer bushes and small rocks; the lamp and fire rod cut grass, the lamp flame hurts enemies."] =
-                "Le spade raccolgono cuori e rupie, le più forti rompono cartelli e vasi, le frecce i vasi, il martello cespugli e sassi; Lanterna e Bacchetta del Fuoco tagliano l'erba, la fiamma della Lanterna ferisce i nemici.",
+            ["Swords collect hearts and rupees, the stronger ones break signs and pots; arrows break pots, the hammer bushes and small rocks; the lamp and fire rod cut grass, the lamp flame hurts enemies. While swimming B makes Link dive; B cancels the bird travel."] =
+                "Le spade raccolgono cuori e rupie, le più forti rompono cartelli e vasi, le frecce i vasi, il martello cespugli e sassi; Lanterna e Bacchetta del Fuoco tagliano l'erba, la fiamma della Lanterna ferisce i nemici. Nuotando, B fa immergere Link; B annulla il viaggio con l'uccello.",
             ["Enemy damage as on GBA"] = "Danni dei nemici come su GBA",
             ["Enemies take the damage of the GBA version: some change with Ether, Bombos, Quake, the hookshot and the magic powder. Takes effect when the game starts."] =
                 "I nemici subiscono i danni della versione GBA: alcuni cambiano con i Medaglioni dell'Etere, della Fiamma e Sisma, l'Arpione e la Polvere Magica. Vale dall'avvio del gioco.",
@@ -531,9 +533,6 @@ namespace Zelda_3_Launcher
             ["Items as in FSA"] = "Strumenti come FSA",
             ["Hold the button, as in Four Swords Adventures: the boomerang waits in mid-air, the bow charges a faster arrow, the rods keep a stream going (magic), the charged hammer hits twice as hard with a shock wave. Bomb fuses spark and smoke."] =
                 "Tieni premuto il tasto, come in Four Swords Adventures: il boomerang resta a mezz'aria, l'arco carica una freccia più veloce, le bacchette fanno un getto continuo (magia), il martello carico colpisce il doppio con un'onda d'urto e le micce fumano.",
-            ["Dive with the flippers"] = "Immersione con le pinne",
-            ["While swimming, B makes Link dive underwater for a moment, as on GBA."] =
-                "Mentre nuota, con B Link si immerge per un momento, come su GBA.",
             ["Arrows stuck in walls"] = "Frecce piantate nei muri",
             ["The arrows of Link and of the enemies stay stuck in walls instead of vanishing."] =
                 "Le frecce di Link e dei nemici restano piantate nei muri invece di sparire.",
@@ -902,6 +901,8 @@ namespace Zelda_3_Launcher
             // Titoli dei messaggi
             ["No ROM"] = "Nessuna ROM",
             ["Launcher update"] = "Aggiornamento del launcher",
+            ["Downloading the new launcher..."] = "Scaricamento del nuovo launcher...",
+            ["Installing the new launcher..."] = "Installazione del nuovo launcher...",
             ["Local changes"] = "Modifiche locali",
             ["Invalid Input"] = "Tasto non valido",
             ["Save Changes"] = "Salva modifiche",
@@ -992,6 +993,10 @@ namespace Zelda_3_Launcher
             ("A new version of the launcher is available (", "È disponibile una nuova versione del launcher ("),
             (", you have ", ", tu hai la "),
             ("Do you want to open the download page?", "Vuoi aprire la pagina per scaricarla?"),
+            ("Do you want to update now? The launcher downloads it, restarts by itself and keeps your settings, the game and the saves.",
+                "Vuoi aggiornarlo adesso? Il launcher la scarica, si riavvia da solo e tiene le tue impostazioni, il gioco e i salvataggi."),
+            ("The launcher has been updated: close it and start it again.", "Il launcher è stato aggiornato: chiudilo e avvialo di nuovo."),
+            ("The launcher could not be updated. Your launcher is unchanged.", "Non è stato possibile aggiornare il launcher. Il tuo launcher è rimasto com'era."),
             ("Extracting ", "Estrazione di "),
             (" to ", " in "),
         }.OrderByDescending(p => p.Item1.Length).ToArray();

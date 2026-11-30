@@ -283,8 +283,8 @@ namespace Zelda_3_Launcher
             ["Graphics/NewRenderer"] = "1",      // PPU ottimizzata: senza, niente effetti HD
             ["General/ExtendedAspectRatio"] = "4:3, unchanged_sprites",  // sprite invariati
             ["Graphics/EnhancedMode7"] = "1",
+            ["Graphics/SharpTriforce"] = "1",
             ["Features/SkipIntroOnKeypress"] = "1",
-            ["Features/CancelBirdTravel"] = "1",
             ["Graphics/Shader"] = "",
             ["Sound/EnableAudio"] = "1",
             ["Sound/AudioFreq"] = null,

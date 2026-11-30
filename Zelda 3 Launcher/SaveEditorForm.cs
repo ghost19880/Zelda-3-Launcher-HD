@@ -259,6 +259,7 @@ namespace Zelda_3_Launcher
         private Panel AddPage(string text, out List<Card>[] cols, int columns = 2)
         {
             var panel = new Panel { Dock = DockStyle.Fill, AutoScroll = true, BackColor = Theme.Back, Visible = false };
+            Theme.DarkScrollBars(panel);
             var nav = new NavItem { Text = text, BackColor = Theme.Back };
             var c = Enumerable.Range(0, columns).Select(_ => new List<Card>()).ToArray();
             int index = pages.Count;
@@ -724,7 +725,7 @@ namespace Zelda_3_Launcher
             }
             catch (Exception ex)
             {
-                MessageBox.Show(Lang.T("Unable to write the save:") + "\n\n" + ex.Message, Lang.T("Error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
+                DarkMessage.Show(Lang.T("Unable to write the save:") + "\n\n" + ex.Message, Lang.T("Error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 

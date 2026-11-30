@@ -55,6 +55,18 @@ namespace Zelda_3_Launcher
             else f.HandleCreated += (s, e) => Set();
         }
 
+        [DllImport("uxtheme.dll", CharSet = CharSet.Unicode)]
+        private static extern int SetWindowTheme(IntPtr hwnd, string? app, string? idList);
+
+        // Dark scroll bars of Windows (10 1809 and later) on a control that
+        // scrolls, instead of the white ones
+        public static void DarkScrollBars(Control c)
+        {
+            void Set() { try { SetWindowTheme(c.Handle, "DarkMode_Explorer", null); } catch { } }
+            if (c.IsHandleCreated) Set();
+            c.HandleCreated += (s, e) => Set();
+        }
+
         public static void Window(Form f)
         {
             f.BackColor = Back;
@@ -1038,6 +1050,121 @@ namespace Zelda_3_Launcher
                 g.FillPolygon(fill, t);
                 g.DrawPolygon(pen, t);
             }
+        }
+    }
+
+    // Message box in the launcher's style (dark window, flat buttons, drawn
+    // icon) in place of the Windows one: same buttons and results
+    internal class DarkMessage : Form
+    {
+        private readonly MessageBoxIcon icon;
+        private const int kPad = 20, kIcon = 32;
+
+        public static DialogResult Show(string text, string caption = "", MessageBoxButtons buttons = MessageBoxButtons.OK,
+            MessageBoxIcon icon = MessageBoxIcon.None, MessageBoxDefaultButton def = MessageBoxDefaultButton.Button1)
+        {
+            using var f = new DarkMessage(text ?? "", caption ?? "", buttons, icon, def);
+            var owner = Form.ActiveForm;
+            if (owner != null && owner.Visible)
+            {
+                f.StartPosition = FormStartPosition.CenterParent;
+                return f.ShowDialog(owner);
+            }
+            f.StartPosition = FormStartPosition.CenterScreen;
+            return f.ShowDialog();
+        }
+
+        private DarkMessage(string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton def)
+        {
+            this.icon = icon;
+            Theme.Window(this);
+            Text = caption;
+            FormBorderStyle = FormBorderStyle.FixedDialog;
+            MaximizeBox = MinimizeBox = false;
+            ShowInTaskbar = false;
+            ShowIcon = false;
+            KeyPreview = true;
+            AutoScaleMode = AutoScaleMode.None;
+
+            int textLeft = kPad + (icon != MessageBoxIcon.None ? kIcon + 14 : 0);
+            var size = TextRenderer.MeasureText(text, Theme.Body, new Size(460, 0), TextFormatFlags.WordBreak);
+            var label = new Label
+            {
+                Text = text, Font = Theme.Body, ForeColor = Theme.Text, BackColor = Color.Transparent,
+                Location = new Point(textLeft, kPad + Math.Max(0, (kIcon - size.Height) / 2)),
+                Size = new Size(size.Width + 4, size.Height), UseMnemonic = false,
+            };
+            Controls.Add(label);
+
+            var list = buttons switch
+            {
+                MessageBoxButtons.YesNo => new[] { (Lang.Italian ? "Sì" : "Yes", DialogResult.Yes), (Lang.Italian ? "No" : "No", DialogResult.No) },
+                MessageBoxButtons.YesNoCancel => new[] { (Lang.Italian ? "Sì" : "Yes", DialogResult.Yes), ("No", DialogResult.No), (Lang.T("Cancel"), DialogResult.Cancel) },
+                MessageBoxButtons.OKCancel => new[] { ("OK", DialogResult.OK), (Lang.T("Cancel"), DialogResult.Cancel) },
+                MessageBoxButtons.RetryCancel => new[] { (Lang.Italian ? "Riprova" : "Retry", DialogResult.Retry), (Lang.T("Cancel"), DialogResult.Cancel) },
+                _ => new[] { ("OK", DialogResult.OK) },
+            };
+            int defIndex = def switch { MessageBoxDefaultButton.Button2 => 1, MessageBoxDefaultButton.Button3 => 2, _ => 0 };
+            defIndex = Math.Min(defIndex, list.Length - 1);
+
+            int bodyH = Math.Max(kIcon, size.Height);
+            int btnW = 96, btnH = 32, gap = 10;
+            int contentW = Math.Max(textLeft + size.Width + kPad, list.Length * (btnW + gap) - gap + 2 * kPad);
+            contentW = Math.Max(contentW, 340);
+            int barTop = kPad + bodyH + kPad;
+            ClientSize = new Size(contentW, barTop + btnH + 2 * 14);
+
+            // bottom band with the buttons, like the status bar of the launcher
+            var band = new Panel { BackColor = Theme.Deep, Location = new Point(0, barTop), Size = new Size(contentW, ClientSize.Height - barTop) };
+            Controls.Add(band);
+            int x = contentW - kPad - (list.Length * (btnW + gap) - gap);
+            for (int i = 0; i < list.Length; i++)
+            {
+                var (t, r) = list[i];
+                var b = new FlatButton
+                {
+                    Text = t, DialogResult = r, Width = btnW, Height = btnH,
+                    Location = new Point(x + i * (btnW + gap), 14),
+                    Style = i == defIndex ? FlatButton.Kind.Primary : FlatButton.Kind.Normal,
+                };
+                band.Controls.Add(b);
+                if (i == defIndex) { AcceptButton = b; ActiveControl = b; }
+                if (r == DialogResult.Cancel || (r == DialogResult.No && !list.Any(l => l.Item2 == DialogResult.Cancel)) ||
+                    (list.Length == 1))
+                    CancelButton = b;
+            }
+        }
+
+        protected override void OnShown(EventArgs e)
+        {
+            base.OnShown(e);
+            switch (icon)
+            {
+                case MessageBoxIcon.Error: System.Media.SystemSounds.Hand.Play(); break;
+                case MessageBoxIcon.Warning: System.Media.SystemSounds.Exclamation.Play(); break;
+                case MessageBoxIcon.Question: System.Media.SystemSounds.Question.Play(); break;
+                case MessageBoxIcon.Information: System.Media.SystemSounds.Asterisk.Play(); break;
+            }
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            base.OnPaint(e);
+            if (icon == MessageBoxIcon.None) return;
+            var g = e.Graphics;
+            Theme.Smooth(g);
+            // Error = Hand = Stop, Warning = Exclamation, Information = Asterisk
+            var (c, mark) = icon switch
+            {
+                MessageBoxIcon.Error => (Theme.Danger, "✕"),
+                MessageBoxIcon.Warning => (Theme.Warn, "!"),
+                MessageBoxIcon.Question => (Theme.Accent, "?"),
+                _ => (Color.FromArgb(0x5b, 0x9c, 0xf0), "i"),
+            };
+            var r = new Rectangle(kPad, kPad, kIcon, kIcon);
+            using (var b = new SolidBrush(c)) g.FillEllipse(b, r);
+            TextRenderer.DrawText(g, mark, Theme.Big, r, Theme.Back,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
         }
     }
 }
