@@ -140,8 +140,8 @@ namespace Zelda_3_Launcher
             string[] function = padMode
                 ? new[] { "DpadUp", "DpadDown", "DpadLeft", "DpadRight", "Back", "Start", "B", "A", "Y", "X", "Lb", "Rb" }
                 : new[] { "DpadUp", "DpadDown", "DpadLeft", "DpadRight", "Back", "Start", "A", "B", "X", "Y", "Lb", "Rb" };
-            var boxes = Enumerable.Range(0, 6).SelectMany(row => new[] { (Chips[kLeft[row]], Lang.T(Names[kLeft[row]]), true, function[kLeft[row]]),
-                (Chips[kRight[row]], Lang.T(Names[kRight[row]]), false, function[kRight[row]]) })
+            var boxes = Enumerable.Range(0, 6).SelectMany(row => new[] { (Chips[kLeft[row]], ShownName(kLeft[row]), true, function[kLeft[row]]),
+                (Chips[kRight[row]], ShownName(kRight[row]), false, function[kRight[row]]) })
                 .Concat(new[] { (LT, LT.Caption, true, "LT"), (RT, RT.Caption, false, "RT") });
             var dots = new List<(PointF p, KeyChip chip)>();
             foreach (var (chip, text, left, own) in boxes)

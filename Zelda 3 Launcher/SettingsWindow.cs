@@ -289,6 +289,20 @@ namespace Zelda_3_Launcher
         private readonly FlatButton buttonSave = new() { Text = "Save", Width = 112, Style = FlatButton.Kind.Primary };
 
         private readonly Dictionary<BoolOption, ToggleSwitch> options = new();
+
+        // Ricerca: la lente in alto a destra apre il campo; i risultati sono le
+        // righe vere delle pagine, spostate qui finche' la ricerca e' aperta
+        private readonly SearchButton searchButton = new();
+        private readonly InputBox searchInput = new() { Height = 36, Width = 0, Visible = false, Reveal = 0 };
+        private readonly Panel searchPanel = new() { Dock = DockStyle.Fill, AutoScroll = true, BackColor = Theme.Back, Visible = false };
+        private readonly System.Windows.Forms.Timer searchDelay = new() { Interval = 120 };
+        private readonly System.Windows.Forms.Timer searchGrow = new() { Interval = 10 };
+        private readonly Stopwatch searchClock = new();
+        private float searchFrom;
+        private readonly List<(Control row, Card card, int index)> searchMoved = new();
+        private readonly List<(Control c, Color back)> searchRecolored = new();
+        private bool searchOpen, searchShown;
+        private const int kSearchWidth = 300, kSearchMin = 24;
         private readonly List<(DarkComboBox combo, string[] items)> combos = new();
         private readonly KeyBindings keys = new();
         private Panel keysPage = null!, cheatsPage = null!, savePage = null!;
@@ -322,18 +336,18 @@ namespace Zelda_3_Launcher
         private const string kLimitTipLR2 = "Limit the items you will cycle through with LT and RT to just the first four items.";
 
         // Controlli delle opzioni con una logica propria
-        private ToggleSwitch fourSwords = null!, resume = null!, performance = null!, frameDelay = null!, ppu = null!,
+        private ToggleSwitch fourSwords = null!, resume = null!, performance = null!, frameDelay = null!, vsync = null!, ppu = null!, albwMusic = null!,
             extendY = null!, stretch = null!, mode7 = null!, dimFlashes = null!, dimFlashesGba = null!,
             spriteLimit = null!, unchangedSprites = null!, noVisualFixes = null!,
-            customLink = null!, customShader = null!, enableAudio = null!, enableMsu = null!, resumeMsu = null!;
+            customLink = null!, customShader = null!, enableAudio = null!, mute = null!, enableMsu = null!, resumeMsu = null!;
         private DarkComboBox comboLinear = null!, comboTextSpeed = null!, comboRumble = null!, comboLanguage = null!, comboDisplay = null!,
             comboWindowSize = null!, comboRender = null!, comboAspect = null!, comboFrequency = null!,
             comboSamples = null!, comboChannels = null!, comboMsu = null!;
-        private Stepper stepScale = null!, stepMsuVolume = null!;
+        private Stepper stepScale = null!, stepVolume = null!;
         private TextBox textWidth = null!, textHeight = null!, textLink = null!, textShader = null!, textMsu = null!;
         private FieldRow rowCustomSize = null!, rowLink = null!, rowShader = null!;
         private LinkPreview linkPreview = null!;
-        private readonly List<Control> audioRows = new(), msuRows = new();
+        private readonly List<Control> audioRows = new(), msuRows = new(), soundRows = new();
 
         public SettingsWindow()
         {
@@ -413,6 +427,9 @@ namespace Zelda_3_Launcher
             var header = new Panel { Dock = DockStyle.Top, Height = 78, BackColor = Theme.Back };
             header.Controls.Add(title);
             header.Controls.Add(subtitle);
+            header.Controls.Add(searchInput);
+            header.Controls.Add(searchButton);
+            header.Layout += (s, e) => PlaceSearch();
 
             descHost = new Panel { Dock = DockStyle.Bottom, Height = 88, BackColor = Theme.Back, Padding = new Padding(22, 12, 22, 0) };
             descHost.Controls.Add(desc);
@@ -466,7 +483,229 @@ namespace Zelda_3_Launcher
             buttonCancel.Click += (s, e) => Close();
             CancelButton = buttonCancel;
 
-            host.Resize += (s, e) => { if (current != null) LayoutPage(current); };
+            host.Resize += (s, e) =>
+            {
+                if (searchShown) RunSearch();
+                else if (current != null) LayoutPage(current);
+            };
+            BuildSearch();
+        }
+
+        //
+        // Ricerca delle opzioni
+        //
+
+        private void BuildSearch()
+        {
+            Theme.DarkScrollBars(searchPanel);
+            host.Controls.Add(searchPanel);
+            searchButton.Click += (s, e) => { if (searchOpen) CloseSearch(); else OpenSearch(); };
+            Hover(searchButton, "Search", "Search the options by name: the results appear while you type.");
+            // una ricerca per lettera, ma solo quando si smette un attimo di scrivere
+            searchInput.Box.TextChanged += (s, e) => { searchDelay.Stop(); searchDelay.Start(); };
+            searchDelay.Tick += (s, e) => { searchDelay.Stop(); RunSearch(); };
+            // il campo si allarga verso sinistra all'apertura e si richiude alla chiusura
+            // (a tempo, non a passi: morbido anche se un'attesa salta un giro)
+            searchGrow.Tick += (s, e) =>
+            {
+                // spunta dalla lente gia' come piccolo rettangolo e sparisce quando
+                // torna cosi' piccolo (mai un trattino sottile); parte piano,
+                // accelera e frena alla fine
+                int target = searchOpen ? kSearchWidth : kSearchMin;
+                double t = Math.Min(1.0, searchClock.Elapsed.TotalMilliseconds / (searchOpen ? 240.0 : 160.0));
+                double ease = t < 0.5 ? 4 * t * t * t : 1 - Math.Pow(-2 * t + 2, 3) / 2;
+                searchInput.Reveal = (float)(searchFrom + (target - searchFrom) * ease);
+                if (t >= 1)
+                {
+                    searchGrow.Stop();
+                    if (searchOpen)
+                    {
+                        // il campo e il cursore solo a riquadro aperto
+                        searchInput.Reveal = -1;
+                        searchInput.HideText = false;
+                        searchInput.Box.Focus();
+                    }
+                    else
+                    {
+                        searchInput.Visible = false;
+                        searchInput.Accent = false;
+                        searchInput.Reveal = 0;
+                    }
+                }
+            };
+        }
+
+        private void AnimateSearch()
+        {
+            float now = searchInput.Visible ? (searchInput.Reveal < 0 ? kSearchWidth : searchInput.Reveal) : 0;
+            searchFrom = searchOpen ? Math.Max(now, kSearchMin) : now;
+            searchInput.HideText = true;
+            if (searchInput.Box.Focused) searchButton.Focus();  // (un campo nascosto non tiene il fuoco)
+            searchClock.Restart();
+            searchGrow.Start();
+        }
+
+        private void PlaceSearch()
+        {
+            var header = searchButton.Parent;
+            if (header == null) return;
+            // in alto allineata alle maiuscole del titolo della pagina (non alla sua
+            // casella, che ha spazio sopra le lettere), a destra sul bordo dei riquadri
+            int right = header.Width - host.Padding.Right - SystemInformation.VerticalScrollBarWidth;
+            var font = title.Font;
+            var family = font.FontFamily;
+            float px = font.SizeInPoints * DeviceDpi / 72f;
+            float ascent = px * family.GetCellAscent(font.Style) / family.GetEmHeight(font.Style);
+            int y = title.Top + (int)Math.Round(ascent - px * 0.70f);  // Segoe UI: maiuscole alte 0,70 em
+            searchButton.Location = new Point(right - searchButton.Width, y);
+            searchInput.SetBounds(searchButton.Left - 8 - kSearchWidth, y, kSearchWidth, searchButton.Height);
+        }
+
+        private void OpenSearch()
+        {
+            searchOpen = true;
+            searchButton.Open = true;
+            searchInput.Accent = true;
+            searchInput.Visible = true;
+            AnimateSearch();
+            if (searchInput.Box.Text.Length > 0) RunSearch();
+        }
+
+        private void CloseSearch()
+        {
+            searchOpen = false;
+            searchButton.Open = false;
+            searchInput.Box.Text = "";
+            AnimateSearch();
+            ShowPage(current);
+        }
+
+        // Minuscole e senza accenti: "modalita" trova anche "Modalità"
+        private static string SearchKey(string text)
+        {
+            var d = text.Normalize(System.Text.NormalizationForm.FormD);
+            var sb = new System.Text.StringBuilder(d.Length);
+            foreach (char ch in d)
+                if (System.Globalization.CharUnicodeInfo.GetUnicodeCategory(ch) != System.Globalization.UnicodeCategory.NonSpacingMark)
+                    sb.Append(ch);
+            return sb.ToString().ToLowerInvariant();
+        }
+
+        private static string RowText(Control row) => row switch
+        {
+            ToggleSwitch t => t.Text,
+            FieldRow f => f.Label.Text,
+            _ => "",
+        };
+
+        // Le righe che contengono il testo (o tutte quelle di un riquadro col
+        // nome cercato), raggruppate sotto il titolo del loro riquadro; in due
+        // colonne: prima la sinistra dall'alto, finito lo spazio la destra
+        private void RunSearch()
+        {
+            if (!searchOpen) return;
+            // parole separate: ognuna deve esserci, anche a meta' ("swo" trova Sword)
+            var words = SearchKey(searchInput.Box.Text).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            if (words.Length == 0)
+            {
+                if (searchShown) ShowPage(current);
+                return;
+            }
+            // le righe della ricerca precedente tornano nei loro riquadri prima
+            // di cercare: altrimenti, scrivendo una lettera in piu', non si
+            // ritroverebbero piu'
+            if (searchShown) RestoreRows();
+            var groups = new List<(Card card, List<(Control row, int index)> rows)>();
+            foreach (var p in pages)
+                foreach (var column in p.Columns)
+                    foreach (var card in column)
+                    {
+                        // gli indici prima di spostare qualcosa: servono per rimetterle a posto
+                        var all = card.Controls.Cast<Control>().ToList();
+                        var cardKey = SearchKey(card.Text);
+                        var rows = new List<(Control, int)>();
+                        for (int i = 0; i < all.Count; i++)
+                            if (RowText(all[i]).Length > 0 && words.All((cardKey + " " + SearchKey(RowText(all[i]))).Contains))
+                                rows.Add((all[i], i));
+                        if (rows.Count > 0) groups.Add((card, rows));
+                    }
+
+            searchPanel.SuspendLayout();
+            foreach (var q2 in pages) { q2.Nav.Selected = false; q2.Panel.Visible = false; }
+            searchPanel.Visible = true;
+            searchShown = true;
+            searchPanel.AutoScrollPosition = new Point(0, 0);
+            const int gap = 14;
+            int width = searchPanel.ClientSize.Width - SystemInformation.VerticalScrollBarWidth;
+            int colW = (width - gap) / 2, height = searchPanel.ClientSize.Height;
+            int col = 0, y = 0, count = 0;
+            void Header(string text)
+            {
+                var h = new SearchHeader { Text = text };
+                searchPanel.Controls.Add(h);
+                h.SetBounds(col * (colW + gap) + 12, y, colW - 24, h.Height);
+                y += h.Height;
+            }
+            foreach (var (card, rows) in groups)
+            {
+                // il titolo non resta da solo in fondo alla colonna
+                if (col == 0 && y > 0 && y + 30 + rows[0].row.Height > height) { col = 1; y = 0; }
+                Header(card.Text);
+                foreach (var (row, index) in rows)
+                {
+                    if (col == 0 && y + row.Height > height)
+                    {
+                        col = 1; y = 0;
+                        Header(card.Text);  // la continuazione ha di nuovo il suo titolo
+                    }
+                    searchMoved.Add((row, card, index));
+                    Recolor(row);
+                    searchPanel.Controls.Add(row);
+                    row.SetBounds(col * (colW + gap) + 12, y, colW - 24, row.Height);
+                    y += row.Height;
+                    count++;
+                }
+                y += gap;
+            }
+            searchPanel.ResumeLayout();
+            title.Text = Lang.T("Search");
+            subtitle.Text = count == 0 ? Lang.T("No options found")
+                : count + " " + Lang.T(count == 1 ? "option found" : "options found");
+            desc.Show("", "Move the mouse over an option to read what it does.");
+        }
+
+        // Senza riquadro le righe stanno sul fondo della pagina
+        private void Recolor(Control c)
+        {
+            if (c.BackColor == Theme.CardBack)
+            {
+                searchRecolored.Add((c, c.BackColor));
+                c.BackColor = Theme.Back;
+            }
+            foreach (Control child in c.Controls) Recolor(child);
+        }
+
+        // Ogni riga torna nel suo riquadro, nella sua posizione
+        private void RestoreRows()
+        {
+            foreach (var (row, card, index) in searchMoved.OrderBy(m => m.index))
+            {
+                card.Controls.Add(row);
+                card.Controls.SetChildIndex(row, index);
+            }
+            foreach (var (c, back) in searchRecolored) c.BackColor = back;
+            foreach (var h in searchPanel.Controls.OfType<SearchHeader>().ToList()) h.Dispose();
+            foreach (var card in searchMoved.Select(m => m.card).Distinct()) card.PerformLayout();
+            searchMoved.Clear();
+            searchRecolored.Clear();
+        }
+
+        private void HideSearchResults()
+        {
+            if (!searchShown) return;
+            RestoreRows();
+            searchPanel.Visible = false;
+            searchShown = false;
         }
 
         private Page AddPage(string nav, string subtitle)
@@ -484,6 +723,15 @@ namespace Zelda_3_Launcher
 
         private void ShowPage(Page p)
         {
+            HideSearchResults();
+            // scegliendo una pagina la ricerca si chiude
+            if (searchOpen && p != current)
+            {
+                searchOpen = false;
+                searchButton.Open = false;
+                searchInput.Box.Text = "";
+                AnimateSearch();
+            }
             current = p;
             foreach (var q in pages)
             {
@@ -687,10 +935,11 @@ namespace Zelda_3_Launcher
             ppu = Toggle(perf, "Optimized SNES PPU", "Use an optimized SNES PPU implementation (potentially buggy).");
             ppu.CheckedChanged += (s, e) => ApplyRendererRule();
             frameDelay = Toggle(perf, "Disable frame delay", "Disable the SDL_Delay that happens on each frame (Gives slightly better performance if your display is set to exactly 60Hz).");
+            vsync = Toggle(perf, "VSync", "Wait for the screen refresh when drawing, so the picture never tears. Turned off, the game still runs at 60 frames per second.");
             performance = Toggle(perf, "Performance in title", "Show current performance in window title.");
 
             // the language is of the whole game and of the launcher
-            var language = AddCard(p, 1, "Language");
+            var language = AddCard(p, 0, "Language");
             comboLanguage = Combo(language, "Language", kLanguages.Select(l => l.text).ToArray(),
                 "Language of the dialogue. Other languages need a ROM of that version; the launcher is in Italian when the dialogue is.");
             comboLanguage.SelectedIndexChanged += comboLanguage_Select;
@@ -705,7 +954,7 @@ namespace Zelda_3_Launcher
             var p = AddPage("Graphics", "Screen, HD look, style and effects");
 
             var image = AddCard(p, 0, "Screen");
-            comboAspect = Combo(image, "Aspect ratio", new[] { "Normal (4:3)", "Widescreen (16:9)", "Steam Deck (16:10)", "Laptop / tablet (3:2)", "Ultrawide (18:9)" },
+            comboAspect = Combo(image, "Aspect ratio", new[] { "Normal (4:3)", "Laptop / tablet (3:2)", "Widescreen (16:9)", "Steam Deck (16:10)", "Ultrawide (18:9)" },
                 "This is the aspect ratio which the game will render. All aspect ratios other than Normal will result in black bars on the left and right in various scenarios.");
             extendY = Toggle(image, "Extend Y", "Displays 240 vertical lines rather than the default 224.");
             stretch = Toggle(image, "Stretch", "Stretches the graphics to take up the entire window/screen regardless of aspect ratio.");
@@ -765,7 +1014,7 @@ namespace Zelda_3_Launcher
             Toggle(maps, ProgressiveMap);
             Toggle(maps, LakeClearing);
 
-            var dialogue = AddCard(p, 1, "Dialogue");
+            var dialogue = AddCard(p, 0, "Dialogue");
             comboTextSpeed = Combo(dialogue, "Speed", new[] { "Original", "Fast holding A or B", "Instant" },
                 "How fast the dialogue text appears.");
             Toggle(dialogue, HdText);
@@ -852,28 +1101,32 @@ namespace Zelda_3_Launcher
             var p = AddPage("Audio", "Sound output and MSU music");
 
             var output = AddCard(p, 0, "Output");
+            mute = Toggle(output, "Mute", "Silences the game: music and sounds go on unheard, so they come back at the right point. The other audio options are disabled. It can also be changed in the game (Esc).");
+            mute.CheckedChanged += (s, e) => UpdateAudioState();
             enableAudio = Toggle(output, "Enable audio", "Enable audio output by the game.");
+            stepVolume = Step(output, "Volume", 0, 100, 5, "Volume of all the sound of the game, the MSU music included (0-100). The volume keys change it too while playing.");
+            stepVolume.TypeStep = 1;  // a mano qualsiasi valore: il gioco legge un numero intero
             comboFrequency = Combo(output, "Frequency", kFrequencies, "DSP frequency in samples per second.");
             comboSamples = Combo(output, "Buffer", kSamples, "Audio buffer size in samples.");
             comboChannels = Combo(output, "Channels", new[] { "Mono", "Stereo" },
                 "Mono: uniform audio output across all speakers. Stereo: outputs audio to the left or right speakers based where the sound is generated on screen.");
-            foreach (Control c in output.Controls) if (c != enableAudio) audioRows.Add(c);
+            foreach (Control c in output.Controls) if (c != enableAudio && c != mute) audioRows.Add(c);
             enableAudio.CheckedChanged += (s, e) => UpdateAudioState();
 
             var sounds = AddCard(p, 0, "Music and sounds");
-            Toggle(sounds, AlbwMusic);
-            Toggle(sounds, NoLowHealthBeep);
+            albwMusic = Toggle(sounds, AlbwMusic);
+            soundRows.Add(albwMusic);
+            soundRows.Add(Toggle(sounds, NoLowHealthBeep));
 
             var msu = AddCard(p, 1, "MSU music");
             enableMsu = Toggle(msu, "Enable MSU", "Enable MSU support for audio.\n\nSupports MSU or MSU Deluxe in PCM or OPUZ format.");
             comboMsu = Combo(msu, "MSU version", new[] { "MSU", "MSU Deluxe", "OPUZ", "OPUZ Deluxe" }, "Select the version of MSU you wish to use.");
             PathField(msu, "Folder", out textMsu, "Directory where MSU files are located.", BrowseMsu);
-            stepMsuVolume = Step(msu, "MSU volume", 0, 100, 5, "Volume of MSU output (0-100).");
-            stepMsuVolume.TypeStep = 1;  // a mano qualsiasi valore: il gioco legge un numero intero
             resumeMsu = Toggle(msu, "Resume MSU", "Resume MSU music from the same point in the track when returning to an area.");
             foreach (Control c in msu.Controls) if (c != enableMsu) msuRows.Add(c);
             enableMsu.CheckedChanged += (s, e) => UpdateAudioState();
             comboMsu.SelectedIndexChanged += (s, e) => UpdateAudioState();
+            textMsu.TextChanged += (s, e) => UpdateAudioState();
         }
 
         private void BuildControls()
@@ -881,7 +1134,7 @@ namespace Zelda_3_Launcher
             var p = AddPage("Controls", "Keyboard and controller buttons");
             keysPage = p.Panel;
             keys.Status = (t, b) => desc.Show(t, b);
-            keys.Lr2Changed += () => { lr2Keys = keys.KeyboardLr2; ApplyItemSwitchRule(); };
+            keys.Lr2Changed += () => { lr2Keys = keys.KeyboardLr2; UpdateKeyboardShoulders(); ApplyItemSwitchRule(); };
 
             var pad = new Card { Text = "Controller" };
             pad.Controls.Add(keys.View);
@@ -932,7 +1185,7 @@ namespace Zelda_3_Launcher
 
             // under the replays: the two columns end at about the same height
             var perf = AddCard(p, 1, "Performance");
-            KeyField(perf, "Toggle renderer", keys.Renderer, "Switches between the renderers while playing.");
+            KeyField(perf, "Switch PPU", keys.Renderer, "Switches between the optimized SNES PPU and the original one while playing. Does nothing while the wide screen or the HD effects are on: they need the optimized one.");
             KeyField(perf, "Toggle FPS", keys.Fps, "Shows or hides the frames per second while playing.");
         }
 
@@ -1179,12 +1432,21 @@ namespace Zelda_3_Launcher
 
         private void UpdateAudioState()
         {
-            foreach (var c in audioRows) c.Enabled = enableAudio.Checked;
-            enableMsu.Enabled = enableAudio.Checked;
-            foreach (var c in msuRows) c.Enabled = enableAudio.Checked && enableMsu.Checked;
+            // con Muto tutte le altre opzioni audio sono disattivate
+            bool live = !mute.Checked, audio = live && enableAudio.Checked;
+            enableAudio.Enabled = live;
+            foreach (var c in audioRows) c.Enabled = audio;
+            foreach (var c in soundRows) c.Enabled = live;
+            // the A Link Between Worlds songs (13 and 25) change the game's music only:
+            // with both played by the MSU the option does nothing (disabled); its value
+            // counts again when the game's song plays (MSU off, file missing)
+            if (albwMusic != null)
+                albwMusic.Enabled = live && !(audio && enableMsu.Checked && MsuHasTrack(13) && MsuHasTrack(25));
+            enableMsu.Enabled = audio;
+            foreach (var c in msuRows) c.Enabled = audio && enableMsu.Checked;
             // con l'MSU la frequenza e' quella dei suoi file (i opuz a 48 kHz, i pcm
             // a 44,1 kHz): si mostra quella che si salvera' e non si puo' cambiare
-            comboFrequency.Enabled = !enableMsu.Checked;
+            comboFrequency.Enabled = audio && !enableMsu.Checked;
             if (enableMsu.Checked)
                 comboFrequency.SelectedIndex = Math.Max(0, comboMsu.SelectedIndex) >= 2 ? 0 : 1;
         }
@@ -1271,6 +1533,15 @@ namespace Zelda_3_Launcher
             desc.Invalidate();
         }
 
+        // L and R called LB and RB (or as on the connected controller) in the
+        // texts while the keyboard has a key on LT or RT
+        private void UpdateKeyboardShoulders()
+        {
+            if (MyController.KeyboardShoulders == lr2Keys) return;
+            MyController.KeyboardShoulders = lr2Keys;
+            Invalidate(true);
+        }
+
         private void ApplyItemSwitchRule()
         {
             var quickT = options[ItemSwitch];
@@ -1347,11 +1618,19 @@ namespace Zelda_3_Launcher
             refilling = true;
             bool wasLoading = loading;
             loading = true;
+            string? language = comboLanguage.SelectedIndex >= 0 ? GetLanguage().abbreviated : null;
+            SortLanguages();
             foreach (var (c, items) in combos)
             {
                 int i = c.SelectedIndex;
                 c.Items.Clear();
-                c.Items.AddRange(items.Select(t => (object)Lang.T(t)).ToArray());
+                if (c == comboLanguage)
+                {
+                    c.Items.AddRange(languageOrder.Select(l => (object)Lang.T(kLanguages[l].text)).ToArray());
+                    i = Array.FindIndex(languageOrder, l => kLanguages[l].abbreviated == language);
+                }
+                else
+                    c.Items.AddRange(items.Select(t => (object)Lang.T(t)).ToArray());
                 // valori dell'ini che l'elenco non ha (per esempio un buffer scritto a mano)
                 if (c.Tag is string extra) c.Items.Add(extra);
                 c.SelectedIndex = Math.Min(i, c.Items.Count - 1);
@@ -1430,6 +1709,7 @@ namespace Zelda_3_Launcher
 
             var ini = IniFile.Load(iniFile);
             lr2Keys = KeyBindings.HasKeyboardLr2(ini);
+            UpdateKeyboardShoulders();
 
             foreach (var (o, t) in options)
             {
@@ -1446,6 +1726,8 @@ namespace Zelda_3_Launcher
             // Generale
             resume.Checked = GetBool(ini, "General", "Autosave");
             performance.Checked = GetBool(ini, "General", "DisplayPerfInTitle");
+            // on when the ini does not have it, as in the game
+            vsync.Checked = Get(ini, "General", "VSync").Trim() == "" || GetBool(ini, "General", "VSync");
             frameDelay.Checked = GetBool(ini, "General", "DisableFrameDelay");
 
             unchangedSprites.Checked = noVisualFixes.Checked = extendY.Checked = false;
@@ -1457,9 +1739,9 @@ namespace Zelda_3_Launcher
                     case "unchanged_sprites": unchangedSprites.Checked = true; break;
                     case "no_visual_fixes": noVisualFixes.Checked = true; break;
                     case "extend_y": extendY.Checked = true; break;
-                    case "16:9": comboAspect.SelectedIndex = 1; break;
-                    case "16:10": comboAspect.SelectedIndex = 2; break;
-                    case "3:2": comboAspect.SelectedIndex = 3; break;
+                    case "16:9": comboAspect.SelectedIndex = 2; break;
+                    case "16:10": comboAspect.SelectedIndex = 3; break;
+                    case "3:2": comboAspect.SelectedIndex = 1; break;
                     case "18:9": comboAspect.SelectedIndex = 4; break;
                     case "4:3": comboAspect.SelectedIndex = 0; break;
                 }
@@ -1517,6 +1799,7 @@ namespace Zelda_3_Launcher
 
             // Audio
             enableAudio.Checked = GetBool(ini, "Sound", "EnableAudio");
+            mute.Checked = GetBool(ini, "Sound", "Mute");
             resumeMsu.Checked = GetBool(ini, "Sound", "ResumeMSU");
             textMsu.Text = Get(ini, "Sound", "MSUPath");
             comboChannels.SelectedIndex = Get(ini, "Sound", "AudioChannels") == "1" ? 0 : 1;
@@ -1527,7 +1810,7 @@ namespace Zelda_3_Launcher
             RefillCombos();
             int sm = IndexOf(kSamples, samples);
             comboSamples.SelectedIndex = sm >= 0 ? sm : comboSamples.Tag != null ? kSamples.Length : 1;
-            stepMsuVolume.Value = Math.Clamp(GetInt(ini, "Sound", "MSUVolume", 100), 0, 100);
+            stepVolume.Value = Math.Clamp(GetInt(ini, "Sound", "Volume", 100), 0, 100);
             var msu = Get(ini, "Sound", "EnableMSU").ToLowerInvariant();
             enableMsu.Checked = msu != "false" && msu != "0" && msu != "";
             int mv = IndexOf(kMsuVersions, msu);
@@ -1558,9 +1841,10 @@ namespace Zelda_3_Launcher
             // Generale
             Set(ini, "General", "Autosave", Bit(resume.Checked));
             Set(ini, "General", "DisplayPerfInTitle", Bit(performance.Checked));
+            Set(ini, "General", "VSync", Bit(vsync.Checked));
             Set(ini, "General", "DisableFrameDelay", Bit(frameDelay.Checked));
 
-            var ratio = comboAspect.SelectedIndex switch { 1 => "16:9", 2 => "16:10", 3 => "3:2", 4 => "18:9", _ => "4:3" };
+            var ratio = comboAspect.SelectedIndex switch { 1 => "3:2", 2 => "16:9", 3 => "16:10", 4 => "18:9", _ => "4:3" };
             if (unchangedSprites.Checked) ratio += ", unchanged_sprites";
             if (noVisualFixes.Checked) ratio += ", no_visual_fixes";
             if (extendY.Checked) ratio += ", extend_y";
@@ -1569,7 +1853,7 @@ namespace Zelda_3_Launcher
             // La lingua si scrive solo se e' stata scelta una lingua dell'elenco:
             // un valore che il launcher non conosce resta com'e'
             if (comboLanguage.SelectedIndex >= 0)
-                Set(ini, "General", "Language", kLanguages[comboLanguage.SelectedIndex].abbreviated);
+                Set(ini, "General", "Language", GetLanguage().abbreviated);
 
             // Grafica
             Set(ini, "Graphics", "WindowSize", comboWindowSize.SelectedIndex == 1 && int.TryParse(textWidth.Text, out _) && int.TryParse(textHeight.Text, out _)
@@ -1619,9 +1903,12 @@ namespace Zelda_3_Launcher
 
             // Audio
             Set(ini, "Sound", "EnableAudio", Bit(enableAudio.Checked));
+            Set(ini, "Sound", "Mute", Bit(mute.Checked), "Silences the game while it keeps running (music and sounds go on unheard)");
             Set(ini, "Sound", "AudioFreq", comboFrequency.SelectedIndex >= 0 ? kFrequencies[comboFrequency.SelectedIndex] : "44100");
             Set(ini, "Sound", "ResumeMSU", Bit(resumeMsu.Checked));
-            Set(ini, "Sound", "MSUVolume", stepMsuVolume.Value.ToString());
+            Set(ini, "Sound", "Volume", stepVolume.Value.ToString(), "Volume of all the sound, the MSU music included (0-100)");
+            // un volume solo: quello della sola musica MSU non c'e' piu'
+            ini["Sound"].RemoveKey("MSUVolume");
             if (comboSamples.SelectedIndex >= 0 && comboSamples.SelectedIndex < kSamples.Length)
                 Set(ini, "Sound", "AudioSamples", kSamples[comboSamples.SelectedIndex]);
             Set(ini, "Sound", "AudioChannels", comboChannels.SelectedIndex == 0 ? "1" : "2");
@@ -1658,15 +1945,60 @@ namespace Zelda_3_Launcher
             if (source == "" || source.Split('/')[0].Equals("msu") || !Directory.Exists(source)) return;
 
             var MSUDir = Path.Combine(Program.repoDir, "msu");
-            progressMSU.Maximum = Math.Max(1, Directory.EnumerateFiles(source, "*.*", SearchOption.AllDirectories).Count());
-            progressMSU.Value = 0;
-            progressMSU.Visible = true;
-            note.Text = Lang.T("Copying MSU Files...");
-            note.Refresh();
-
-            if (!MSUDir.Equals(source))
+            // percorsi completi, senza barra finale e senza badare alle maiuscole:
+            // la stessa cartella scritta in un altro modo e' sempre la stessa
+            static string Full(string p) => Path.TrimEndingDirectorySeparator(Path.GetFullPath(p));
+            static bool Inside(string dir, string parent) =>
+                dir.StartsWith(parent + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
+            source = Full(source);
+            MSUDir = Full(MSUDir);
+            bool same = MSUDir.Equals(source, StringComparison.OrdinalIgnoreCase);
+            var link = new DirectoryInfo(MSUDir);
+            if (!same && link.LinkTarget != null)
             {
-                if (Directory.Exists(MSUDir)) Directory.Delete(MSUDir, true);
+                // zelda3\msu e' gia' un collegamento proprio alla cartella scelta
+                var target = Full(Path.Combine(Program.repoDir, link.LinkTarget));
+                same = target.Equals(source, StringComparison.OrdinalIgnoreCase);
+            }
+
+            string prefixDir = MSUDir, iniDir = "msu/";
+            if (same)
+            {
+                // nessun collegamento da fare: si legge solo il nome dei file
+            }
+            else if (Inside(source, MSUDir))
+            {
+                // una sottocartella di zelda3\msu: si usa da li'
+                prefixDir = source;
+                iniDir = "msu/" + Path.GetRelativePath(MSUDir, source).Replace('\\', '/') + "/";
+            }
+            else if (Inside(MSUDir, source))
+            {
+                Lang.Show("The selected folder contains the game folder. Choose the folder that contains only the MSU files.",
+                    "MSU Folder Not Used", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            else
+            {
+                // zelda3\msu si toglie solo se e' un collegamento o una cartella
+                // vuota: una cartella con dei file non si cancella mai
+                if (link.LinkTarget != null)
+                    Directory.Delete(MSUDir, false);
+                else if (link.Exists && link.EnumerateFileSystemInfos().Any())
+                {
+                    Lang.Show("The folder zelda3\\msu already contains files, so it was not replaced. " +
+                        "Put the MSU files in that folder and choose it, or empty it and save again.",
+                        "MSU Folder Not Replaced", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+                else if (link.Exists)
+                    Directory.Delete(MSUDir, false);
+
+                progressMSU.Maximum = Math.Max(1, Directory.EnumerateFiles(source, "*.*", SearchOption.AllDirectories).Count());
+                progressMSU.Value = 0;
+                progressMSU.Visible = true;
+                note.Text = Lang.T("Copying MSU Files...");
+                note.Refresh();
                 try
                 {
                     Directory.CreateSymbolicLink(MSUDir, source);
@@ -1696,17 +2028,36 @@ namespace Zelda_3_Launcher
                 }
             }
 
-            if (Directory.Exists(MSUDir))
+            if (Directory.Exists(prefixDir))
             {
-                var files = Directory.EnumerateFiles(MSUDir, "*.pcm").Select(Path.GetFileName).ToList();
+                var files = Directory.EnumerateFiles(prefixDir, "*.pcm").Select(Path.GetFileName).ToList();
                 if (files.Count == 0)
-                    files = Directory.EnumerateFiles(MSUDir, "*.opuz").Select(Path.GetFileName).ToList();
+                    files = Directory.EnumerateFiles(prefixDir, "*.opuz").Select(Path.GetFileName).ToList();
                 if (files.Count > 0)
-                    Set(ini, "Sound", "MSUPath", "msu/" + findMSUPrefix(files!));
+                    Set(ini, "Sound", "MSUPath", iniDir + findMSUPrefix(files!));
             }
 
             progressMSU.Visible = false;
             note.Text = Lang.T("You can also change these in game (Esc)");
+        }
+
+        // The file of an MSU track, from the folder or the file prefix of the MSU field
+        private bool MsuHasTrack(int track)
+        {
+            try
+            {
+                var text = textMsu.Text.Trim();
+                if (text == "") return false;
+                var ext = Math.Max(0, comboMsu.SelectedIndex) >= 2 ? "opuz" : "pcm";
+                var full = Path.IsPathRooted(text) ? text : Path.Combine(Program.repoDir, text);
+                if (!Directory.Exists(full))
+                    return File.Exists(full + track + "." + ext);
+                // a folder chosen in the launcher: files named <prefix><track>.<ext>
+                var end = track + "." + ext;
+                return Directory.EnumerateFiles(full, "*" + end).Select(Path.GetFileName)
+                    .Any(n => n!.Length == end.Length || !char.IsDigit(n[n.Length - end.Length - 1]));
+            }
+            catch { return false; }
         }
 
         private static string findMSUPrefix(IList<string> files)
@@ -1761,6 +2112,12 @@ namespace Zelda_3_Launcher
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
             if (keys.HandleKey(ref msg, keyData)) return true;
+            // Esc chiude la ricerca, non le impostazioni
+            if (keyData == Keys.Escape && searchOpen)
+            {
+                CloseSearch();
+                return true;
+            }
             return base.ProcessCmdKey(ref msg, keyData);
         }
 
@@ -1862,7 +2219,7 @@ namespace Zelda_3_Launcher
         {
             refilling = true;
             for (int i = 0; i < kLanguages.Length; i++)
-                if (string.Equals(kLanguages[i].abbreviated, abbreviated?.Trim(), StringComparison.OrdinalIgnoreCase))
+                if (string.Equals(kLanguages[languageOrder[i]].abbreviated, abbreviated?.Trim(), StringComparison.OrdinalIgnoreCase))
                     comboLanguage.SelectedIndex = i;
             refilling = false;
             if (!loading && Lang.Italian != (GetLanguage().abbreviated == "it"))
@@ -1873,7 +2230,17 @@ namespace Zelda_3_Launcher
         }
 
         private (string text, string abbreviated, string full) GetLanguage() =>
-            comboLanguage.SelectedIndex >= 0 ? kLanguages[comboLanguage.SelectedIndex] : kLanguages[3];
+            comboLanguage.SelectedIndex >= 0 ? kLanguages[languageOrder[comboLanguage.SelectedIndex]] : kLanguages[3];
+
+        // Lingue nell'elenco in ordine alfabetico dei nomi mostrati (cambia con la lingua del launcher)
+        private int[] languageOrder = Enumerable.Range(0, kLanguages.Length).ToArray();
+
+        private void SortLanguages()
+        {
+            var culture = System.Globalization.CultureInfo.GetCultureInfo(Lang.Italian ? "it-IT" : "en-US");
+            languageOrder = Enumerable.Range(0, kLanguages.Length)
+                .OrderBy(i => Lang.T(kLanguages[i].text), StringComparer.Create(culture, true)).ToArray();
+        }
 
         private void comboLanguage_Select(object? sender, EventArgs e)
         {

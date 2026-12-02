@@ -15,6 +15,26 @@ namespace Zelda_3_Launcher
         // Add an entry for every release.
         private static readonly (string version, string en, string it)[] kChanges =
         {
+            ("1.8.3",
+             "• Search the options by name with the magnifying glass next to the title: the results appear while you type.\n" +
+             "• New options: VSync (General > Performance) and Mute, which disables the other audio options.\n" +
+             "• One volume for the game and the MSU music.\n" +
+             "• Game in Spanish on the first start when Windows is in Spanish.\n" +
+             "• LB and RB also with the keyboard keys for LT and RT; the R of Resume no longer shown as RB.\n" +
+             "• Languages in alphabetical order, aspect ratios from the narrowest.\n" +
+             "• The MSU folder chosen is never deleted.\n" +
+             "• Toggle renderer is now Switch PPU, and it does nothing while the wide screen or the HD effects are on.\n" +
+             "• Music as in A Link Between Worlds disabled while the MSU has both of its songs.",
+             "• Ricerca delle opzioni per nome con la lente accanto al titolo: i risultati compaiono mentre scrivi.\n" +
+             "• Nuove opzioni: VSync (Generale > Prestazioni) e Muto, che disattiva le altre opzioni audio.\n" +
+             "• Un solo volume per il gioco e la musica MSU.\n" +
+             "• Gioco in spagnolo al primo avvio se Windows è in spagnolo.\n" +
+             "• LB e RB anche coi tasti della tastiera per LT e RT.\n" +
+             "• Lingue in ordine alfabetico, formati dello schermo dal più stretto.\n" +
+             "• La cartella MSU scelta non viene mai cancellata.\n" +
+             "• Cambia renderer ora si chiama Cambia PPU e non fa niente con lo schermo largo o gli effetti HD accesi.\n" +
+             "• Musiche come A Link Between Worlds disattivate se la MSU ha tutti e due i suoi brani.\n" +
+             "• La seconda pagina del menu strumenti moderno ora si chiama Avventura."),
             ("1.8.2",
              "• Drawings of the connected Xbox, PlayStation or Switch Pro controller, with its button names (LB/LT, L1/L2, L/ZL); the keyboard uses the Switch Pro one.\n" +
              "• LT and RT can be assigned on keyboard (Y and U at first) and controller; an SNES-style controller has no LT and RT.\n" +

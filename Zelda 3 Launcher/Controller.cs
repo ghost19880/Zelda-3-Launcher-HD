@@ -162,9 +162,19 @@ namespace Zelda_3_Launcher
             return names[Shown == Family.PlayStation ? 1 : Shown == Family.Nintendo ? 2 : 0][i];
         }
 
+        // Keys on LT or RT on the keyboard: L and R are the shoulders of a
+        // modern controller and are called as on one (LB and RB)
+        public static bool KeyboardShoulders;
+
         // LT and RT in a text (already translated) as the connected controller calls them
         public static string TriggerText(string s)
         {
+            if (KeyboardShoulders)
+            {
+                // L and R alone (not L' of an Italian word, not LT)
+                s = System.Text.RegularExpressions.Regex.Replace(s, @"(?<![\w'’])L(?![\w'’])", PadLabel("LB"));
+                s = System.Text.RegularExpressions.Regex.Replace(s, @"(?<![\w'’])R(?![\w'’])", PadLabel("RB"));
+            }
             if (Shown != Family.PlayStation && Shown != Family.Nintendo) return s;
             s = System.Text.RegularExpressions.Regex.Replace(s, @"\bLT\b", PadLabel("LT"));
             return System.Text.RegularExpressions.Regex.Replace(s, @"\bRT\b", PadLabel("RT"));

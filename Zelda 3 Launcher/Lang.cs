@@ -16,6 +16,14 @@ namespace Zelda_3_Launcher
         public static bool WindowsItalian =>
             System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "it";
 
+        // Windows in Spanish: without settings the game starts in Spanish (dialogues,
+        // when the assets have them, and the options menu); the launcher stays in English
+        public static bool WindowsSpanish =>
+            System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es";
+
+        // Game language for a new zelda3.ini, from the language of Windows
+        public static string DefaultGameLanguage => WindowsItalian ? "it" : WindowsSpanish ? "es" : "us";
+
         // Legge la lingua da zelda3.ini
         public static void Load()
         {
@@ -206,6 +214,7 @@ namespace Zelda_3_Launcher
             ["Use GLSL shader"] = "Usa shader GLSL",
             ["Suggested Shaders"] = "Shader consigliati",
             ["Enable audio"] = "Attiva audio",
+            ["Mute"] = "Muto",
             ["Audio Channels"] = "Canali audio",
             ["Stereo"] = "Stereo",
             ["Mono"] = "Mono",
@@ -243,6 +252,8 @@ namespace Zelda_3_Launcher
             ["Traditional widescreen screens"] = "Schermi panoramici tradizionali",
             ["Original output of the SNES"] = "L'immagine originale dello SNES",
             ["Show current performance in window title."] = "Mostra le prestazioni nel titolo della finestra.",
+            ["Wait for the screen refresh when drawing, so the picture never tears. Turned off, the game still runs at 60 frames per second."] =
+                "Aspetta l'aggiornamento dello schermo prima di disegnare, così l'immagine non si strappa mai. Spento, il gioco va comunque a 60 fotogrammi al secondo.",
             ["Automatically save state on quit and reload on start"] = "Salva lo stato all'uscita e lo ricarica all'avvio",
             ["Disable the SDL_Delay that happens on each frame (Gives slightly better performance if your display is set to exactly 60Hz)."] =
                 "Disattiva l'SDL_Delay a ogni frame (prestazioni un po' migliori se lo schermo è esattamente a 60 Hz).",
@@ -294,6 +305,8 @@ namespace Zelda_3_Launcher
             ["Rendering software used. SDL-software rendering may give better performance on Raspberry Pi"] =
                 "Il sistema di rendering usato. SDL-Software può andare meglio su Raspberry Pi",
             ["Enable audio output by the game."] = "Attiva l'audio del gioco.",
+            ["Silences the game: music and sounds go on unheard, so they come back at the right point. The other audio options are disabled. It can also be changed in the game (Esc)."] =
+                "Toglie l'audio del gioco: musica e suoni vanno avanti senza sentirsi e tornano al punto giusto. Le altre opzioni audio si disattivano. Si cambia anche in gioco (Esc).",
             ["DSP frequency in samples per second."] = "Frequenza del DSP in campioni al secondo.",
             ["Audio buffer size in samples."] = "Dimensione del buffer audio in campioni.",
             ["Outputs audio to the left or right speakers based where the sound is generated on screen"] =
@@ -303,7 +316,8 @@ namespace Zelda_3_Launcher
             ["Select the version of MSU you wish to use."] = "Scegli la versione MSU da usare.",
             ["MSU directory path"] = "Percorso della cartella MSU",
             ["Directory where MSU files are located."] = "La cartella dei file MSU.",
-            ["Volume of MSU output (0-100)."] = "Volume della musica MSU (0-100).",
+            ["Volume of all the sound of the game, the MSU music included (0-100). The volume keys change it too while playing."] =
+                "Volume di tutto l'audio del gioco, musica MSU compresa (0-100). Lo cambiano anche i tasti del volume mentre si gioca.",
             ["Resume MSU music from the same point in the track when returning to an area."] =
                 "Tornando in un'area, la musica MSU riprende dal punto in cui era.",
             ["Open dialog to select MSU directory"] = "Apre una finestra per scegliere la cartella MSU",
@@ -348,7 +362,7 @@ namespace Zelda_3_Launcher
             ["Toggle replay speed:"] = "Velocità replay:",
             ["Stop replay:"] = "Ferma replay:",
             ["Performance"] = "Prestazioni",
-            ["Toggle renderer:"] = "Cambia renderer:",
+            ["Switch PPU:"] = "Cambia PPU:",
             ["ToggleFPS:"] = "Mostra FPS:",
             ["Set each input sequentially (hit ESC to skip to the next input)."] = "Assegna i tasti uno dopo l'altro (ESC passa al successivo).",
             ["Select the input type you want to configure"] = "Scegli il tipo di comando da configurare",
@@ -383,7 +397,7 @@ namespace Zelda_3_Launcher
             ["No Clip"] = "Attraversa muri",
             ["Toggle replay speed"] = "Velocità replay",
             ["Stop replay"] = "Ferma replay",
-            ["Toggle renderer"] = "Cambia renderer",
+            ["Switch PPU"] = "Cambia PPU",
             ["Toggle FPS"] = "Mostra FPS",
             ["Reset game"] = "Riavvia il gioco",
             ["Default keys"] = "Tasti predefiniti",
@@ -405,7 +419,7 @@ namespace Zelda_3_Launcher
                 "I grilletti dei controller moderni: L e R che non tengono mai strumenti. Cambiano pagina nel menu moderno, ingrandiscono la mappa del mondo e, se L e R tengono strumenti, cambiano quello di Y.\n\nAll'inizio i grilletti sul controller, Y e U sulla tastiera; il tasto destro lo toglie.",
             ["Click the box and press the key, or the controller button if Controller is chosen above. Esc cancels; after 5 seconds the previous one stays."] =
                 "Fai clic sulla casella e premi il tasto, o il pulsante del controller se sopra è scelto Controller. Esc annulla; dopo 5 secondi resta quello di prima.",
-            ["Switches between the renderers while playing."] = "Cambia il sistema di rendering durante il gioco.",
+            ["Switches between the optimized SNES PPU and the original one while playing. Does nothing while the wide screen or the HD effects are on: they need the optimized one."] = "Passa dalla PPU SNES ottimizzata a quella originale e viceversa durante il gioco. Non fa niente con lo schermo largo o gli effetti HD accesi: hanno bisogno di quella ottimizzata.",
             ["Shows or hides the frames per second while playing."] = "Mostra o nasconde i fotogrammi al secondo durante il gioco.",
 
             // Migliorie HD
@@ -478,7 +492,7 @@ namespace Zelda_3_Launcher
                 "Cuori e magia in alto a sinistra, tasti Y/A/B in alto a destra con strumento, spada e azione del tasto A (Parla, Leggi, Apri...), più X, L e R se usati per gli strumenti; rupie e chiavi in basso a sinistra.",
             ["Modern item menu"] = "Menu strumenti moderno",
             ["The START menu in HD on two pages, Items and Quest, with the item names. L/R change page unless \"L and R buttons for items\" is on: then go past the edge onto the side arrow. It brings the extended inventory."] =
-                "Il menu START in HD su due pagine, Strumento e Impresa, con i nomi degli strumenti. L/R cambiano pagina se \"Tasti L e R per gli strumenti\" è spenta, se no si va oltre il bordo sulla freccia. Include l'inventario esteso.",
+                "Il menu START in HD su due pagine, Strumento e Avventura, con i nomi degli strumenti. L/R cambiano pagina se \"Tasti L e R per gli strumenti\" è spenta, se no si va oltre il bordo sulla freccia. Include l'inventario esteso.",
             ["GBA HUD"] = "HUD GBA",
             ["Items on the right like on GBA: magic and counters on the left, hearts and item boxes on the right, at the screen edges. The X, L and R boxes sit next to Y.\n\nNot together with \"Modern HUD\": turning one on turns the other off."] =
                 "Strumenti a destra come su GBA: magia e contatori a sinistra, cuori e riquadri degli strumenti a destra, ai bordi dello schermo. I riquadri di X, L e R stanno accanto a Y.\n\nNon insieme a \"HUD moderno\": accesa una, l'altra si spegne.",
@@ -845,6 +859,11 @@ namespace Zelda_3_Launcher
             ["Keyboard and controller buttons"] = "Tasti della tastiera e del controller",
             ["Compatibility, custom files and maintenance"] = "Compatibilità, file personalizzati e manutenzione",
             ["Move the mouse over an option to read what it does."] = "Passa il mouse su un'opzione per leggere cosa fa.",
+            ["Search"] = "Cerca",
+            ["Search the options by name: the results appear while you type."] = "Cerca le opzioni per nome: i risultati compaiono mentre scrivi.",
+            ["No options found"] = "Nessuna opzione trovata",
+            ["option found"] = "opzione trovata",
+            ["options found"] = "opzioni trovate",
             ["Click a box and press the key or button to assign. Hover over an item for details."] =
                 "Fai clic su una casella e premi il tasto o il pulsante da assegnare. Passa il mouse su una voce per i dettagli.",
             ["Window"] = "Finestra",
@@ -878,7 +897,6 @@ namespace Zelda_3_Launcher
             ["Buffer"] = "Buffer",
             ["Channels"] = "Canali",
             ["Folder"] = "Cartella",
-            ["MSU volume"] = "Volume MSU",
             ["Default settings"] = "Impostazioni predefinite",
             ["Game files"] = "File del gioco",
             ["Rebuild"] = "Ricompila",
@@ -935,6 +953,12 @@ namespace Zelda_3_Launcher
             ["Symlink Creation Failed"] = "Collegamento simbolico non creato",
             ["Invalid File Type"] = "Tipo di file non valido",
             ["No MSU Files Found"] = "Nessun file MSU trovato",
+            ["MSU Folder Not Used"] = "Cartella MSU non usata",
+            ["MSU Folder Not Replaced"] = "Cartella MSU non sostituita",
+            ["The selected folder contains the game folder. Choose the folder that contains only the MSU files."] =
+                "La cartella scelta contiene la cartella del gioco. Scegli la cartella che contiene solo i file MSU.",
+            ["The folder zelda3\\msu already contains files, so it was not replaced. Put the MSU files in that folder and choose it, or empty it and save again."] =
+                "La cartella zelda3\\msu contiene già dei file e non è stata sostituita. Metti lì i file MSU e scegli quella cartella, oppure svuotala e salva di nuovo.",
         };
 
         // Frasi dei messaggi composti (le piu' lunghe per prime)

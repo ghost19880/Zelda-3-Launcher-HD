@@ -236,7 +236,7 @@ namespace Zelda_3_Launcher
             float kx = Checked ? sw.Right - 17 : sw.X + 3;
             using (var knob = new SolidBrush(Enabled ? (Checked ? Color.White : Color.FromArgb(0xc9, 0xd2, 0xe0)) : Theme.Faint))
                 g.FillEllipse(knob, kx, sw.Y + 3, 14, 14);
-            TextRenderer.DrawText(g, Text, Font, new Rectangle(8, 0, Width - 62, Height),
+            TextRenderer.DrawText(g, MyController.TriggerText(Text), Font, new Rectangle(8, 0, Width - 62, Height),
                 Enabled ? Theme.Text : Theme.Faint, TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis);
             if (Focused && ShowFocusCues)
                 Theme.DrawRound(g, Theme.AccentLight, new RectangleF(0.5f, 1.5f, Width - 2, Height - 4), 7);
@@ -645,6 +645,17 @@ namespace Zelda_3_Launcher
     internal class InputBox : Panel
     {
         public readonly TextBox Box = new() { BorderStyle = BorderStyle.None, BackColor = Theme.Input, ForeColor = Theme.Text, Font = Theme.Body };
+        // bordo giallo anche senza il cursore dentro (la ricerca aperta)
+        private bool accent;
+        public bool Accent { get => accent; set { accent = value; Invalidate(); } }
+        // campo di testo (e cursore) nascosto, per esempio mentre il riquadro si allarga
+        private bool hideText;
+        public bool HideText { get => hideText; set { hideText = value; PerformLayout(); } }
+        // Larghezza disegnata, dal bordo destro (meno di 0 = tutta): il riquadro
+        // che si allarga si disegna dentro un controllo fermo, cosi' Windows non
+        // sposta pixel vecchi e il bordo sinistro non resta mai indietro
+        private float reveal = -1;
+        public float Reveal { get => reveal; set { reveal = value; Invalidate(); } }
 
         public InputBox()
         {
@@ -658,6 +669,9 @@ namespace Zelda_3_Launcher
 
         protected override void OnLayout(LayoutEventArgs e)
         {
+            // il testo solo quando c'e' posto: in un riquadro stretto (che si
+            // sta allargando) coprirebbe il bordo
+            Box.Visible = !hideText && Width - 16 >= 12;
             Box.SetBounds(8, (Height - Box.Height) / 2, Math.Max(10, Width - 16), Box.Height);
             base.OnLayout(e);
         }
@@ -674,9 +688,72 @@ namespace Zelda_3_Launcher
             var g = e.Graphics;
             g.Clear(Parent?.BackColor ?? Theme.CardBack);
             Theme.Smooth(g);
-            var r = new RectangleF(0.5f, 0.5f, Width - 2, Height - 2);
+            float w = reveal < 0 ? Width : Math.Min(reveal, Width);
+            if (w < 2) return;
+            var r = new RectangleF(Width - w + 0.5f, 0.5f, w - 2, Height - 2);
             Theme.FillRound(g, Enabled ? Theme.Input : Theme.Deep, r, 7);
-            if (Box.Focused) Theme.DrawRound(g, Theme.Accent, r, 7);
+            if (Box.Focused || accent) Theme.DrawRound(g, Theme.Accent, r, 7);
+        }
+    }
+
+    // Pulsante della ricerca: solo la lente, in un quadrato come i pulsanti;
+    // acceso (giallo) mentre la ricerca e' aperta
+    internal class SearchButton : Control
+    {
+        private bool hover, open;
+        public bool Open { get => open; set { open = value; Invalidate(); } }
+
+        public SearchButton()
+        {
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.Selectable, true);
+            Size = new Size(36, 36);
+            Cursor = Cursors.Hand;
+            TabStop = true;
+        }
+
+        protected override void OnMouseEnter(EventArgs e) { hover = true; Invalidate(); base.OnMouseEnter(e); }
+        protected override void OnMouseLeave(EventArgs e) { hover = false; Invalidate(); base.OnMouseLeave(e); }
+        protected override void OnGotFocus(EventArgs e) { Invalidate(); base.OnGotFocus(e); }
+        protected override void OnLostFocus(EventArgs e) { Invalidate(); base.OnLostFocus(e); }
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            if (e.KeyCode is Keys.Enter or Keys.Space) OnClick(EventArgs.Empty);
+            base.OnKeyDown(e);
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            g.Clear(Parent?.BackColor ?? Theme.Back);
+            Theme.Smooth(g);
+            var r = new RectangleF(0.5f, 0.5f, Width - 2, Height - 2);
+            Theme.FillRound(g, hover ? Theme.Hover : Theme.ButtonBack, r, 9);
+            Theme.DrawRound(g, open ? Theme.Accent : Theme.ButtonBorder, r, 9);
+            if (Focused && ShowFocusCues)
+                Theme.DrawRound(g, Theme.AccentLight, new RectangleF(1.5f, 1.5f, Width - 4, Height - 4), 8);
+            // la lente: un cerchio e il manico in diagonale
+            using var pen = new Pen(open ? Theme.AccentLight : Theme.Text, 2f) { StartCap = LineCap.Round, EndCap = LineCap.Round };
+            float cx = Width / 2f - 2.5f, cy = Height / 2f - 2.5f, rad = 6.5f;
+            g.DrawEllipse(pen, cx - rad, cy - rad, rad * 2, rad * 2);
+            float d = rad * 0.7071f;
+            g.DrawLine(pen, cx + d + 1, cy + d + 1, cx + d + 6, cy + d + 6);
+        }
+    }
+
+    // Titolo di un gruppo nei risultati della ricerca: lo stesso testo
+    // piccolo in maiuscolo dei riquadri, senza il riquadro
+    internal class SearchHeader : Control
+    {
+        public SearchHeader()
+        {
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true);
+            Height = 30;
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            e.Graphics.Clear(Parent?.BackColor ?? Theme.Back);
+            TextRenderer.DrawText(e.Graphics, Text.ToUpperInvariant(), Theme.Caption, new Point(2, 12), Theme.Muted);
         }
     }
 

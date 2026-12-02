@@ -169,7 +169,7 @@ All off at the start: the keys work only when the cheat is turned on in the Chea
 - Stop Repaly: Stops the current replay and you assume control of the game.
 
 ### Performance
-- Toggle renderer: Allows you to toggle between the new optimized PPU or the original SNES PPU.
+- Switch PPU: Switches between the optimized PPU and the original SNES PPU. Does nothing while the wide screen or the HD effects are on, as they need the optimized one.
 - Toggle FPS: Toggle a FPS display in the upper left corner of the game.
 
 # Other Tools

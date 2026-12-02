@@ -261,7 +261,7 @@ namespace Zelda_3_Launcher
                 var cr = raw.Length != line.Length ? "\r" : "";
                 if (line == "# Language = de")
                 {
-                    if (!hasLanguage) result.Add("Language = " + (Lang.WindowsItalian ? "it" : "us") + cr);
+                    if (!hasLanguage) result.Add("Language = " + Lang.DefaultGameLanguage + cr);
                     hasLanguage = true;
                     continue;
                 }
@@ -276,6 +276,7 @@ namespace Zelda_3_Launcher
         // valore (null = quello dell'ini del gioco). La lingua la mette Prepare.
         private static readonly Dictionary<string, string?> kLauncherKeep = new(StringComparer.OrdinalIgnoreCase)
         {
+            ["General/VSync"] = "1",               // no tearing: not an extra
             ["Graphics/Fullscreen"] = "0",          // finestra
             ["Graphics/WindowSize"] = "Auto",
             ["Graphics/WindowScale"] = "3",

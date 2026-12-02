@@ -469,7 +469,7 @@ namespace Zelda_3_Launcher
                 : (k["Controls"] ?? "").Split(',');
             for (int i = 0; i < controls.Length && i < ControllerView.Names.Length; i++)
                 if ((inputType != 0 || View.Chips[i] != chip) && Same(controls[i]))
-                    return Lang.T(ControllerView.Names[i]);
+                    return View.ShownName(i);
             foreach (var (t, name) in new[] { (View.LT, "LT"), (View.RT, "RT") })
                 if ((inputType == 0 ? t != chip && Same(t.Key) : Same(k[name])))
                     return name;
@@ -669,7 +669,7 @@ namespace Zelda_3_Launcher
         private float waiting;
         private bool hover;
 
-        public string Key { get => key; set { key = value ?? ""; Invalidate(); } }
+        public string Key { get => key; set { key = value ?? ""; Invalidate(); Parent?.Invalidate(); } }
         // Testo della voce (per il messaggio in fondo), in inglese
         public string Caption { get; set; } = "";
         // Comando del gioco (non un pulsante del controller) e se accetta Ctrl/Shift/Alt
@@ -780,6 +780,15 @@ namespace Zelda_3_Launcher
         // Nell'ordine di zelda3.ini: su, giu', sinistra, destra, select, start, A, B, X, Y, L, R
         public readonly KeyChip[] Chips = Enumerable.Range(0, 12).Select(_ => new KeyChip()).ToArray();
         public static readonly string[] Names = { "Up", "Down", "Left", "Right", "Select", "Start", "A", "B", "X", "Y", "L", "R" };
+
+        // The name of box i on screen. Keyboard with a key on LT or RT: L and R
+        // are the shoulders of a modern controller, LB and RB
+        public string ShownName(int i)
+        {
+            if (!padMode && i >= 10 && (LT.Key.Trim().Length > 0 || RT.Key.Trim().Length > 0))
+                return i == 10 ? "LB" : "RB";
+            return Lang.T(Names[i]);
+        }
 
         // Le due colonne di caselle, dall'alto: indici in Chips
         private static readonly int[] kLeft = { 10, 0, 2, 3, 1, 4 };
@@ -1118,7 +1127,7 @@ namespace Zelda_3_Launcher
                         g.DrawLines(pen, line);
                     }
 
-                    var text = Lang.T(Names[i]);
+                    var text = ShownName(i);
                     var size = TextRenderer.MeasureText(text, Theme.Body);
                     var at = left ? new Point(chip.Left - 10 - size.Width, chip.Top + (chip.Height - size.Height) / 2)
                         : new Point(chip.Right + 10, chip.Top + (chip.Height - size.Height) / 2);
