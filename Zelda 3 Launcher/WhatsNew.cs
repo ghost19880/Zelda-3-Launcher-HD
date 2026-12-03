@@ -15,6 +15,11 @@ namespace Zelda_3_Launcher
         // Add an entry for every release.
         private static readonly (string version, string en, string it)[] kChanges =
         {
+            ("1.8.4",
+             "• New option Dark World shops as on GBA (Interface > Maps): the ruined house of the Village of Outcasts is a shop with a Bee, a fairy and the Golden Bee; the shop of the Red Shield sells the Fighter's Shield in place of the Bee.\n" +
+             "• The title in Italian is now \"La Triforza delle Dee\".",
+             "• Nuova opzione Negozi del Mondo delle Tenebre come su GBA (Interfaccia > Mappe): la casa in rovina del Villaggio dei Reietti è un negozio con un'Ape, una fata e l'Ape d'oro; il negozio dello Scudo Rosso vende lo Scudo del Guerriero al posto dell'Ape.\n" +
+             "• Il titolo in italiano ora è \"La Triforza delle Dee\"."),
             ("1.8.3",
              "• Search the options by name with the magnifying glass next to the title: the results appear while you type.\n" +
              "• New options: VSync (General > Performance) and Mute, which disables the other audio options.\n" +

@@ -131,6 +131,9 @@ namespace Zelda_3_Launcher
             LakeClearing = new("Features", "LakeClearing", "Map like A Link Between Worlds",
                 "The map now has the shortcuts of Zelda: A Link Between Worlds.",
                 "Map like A Link Between Worlds: the map has the shortcuts of Zelda: A Link Between Worlds", false),
+            DarkWorldShopsGba = new("Features", "DarkWorldShopsGba", "Dark World shops as on GBA",
+                "As on GBA, the ruined house of the Village of Outcasts is a shop that sells a Bee, a fairy and the Golden Bee. The shopkeeper sells the Golden Bee only after seeing one in Link's bottle. The shop of the Red Shield sells the Fighter's Shield in place of the Bee.",
+                "Dark World shops as on GBA: the shop in the ruined house of the Village of Outcasts, the Fighter's Shield in the shop of the Red Shield", false),
             MoreBombs = new("Features", "MoreActiveBombs", "More active bombs",
                 "Can have 5 active bombs instead of 2.", "5 active bombs instead of 2", false),
             LargerWallet = new("Features", "CarryMoreRupees", "Larger wallet",
@@ -144,8 +147,8 @@ namespace Zelda_3_Launcher
                 "Save and quit remembers the hearts and magic you have instead of giving back the starting ones; on the file select, hearts that aren't full are shown.",
                 "Save and quit remembers the current hearts and magic; unsaved hearts are black on the file select"),
             TriforceTitle = new("Graphics", "TriforceTitle", "Title \"Triforce of the Gods\"",
-                "The title screen shows \"Triforce of the Gods\" instead of \"A Link to the Past\", like the Japanese title. With the dialogue in Italian it shows \"La Triforza degli Dei\".",
-                "Title subtitle \"Triforce of the Gods\" (\"La Triforza degli Dei\" in Italian) instead of \"A Link to the Past\""),
+                "The title screen shows \"Triforce of the Gods\" instead of \"A Link to the Past\", like the Japanese title. With the dialogue in Italian it shows \"La Triforza delle Dee\".",
+                "Title subtitle \"Triforce of the Gods\" (\"La Triforza delle Dee\" in Italian) instead of \"A Link to the Past\""),
             SkipIntro = new("Features", "SkipIntroOnKeypress", "Skip intro with a key",
                 "You can skip the intro as in the EUR version.", "Skip the intro with a key", false),
             MaxInYellow = new("Features", "ShowMaxItemsInYellow", "Indicate max resources",
@@ -1013,6 +1016,7 @@ namespace Zelda_3_Launcher
             modernDungeon.CheckedChanged += (s, e) => { if (modernDungeon.Checked) improvedDungeon.Checked = false; };
             Toggle(maps, ProgressiveMap);
             Toggle(maps, LakeClearing);
+            Toggle(maps, DarkWorldShopsGba);
 
             var dialogue = AddCard(p, 0, "Dialogue");
             comboTextSpeed = Combo(dialogue, "Speed", new[] { "Original", "Fast holding A or B", "Instant" },

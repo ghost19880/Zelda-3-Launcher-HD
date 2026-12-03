@@ -173,9 +173,12 @@ namespace Zelda_3_Launcher
             ["Map like A Link Between Worlds"] = "Mappa come A Link Between Worlds",
             ["The map now has the shortcuts of Zelda: A Link Between Worlds."] =
                 "La mappa ora ha le scorciatoie di Zelda: A Link Between Worlds.",
-            ["Title \"Triforce of the Gods\""] = "Titolo \"La Triforza degli Dei\"",
-            ["The title screen shows \"Triforce of the Gods\" instead of \"A Link to the Past\", like the Japanese title. With the dialogue in Italian it shows \"La Triforza degli Dei\"."] =
-                "Nella schermata del titolo compare \"La Triforza degli Dei\" al posto di \"A Link to the Past\", come nel titolo giapponese. Con i dialoghi in un'altra lingua compare \"Triforce of the Gods\".",
+            ["Dark World shops as on GBA"] = "Negozi del Mondo delle Tenebre come su GBA",
+            ["As on GBA, the ruined house of the Village of Outcasts is a shop that sells a Bee, a fairy and the Golden Bee. The shopkeeper sells the Golden Bee only after seeing one in Link's bottle. The shop of the Red Shield sells the Fighter's Shield in place of the Bee."] =
+                "Come su GBA, la casa in rovina del Villaggio dei Reietti è un negozio che vende un'Ape, una fata e l'Ape d'oro. Il negoziante vende l'Ape d'oro solo dopo averne vista una in un'ampolla di Link. Il negozio dello Scudo Rosso vende lo Scudo del Guerriero al posto dell'Ape.",
+            ["Title \"Triforce of the Gods\""] = "Titolo \"La Triforza delle Dee\"",
+            ["The title screen shows \"Triforce of the Gods\" instead of \"A Link to the Past\", like the Japanese title. With the dialogue in Italian it shows \"La Triforza delle Dee\"."] =
+                "Nella schermata del titolo compare \"La Triforza delle Dee\" al posto di \"A Link to the Past\", come nel titolo giapponese. Con i dialoghi in un'altra lingua compare \"Triforce of the Gods\".",
             ["Bird travel point 9"] = "Punto di volo 9",
             ["Adds the ninth bird travel point of the GBA version, on the eastern summit of Death Mountain. It appears once Turtle Rock is open."] =
                 "Aggiunge il nono punto di volo della versione GBA, in cima al Monte Morte a est. Compare quando la Rocca Tartaruga è aperta.",
