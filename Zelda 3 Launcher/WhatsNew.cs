@@ -15,6 +15,9 @@ namespace Zelda_3_Launcher
         // Add an entry for every release.
         private static readonly (string version, string en, string it)[] kChanges =
         {
+            ("1.9.0",
+             "• New Achievements page, off by default (Turn on achievements): story, dungeons and bosses, items, secrets and challenges, with the day you got them. They are valid for the whole game, and those already in your saves count from the first start. The ones of an option appear only when it is on.",
+             "• Nuova pagina Obiettivi, spenti di default (Attiva obiettivi): storia, labirinti e boss, strumenti, segreti e sfide, con il giorno in cui li hai presi. Valgono per tutto il gioco, e quelli già presenti nei tuoi salvataggi contano dal primo avvio. Quelli legati a un'opzione compaiono solo se è attiva."),
             ("1.8.4",
              "• New option Dark World shops as on GBA (Interface > Maps): the ruined house of the Village of Outcasts is a shop with a Bee, a fairy and the Golden Bee; the shop of the Red Shield sells the Fighter's Shield in place of the Bee.\n" +
              "• The title in Italian is now \"La Triforza delle Dee\".",

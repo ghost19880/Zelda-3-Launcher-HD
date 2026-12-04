@@ -633,6 +633,17 @@ namespace Zelda_3_Launcher
             // Salvataggio
             ["Save file"] = "Salvataggio",
             ["Import a SNES save and edit the game files"] = "Importa un salvataggio SNES e modifica le partite",
+            ["Achievements"] = "Obiettivi",
+            ["Your trophies, valid for the whole game"] = "I tuoi trofei, validi per tutto il gioco",
+            ["Story"] = "Storia",
+            ["Items and equipment"] = "Strumenti ed equipaggiamento",
+            ["Secrets and challenges"] = "Segreti e sfide",
+            ["Turn on achievements"] = "Attiva obiettivi",
+            ["The game unlocks achievements while you play and shows them here. Off by default. Once on, those already in your saves count without a notice."] = "Il gioco sblocca gli obiettivi mentre giochi e qui li vedi. Sono spenti di default. Una volta attivati, quelli già presenti nei tuoi salvataggi contano senza avviso.",
+            ["Achievements are off."] = "Gli obiettivi sono spenti.",
+            ["Start the game once to see the achievements."] = "Avvia il gioco una volta per vedere gli obiettivi.",
+            ["{0} of {1} unlocked"] = "{0} su {1} ottenuti",
+            ["Achievements unlock while you play and stay even if you delete a game file. Those already in your saves count the first time the game starts."] = "Gli obiettivi si ottengono giocando e restano anche se cancelli una partita. Quelli già presenti nei tuoi salvataggi contano dal primo avvio del gioco.",
             ["Import save"] = "Importa salvataggio",
             ["SNES save (.srm)"] = "Salvataggio SNES (.srm)",
             ["Choose the save of a SNES emulator (.srm, A Link to the Past in English or Italian): it becomes the game's save (saves\\sram.dat) with its three game files. The previous one is copied to saves\\backup_import."] =

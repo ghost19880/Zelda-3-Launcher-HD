@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using IniParser.Model;
 
 namespace Zelda_3_Launcher
@@ -134,6 +135,9 @@ namespace Zelda_3_Launcher
             DarkWorldShopsGba = new("Features", "DarkWorldShopsGba", "Dark World shops as on GBA",
                 "As on GBA, the ruined house of the Village of Outcasts is a shop that sells a Bee, a fairy and the Golden Bee. The shopkeeper sells the Golden Bee only after seeing one in Link's bottle. The shop of the Red Shield sells the Fighter's Shield in place of the Bee.",
                 "Dark World shops as on GBA: the shop in the ruined house of the Village of Outcasts, the Fighter's Shield in the shop of the Red Shield", false),
+            AchievementsOn = new("Features", "Achievements", "Turn on achievements",
+                "The game unlocks achievements while you play and shows them here. Off by default. Once on, those already in your saves count without a notice.",
+                "Achievements (off by default): unlocked while playing, kept in saves/achievements.ini", false),
             MoreBombs = new("Features", "MoreActiveBombs", "More active bombs",
                 "Can have 5 active bombs instead of 2.", "5 active bombs instead of 2", false),
             LargerWallet = new("Features", "CarryMoreRupees", "Larger wallet",
@@ -308,7 +312,8 @@ namespace Zelda_3_Launcher
         private const int kSearchWidth = 300, kSearchMin = 24;
         private readonly List<(DarkComboBox combo, string[] items)> combos = new();
         private readonly KeyBindings keys = new();
-        private Panel keysPage = null!, cheatsPage = null!, savePage = null!;
+        private Panel keysPage = null!, cheatsPage = null!, savePage = null!, achPage = null!;
+        private Card[] achCards = null!;
         private FlatButton buttonRestoreSave = null!;
         private Label saveInfo = null!, backupInfo = null!;
         private bool loading = true, dirty, saved, failed, refilling, noTestRumble;
@@ -377,6 +382,7 @@ namespace Zelda_3_Launcher
             BuildControls();
             BuildCheats();
             BuildSave();
+            BuildAchievements();
             BuildAdvanced();
 
             Lang.Apply(this, null);
@@ -755,6 +761,7 @@ namespace Zelda_3_Launcher
             subtitle.Text = Lang.T(p.Subtitle);
             desc.Show("", p.Panel == keysPage ? "Click a box and press the key or button to assign. Hover over an item for details."
                 : "Move the mouse over an option to read what it does.");
+            if (p.Panel == achPage) FillAchievements(p);
             LayoutPage(p);
         }
 
@@ -1380,6 +1387,93 @@ namespace Zelda_3_Launcher
             {
                 DarkMessage.Show(Lang.T("Unable to restore the save:") + "\n\n" + ex.Message, Lang.T("Error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        private void BuildAchievements()
+        {
+            var p = AddPage("Achievements", "Your trophies, valid for the whole game");
+            achPage = p.Panel;
+            var on = AddCard(p, 0, "Achievements");
+            // filled again and laid out again (as when the page opens): without the
+            // layout the cards kept the height they had with the achievements off
+            Toggle(on, AchievementsOn).CheckedChanged += (s, e) =>
+            {
+                if (current?.Panel != achPage) return;
+                FillAchievements(current);
+            };
+            // the groups of the game (Group in achievements.ini)
+            achCards = new[]
+            {
+                AddCard(p, 0, "Story"), AddCard(p, 1, "Dungeons"),
+                AddCard(p, 0, "Items and equipment"), AddCard(p, 1, "Secrets and challenges"),
+            };
+        }
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
+        private const int WM_SETREDRAW = 0x000B;
+
+        // Read again at every opening: the game may have unlocked some meanwhile.
+        // The page is not drawn while its rows change and are laid out (page):
+        // removed and added one by one, with a repaint each, the rows of the
+        // other cards showed scrolled over each other, the same row many times
+        private void FillAchievements(Page page)
+        {
+            bool redraw = achPage.IsHandleCreated;
+            if (redraw) SendMessage(achPage.Handle, WM_SETREDRAW, IntPtr.Zero, IntPtr.Zero);
+            foreach (var card in achCards) card.SuspendLayout();
+            try
+            {
+                FillAchievementRows();
+            }
+            finally
+            {
+                foreach (var card in achCards) card.ResumeLayout(true);
+                LayoutPage(page);
+                if (redraw)
+                {
+                    SendMessage(achPage.Handle, WM_SETREDRAW, (IntPtr)1, IntPtr.Zero);
+                    achPage.Invalidate(true);
+                }
+            }
+        }
+
+        private void FillAchievementRows()
+        {
+            foreach (var card in achCards)
+            {
+                var old = card.Controls.Cast<Control>().ToList();
+                card.Controls.Clear();
+                foreach (var c in old) c.Dispose();
+            }
+            var list = Achievements.Load();
+            if (!options[AchievementsOn].Checked)
+            {
+                achCards[0].Controls.Add(new Label
+                {
+                    AutoSize = false, Height = 40, Font = Theme.Body, ForeColor = Theme.Muted, BackColor = Theme.CardBack, Padding = new Padding(8, 8, 4, 0),
+                    Text = Lang.T("Achievements are off."),
+                });
+                subtitle.Text = Lang.T("Your trophies, valid for the whole game");
+            }
+            else if (list == null)
+            {
+                achCards[0].Controls.Add(new Label
+                {
+                    AutoSize = false, Height = 40, Font = Theme.Body, ForeColor = Theme.Muted, BackColor = Theme.CardBack, Padding = new Padding(8, 8, 4, 0),
+                    Text = Lang.T("Start the game once to see the achievements."),
+                });
+            }
+            else
+            {
+                // those of an option that is off are not shown (nor counted)
+                list = list.Where(e => e.Requires == "" ||
+                    options.FirstOrDefault(o => o.Key.Key == e.Requires).Value?.Checked != false).ToList();
+                foreach (var e in list)
+                    achCards[Math.Clamp(e.Group, 0, achCards.Length - 1)].Controls.Add(new AchievementRow(e));
+                subtitle.Text = string.Format(Lang.T("{0} of {1} unlocked"), list.Count(e => e.Unlocked != null), list.Count);
+            }
+            desc.Show("", "Achievements unlock while you play and stay even if you delete a game file. Those already in your saves count the first time the game starts.");
         }
 
         private void BuildAdvanced()
