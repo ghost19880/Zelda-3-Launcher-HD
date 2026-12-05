@@ -15,6 +15,13 @@ namespace Zelda_3_Launcher
         // Add an entry for every release.
         private static readonly (string version, string en, string it)[] kChanges =
         {
+            ("1.9.1",
+             "• New option Hero Mode (Gameplay > Difficulty): no heart refills from enemies, bushes, pots, rocks and rooms, and enemies and traps hit twice as hard.\n" +
+             "• A Link sprite that is missing or not valid is no longer dropped silently: a window says so and the classic Link is used.\n" +
+             "• Game errors in the launcher window: missing or damaged game data (with the offer to make it again from the ROM), a graphics card without OpenGL 3.3 (with the offer to switch to SDL) and a damaged quick save.",
+             "• Nuova opzione Modalità eroica (Gioco > Difficoltà): niente cuori da nemici, cespugli, vasi, rocce e stanze, e nemici e trappole colpiscono il doppio.\n" +
+             "• Uno sprite di Link mancante o non valido non viene più ignorato in silenzio: una finestra lo dice e si usa il Link classico.\n" +
+             "• Errori del gioco nella finestra del launcher: dati del gioco mancanti o rovinati (con la proposta di rifarli dalla ROM), scheda video senza OpenGL 3.3 (con la proposta di passare a SDL) e salvataggio rapido rovinato."),
             ("1.9.0",
              "• New Achievements page, off by default (Turn on achievements): story, dungeons and bosses, items, secrets and challenges, with the day you got them. They are valid for the whole game, and those already in your saves count from the first start. The ones of an option appear only when it is on.",
              "• Nuova pagina Obiettivi, spenti di default (Attiva obiettivi): storia, labirinti e boss, strumenti, segreti e sfide, con il giorno in cui li hai presi. Valgono per tutto il gioco, e quelli già presenti nei tuoi salvataggi contano dal primo avvio. Quelli legati a un'opzione compaiono solo se è attiva."),

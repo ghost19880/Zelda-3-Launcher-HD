@@ -860,7 +860,11 @@ namespace Zelda_3_Launcher
             ["Screen, HD look, style and effects"] = "Schermo, aspetto HD, stile ed effetti",
             ["Window, rendering, performance and language"] = "Finestra, rendering, prestazioni e lingua",
             ["HUD, maps and dialogue"] = "HUD, mappe e dialoghi",
-            ["How the world moves, travel, dungeons, saves and fixes"] = "Come si muove il mondo, viaggi, labirinti, salvataggi e correzioni",
+            ["Difficulty, how the world moves, travel, dungeons, saves and fixes"] = "Difficoltà, come si muove il mondo, viaggi, labirinti, salvataggi e correzioni",
+            ["Difficulty"] = "Difficoltà",
+            ["Hero Mode"] = "Modalità eroica",
+            ["In Hero Mode, enemies and traps hit twice as hard and no heart will come to your rescue. Only a true hero will reach the end!"] =
+                "Nella modalità eroica nemici e trappole colpiscono il doppio e nessun cuore verrà in tuo soccorso. Solo un vero eroe arriverà alla fine!",
             ["Screen"] = "Schermo",
             ["Style and colors"] = "Stile e colori",
             ["Music and sounds"] = "Musica e suoni",

@@ -245,16 +245,56 @@ namespace Zelda_3_Launcher
             return n;
         }
 
+        // Link sprite (LinkGraphics) missing or not valid: the launcher says so
+        // in its own window and stops using it, so the game starts with the
+        // classic Link (the game has its own Windows warning when started
+        // without the launcher). Same checks as ParseLinkGraphics in main.c.
+        private static void CheckLinkSprite()
+        {
+            try
+            {
+                var iniPath = IniFile.UserIni;
+                if (!File.Exists(iniPath))
+                    return;
+                var ini = IniFile.Load(iniPath);
+                var link = ini.Sections.ContainsSection("Graphics") ? ini["Graphics"]["LinkGraphics"]?.Trim() : null;
+                if (string.IsNullOrEmpty(link))
+                    return;
+                var path = Path.Combine(Program.repoDir, link);
+                bool missing = !File.Exists(path);
+                if (!missing && IsValidSprite(File.ReadAllBytes(path)))
+                    return;
+                string text = Lang.Italian
+                    ? (missing ? "Lo sprite non è stato trovato. Verificare che non sia stato spostato, rinominato o eliminato." : "Lo sprite non è valido.") +
+                      "\nVerrà usato l'aspetto classico di Link."
+                    : (missing ? "The sprite was not found. Check that it has not been moved, renamed or deleted." : "The sprite is not valid.") +
+                      "\nLink's classic look will be used.";
+                DarkMessage.Show(text + "\n(" + link + ")", "", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                ini["Graphics"].RemoveKey("LinkGraphics");
+                IniFile.Save(iniPath, ini);
+            }
+            catch
+            {
+            }
+        }
+
+        private static bool IsValidSprite(byte[] f)
+        {
+            if (f.Length < 27 || f[0] != 'Z' || f[1] != 'S' || f[2] != 'P' || f[3] != 'R')
+                return false;
+            long pixelOffs = BitConverter.ToUInt32(f, 9), pixelLength = BitConverter.ToUInt16(f, 13);
+            long paletteOffs = BitConverter.ToUInt32(f, 15), paletteLength = BitConverter.ToUInt16(f, 19);
+            return pixelOffs + pixelLength <= f.Length && paletteOffs + paletteLength <= f.Length && pixelLength == 0x7000;
+        }
+
         private void launch_click(object sender, EventArgs e)
         {
+            CheckLinkSprite();
             running = true;
             UpdateTexts();
 
             this.WindowState = FormWindowState.Minimized;
-            if (runProcess("cmd.exe", "/C zelda3.exe"))
-            {
-                Lang.Show("Error occurred while launching Zelda 3.\n\nPlease refer to " + Path.Combine(Program.currentDirectory, "zelda3.log") + " for further details.");
-            }
+            bool failed = runProcess("cmd.exe", "/C zelda3.exe");
 
             // la lingua puo' essere cambiata dal menu del gioco
             running = false;
@@ -262,10 +302,123 @@ namespace Zelda_3_Launcher
             Relocalize();
 
             this.WindowState = FormWindowState.Normal;
+            if (failed)
+                ShowGameError(gameErrorCode, gameErrorText);
+        }
+
+        // The game closed with an error: the launcher explains it in its own
+        // window and language, and offers the way out when there is one
+        private void ShowGameError(string? code, string? text)
+        {
+            bool it = Lang.Italian;
+            string? detail = null;
+            if (code != null && code.IndexOf(' ') is int sp && sp > 0)
+            {
+                detail = code.Substring(sp + 1);
+                code = code.Substring(0, sp);
+            }
+
+            switch (code)
+            {
+                case "assets_missing":
+                case "assets_invalid":
+                case "assets_corrupt":
+                    {
+                        string what = code switch
+                        {
+                            "assets_missing" => it ? "Il gioco non è partito perché manca il file dei dati del gioco (zelda3_assets.dat)."
+                                                   : "The game did not start because the game data file (zelda3_assets.dat) is missing.",
+                            "assets_invalid" => it ? "Il gioco non è partito perché il file dei dati del gioco (zelda3_assets.dat) non è di questa versione del gioco."
+                                                   : "The game did not start because the game data file (zelda3_assets.dat) does not belong to this version of the game.",
+                            _ => it ? "Il gioco non è partito perché il file dei dati del gioco (zelda3_assets.dat) è danneggiato."
+                                    : "The game did not start because the game data file (zelda3_assets.dat) is damaged.",
+                        };
+                        string ask = it ? "\n\nVuoi ricrearlo adesso dalla ROM?" : "\n\nDo you want to make it again now from the ROM?";
+                        if (DarkMessage.Show(what + ask, "", MessageBoxButtons.YesNo, MessageBoxIcon.Error) == DialogResult.Yes)
+                            RemakeAssets();
+                        break;
+                    }
+                case "opengl":
+                    {
+                        string msg = it
+                            ? "Il gioco non è partito perché la scheda video di questo computer non supporta OpenGL 3.3, che serve all'uscita video OpenGL.\n\n" +
+                              "Vuoi passare all'uscita video SDL? Il gioco funziona lo stesso, ma senza gli shader e senza la Triforza e i Cristalli in 3D."
+                            : "The game did not start because the graphics card of this computer does not support OpenGL 3.3, which the OpenGL video output needs.\n\n" +
+                              "Do you want to switch to the SDL video output? The game works the same, but without shaders and without the 3D Triforce and Crystals.";
+                        if (DarkMessage.Show(msg, "", MessageBoxButtons.YesNo, MessageBoxIcon.Error) == DialogResult.Yes)
+                        {
+                            try
+                            {
+                                var iniPath = IniFile.UserIni;
+                                var ini = IniFile.Load(iniPath);
+                                if (!ini.Sections.ContainsSection("Graphics"))
+                                    ini.Sections.AddSection("Graphics");
+                                ini["Graphics"]["OutputMethod"] = "SDL";
+                                IniFile.Save(iniPath, ini);
+                                DarkMessage.Show(it ? "Uscita video impostata su SDL. Premi Gioca per avviare il gioco."
+                                                    : "Video output set to SDL. Press Play to start the game.",
+                                    "", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                            }
+                            catch (Exception ex)
+                            {
+                                DarkMessage.Show(Lang.T("Unable to save zelda3.ini:\n\n") + ex.Message, Lang.T("Error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
+                            }
+                        }
+                        break;
+                    }
+                case "savestate":
+                    DarkMessage.Show(it
+                        ? "Il gioco si è chiuso perché il salvataggio rapido che hai caricato è danneggiato." +
+                          "\n\nLe partite normali non sono state toccate. Per sostituire il salvataggio rapido basta salvare di nuovo nello stesso posto." +
+                          (detail != null ? "\n(" + detail + ")" : "")
+                        : "The game closed because the quick save you loaded is damaged." +
+                          "\n\nYour normal game files have not been touched. To replace the quick save, just save again in the same slot." +
+                          (detail != null ? "\n(" + detail + ")" : ""),
+                        "", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    break;
+                default:
+                    Lang.Show("Error occurred while launching Zelda 3.\n\n" + (text != null ? text + "\n\n" : "") +
+                        "Please refer to " + Path.Combine(Program.currentDirectory, "zelda3.log") + " for further details.");
+                    break;
+            }
+        }
+
+        // zelda3_assets.dat again from the ROM, as in the build: when the ROM or
+        // Python are not there any more the whole repair does it (it asks for the ROM)
+        private void RemakeAssets()
+        {
+            if (!File.Exists(Path.Combine(Program.repoDir, "zelda3.sfc")) ||
+                !File.Exists(Path.Combine(Program.repoDir, "assets", "python.exe")))
+            {
+                RunBuild(Lang.T("Repair"));
+                return;
+            }
+            building = true;
+            UpdateTexts();
+            progressCompile.Value = 0;
+            progressCompile.Visible = true;
+            labelCompileStatus.Visible = true;
+            LayoutControls();
+            try
+            {
+                if (ExtractAssets())
+                    DarkMessage.Show(Lang.Italian ? "Dati del gioco ricreati. Premi Gioca per avviare il gioco."
+                                                  : "Game data made again. Press Play to start the game.",
+                        "", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            finally
+            {
+                building = false;
+                progressCompile.Visible = false;
+                labelCompileStatus.Visible = false;
+                LayoutControls();
+                RefreshStatus(fetch: false);
+            }
         }
 
         private void settings_click(object sender, EventArgs e)
         {
+            CheckLinkSprite();
             SettingsRequest request;
             using (var window = new SettingsWindow())
             {
@@ -432,28 +585,8 @@ namespace Zelda_3_Launcher
                 return;
             }
 
-            // Extract assets
-            Step("Extracting assets...");
-            if (runProcess("cmd.exe", @"/C cd .\assets && .\python.exe restool.py --extract-from-rom"))
-            {
-                Lang.Show("Error occurred while extracting resources.\n\nPlease refer to " + Path.Combine(Program.currentDirectory, "zelda3.log") + " for further details.");
+            if (!ExtractAssets())
                 return;
-            }
-
-            // L'estrazione compila solo l'inglese: si aggiungono le lingue pronte
-            // (l'italiano sempre, se c'e' la traduzione), altrimenti dopo ogni
-            // aggiornamento i dialoghi tornerebbero in inglese
-            var assetsDir = Path.Combine(Program.repoDir, "assets");
-            SettingsWindow.FetchItalianTranslation(Path.Combine(assetsDir, "dialogue_it.txt"));
-            if (File.Exists(Path.Combine(assetsDir, "dialogue_it.txt")) && !File.Exists(Path.Combine(assetsDir, "font_it.png")))
-                runProcess("cmd.exe", @"/C cd .\assets && .\python.exe make_font_it.py");
-            var langs = IniFile.AvailableLanguages().Where(l => l != "it" || File.Exists(Path.Combine(assetsDir, "font_it.png"))).ToArray();
-            if (langs.Length > 0 &&
-                runProcess("cmd.exe", @"/C cd .\assets && .\python.exe restool.py --languages=" + string.Join(",", langs)))
-            {
-                Lang.Show("Error occurred while generating language files.\n\nPlease refer to " + Path.Combine(Program.currentDirectory, "zelda3.log") + " for further details.");
-                return;
-            }
 
             // Se su GitHub c'e' l'exe veloce (MSVC) di questo commit si usa quello
             Step("Downloading zelda3.exe...");
@@ -490,6 +623,34 @@ namespace Zelda_3_Launcher
             var iniFile = IniFile.UserIni;
             if (File.Exists(iniFile)) IniFile.PrepareInPlace(iniFile);
             else IniFile.RestoreDefaults(iniFile);
+        }
+
+        // zelda3_assets.dat from the ROM, with the languages that are ready
+        private bool ExtractAssets()
+        {
+            // Extract assets
+            Step("Extracting assets...");
+            if (runProcess("cmd.exe", @"/C cd .\assets && .\python.exe restool.py --extract-from-rom"))
+            {
+                Lang.Show("Error occurred while extracting resources.\n\nPlease refer to " + Path.Combine(Program.currentDirectory, "zelda3.log") + " for further details.");
+                return false;
+            }
+
+            // The extraction builds only English: the languages that are ready are
+            // added (Italian always, when the translation is there), otherwise
+            // after every update the dialogues would go back to English
+            var assetsDir = Path.Combine(Program.repoDir, "assets");
+            SettingsWindow.FetchItalianTranslation(Path.Combine(assetsDir, "dialogue_it.txt"));
+            if (File.Exists(Path.Combine(assetsDir, "dialogue_it.txt")) && !File.Exists(Path.Combine(assetsDir, "font_it.png")))
+                runProcess("cmd.exe", @"/C cd .\assets && .\python.exe make_font_it.py");
+            var langs = IniFile.AvailableLanguages().Where(l => l != "it" || File.Exists(Path.Combine(assetsDir, "font_it.png"))).ToArray();
+            if (langs.Length > 0 &&
+                runProcess("cmd.exe", @"/C cd .\assets && .\python.exe restool.py --languages=" + string.Join(",", langs)))
+            {
+                Lang.Show("Error occurred while generating language files.\n\nPlease refer to " + Path.Combine(Program.currentDirectory, "zelda3.log") + " for further details.");
+                return false;
+            }
+            return true;
         }
 
         private void Step(string text)
@@ -635,6 +796,10 @@ namespace Zelda_3_Launcher
             sInfo.RedirectStandardError = true;
             sInfo.UseShellExecute = false;
             sInfo.CreateNoWindow = true;
+            // started by the launcher the game shows no error windows of its own:
+            // it writes "LauncherError: <code>" and the launcher explains it
+            sInfo.EnvironmentVariables["ZELDA3_LAUNCHER"] = "1";
+            gameErrorCode = gameErrorText = null;
 
             Process process = new Process();
             process.StartInfo = sInfo;
@@ -655,6 +820,10 @@ namespace Zelda_3_Launcher
 
             process.ErrorDataReceived += new DataReceivedEventHandler((s, e) =>
             {
+                if (e.Data != null && e.Data.StartsWith("LauncherError: "))
+                    gameErrorCode = e.Data.Substring(15).Trim();
+                else if (e.Data != null && e.Data.StartsWith("Error: "))
+                    gameErrorText = e.Data.Substring(7).Trim();
                 this.BeginInvoke(new MethodInvoker(() =>
                 {
                     File.AppendAllText(logFile, e.Data + "\n");
@@ -670,6 +839,7 @@ namespace Zelda_3_Launcher
 
                 signaled = waitHandle.WaitOne(TimeSpan.FromSeconds(1));
             } while (!process.HasExited);
+            process.WaitForExit();  // the last lines of its output are read too
 
             processes.Remove(process);
 
@@ -700,5 +870,9 @@ namespace Zelda_3_Launcher
         }
 
         List<Process> processes = new List<Process>();
+
+        // The error the game wrote before closing: its code for the launcher
+        // ("LauncherError: <code> [detail]") and its own text ("Error: ...")
+        private volatile string? gameErrorCode, gameErrorText;
     }
 }

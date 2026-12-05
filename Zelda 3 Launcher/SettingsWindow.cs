@@ -135,6 +135,9 @@ namespace Zelda_3_Launcher
             DarkWorldShopsGba = new("Features", "DarkWorldShopsGba", "Dark World shops as on GBA",
                 "As on GBA, the ruined house of the Village of Outcasts is a shop that sells a Bee, a fairy and the Golden Bee. The shopkeeper sells the Golden Bee only after seeing one in Link's bottle. The shop of the Red Shield sells the Fighter's Shield in place of the Bee.",
                 "Dark World shops as on GBA: the shop in the ruined house of the Village of Outcasts, the Fighter's Shield in the shop of the Red Shield", false),
+            HeroMode = new("Features", "HeroMode", "Hero Mode",
+                "In Hero Mode, enemies and traps hit twice as hard and no heart will come to your rescue. Only a true hero will reach the end!",
+                "Hero Mode: no heart refills from enemies, bushes, pots, rocks and rooms; enemies and moving traps hit twice as hard, falls as usual", false),
             AchievementsOn = new("Features", "Achievements", "Turn on achievements",
                 "The game unlocks achievements while you play and shows them here. Off by default. Once on, those already in your saves count without a notice.",
                 "Achievements (off by default): unlocked while playing, kept in saves/achievements.ini", false),
@@ -1037,7 +1040,10 @@ namespace Zelda_3_Launcher
 
         private void BuildGameplay()
         {
-            var p = AddPage("Gameplay", "How the world moves, travel, dungeons, saves and fixes");
+            var p = AddPage("Gameplay", "Difficulty, how the world moves, travel, dungeons, saves and fixes");
+
+            var difficulty = AddCard(p, 0, "Difficulty");
+            Toggle(difficulty, HeroMode);
 
             var world = AddCard(p, 0, "World and transitions");
             Toggle(world, FastTransitions);
