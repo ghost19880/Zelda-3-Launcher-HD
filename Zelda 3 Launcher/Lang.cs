@@ -174,6 +174,9 @@ namespace Zelda_3_Launcher
             ["The map now has the shortcuts of Zelda: A Link Between Worlds."] =
                 "La mappa ora ha le scorciatoie di Zelda: A Link Between Worlds.",
             ["Dark World shops as on GBA"] = "Negozi del Mondo delle Tenebre come su GBA",
+            ["Palace of the Four Sword"] = "Palazzo Quadrispada",
+            ["The extra dungeon of the GBA version, with its doorway on the Pyramid. Work in progress: only some of its rooms are done. Turning it on also turns on Sword and items as on GBA, which goes off again with the palace."] =
+                "Il labirinto in più della versione GBA, con l'ingresso sulla Piramide. Lavori in corso: solo alcune stanze sono pronte. Attivandolo si attiva anche Spada e strumenti come su GBA, che si spegne di nuovo col palazzo.",
             ["As on GBA, the ruined house of the Village of Outcasts is a shop that sells a Bee, a fairy and the Golden Bee. The shopkeeper sells the Golden Bee only after seeing one in Link's bottle. The shop of the Red Shield sells the Fighter's Shield in place of the Bee."] =
                 "Come su GBA, la casa in rovina del Villaggio dei Reietti è un negozio che vende un'Ape, una fata e l'Ape d'oro. Il negoziante vende l'Ape d'oro solo dopo averne vista una in un'ampolla di Link. Il negozio dello Scudo Rosso vende lo Scudo del Guerriero al posto dell'Ape.",
             ["Title \"Triforce of the Gods\""] = "Titolo \"La Triforza delle Dee\"",
@@ -227,6 +230,9 @@ namespace Zelda_3_Launcher
             ["MSU Settings"] = "Impostazioni MSU",
             ["Resume MSU"] = "Riprendi MSU",
             ["MSU Volume:"] = "Volume MSU:",
+            ["MSU volume"] = "Volume MSU",
+            ["Volume of the MSU music only (0-100), on top of Volume: the game's music and the sound effects keep Volume. It can also be changed in the game (Esc)."] =
+                "Volume della sola musica MSU (0-100), in aggiunta a Volume: la musica del gioco e gli effetti sonori seguono solo Volume. Si può cambiare anche nel gioco (Esc).",
             ["MSU version"] = "Versione MSU",
             ["MSU Directory:"] = "Cartella MSU:",
             ["Copying MSU Files..."] = "Copia dei file MSU...",
@@ -530,8 +536,8 @@ namespace Zelda_3_Launcher
             ["Gold Medicine"] = "Pozione d'oro",
             ["As in Ancient Stone Tablets, a fourth cauldron in the Magic Shop, 50 rupees, one medicine per day (resets at midnight). Refills life and magic, and for 10 minutes the Spin Attack recharges in half the time."] =
                 "Come su Ancient Stone Tablets, un quarto calderone nella Bottega Magica, 50 rupie, una pozione al giorno (si resetta a mezzanotte). Riempie vita, magia e per 10 minuti l'attacco rotante si ricarica in metà tempo.",
-            ["Palace 6 as on GBA"] = "Palazzo 6 come su GBA",
-            ["Changes the Palace 6 puzzle to match the GBA version."] = "Modifica l'enigma del Palazzo 6 perché rispecchi la versione GBA.",
+            ["Ice Palace as on GBA"] = "Forte Ghiaccio come su GBA",
+            ["Changes the Ice Palace puzzle to match the GBA version."] = "Modifica l'enigma del Forte Ghiaccio perché rispecchi la versione GBA.",
             ["Getting a magic item refills the magic meter, the Master Sword also the hearts; the Bow comes with 10 arrows."] =
                 "Ottenere uno strumento magico riempie la barra della magia, la Spada Suprema anche i cuori; l'Arco arriva con 10 frecce.",
             ["Burn and freeze interaction"] = "Bruciare e congelare",

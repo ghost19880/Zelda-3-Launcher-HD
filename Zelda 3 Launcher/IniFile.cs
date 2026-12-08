@@ -292,6 +292,7 @@ namespace Zelda_3_Launcher
             ["Sound/AudioChannels"] = null,
             ["Sound/AudioSamples"] = null,
             ["Sound/MSUPath"] = null,
+            ["Sound/Volume"] = null,               // 100: not an option, the loudness
             ["Sound/MSUVolume"] = null,
             ["General/Language"] = null,
         };

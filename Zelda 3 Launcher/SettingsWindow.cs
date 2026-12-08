@@ -117,9 +117,9 @@ namespace Zelda_3_Launcher
             GoldPotion = new("Features", "GoldPotion", "Gold Medicine",
                 "As in Ancient Stone Tablets, a fourth cauldron in the Magic Shop, 50 rupees, one medicine per day (resets at midnight). Refills life and magic, and for 10 minutes the Spin Attack recharges in half the time.",
                 "Gold Medicine from BS Zelda: a fourth cauldron in the Magic Shop (50 rupees, one per day, resets at midnight); refills life and magic, and for 10 minutes the Spin Attack recharges in half the time", false),
-            IcePalaceGba = new("Features", "IcePalaceGba", "Palace 6 as on GBA",
-                "Changes the Palace 6 puzzle to match the GBA version.",
-                "Palace 6 as on GBA: the block puzzle of the Ice Palace (rooms 0x9E and 0xBE) matches the GBA version", false),
+            IcePalaceGba = new("Features", "IcePalaceGba", "Ice Palace as on GBA",
+                "Changes the Ice Palace puzzle to match the GBA version.",
+                "Ice Palace as on GBA: the block puzzle of the Ice Palace (rooms 0x9E and 0xBE) matches the GBA version", false),
             BurnFreeze = new("Features", "BurnAndFreezeInteraction", "Burn and freeze interaction",
                 "The world physically reacts to fire and ice: the lamp, the rods, the bombs and the medallions burn or freeze bushes, grass and water; a bomb sets off the bombs near it. In the rain fire doesn't catch and bombs fizzle out.",
                 "The world physically reacts to fire and ice: lamp, rods, bombs and medallions burn or freeze bushes, grass and water; no fire in the rain", false),
@@ -135,6 +135,9 @@ namespace Zelda_3_Launcher
             DarkWorldShopsGba = new("Features", "DarkWorldShopsGba", "Dark World shops as on GBA",
                 "As on GBA, the ruined house of the Village of Outcasts is a shop that sells a Bee, a fairy and the Golden Bee. The shopkeeper sells the Golden Bee only after seeing one in Link's bottle. The shop of the Red Shield sells the Fighter's Shield in place of the Bee.",
                 "Dark World shops as on GBA: the shop in the ruined house of the Village of Outcasts, the Fighter's Shield in the shop of the Red Shield", false),
+            FourSwordsPalace = new("Features", "FourSwordsPalace", "Palace of the Four Sword",
+                "The extra dungeon of the GBA version, with its doorway on the Pyramid. Work in progress: only some of its rooms are done. Turning it on also turns on Sword and items as on GBA, which goes off again with the palace.",
+                "Palace of the Four Sword, the extra dungeon of the GBA version (work in progress); it also turns on SwordAndItemsInteraction", false),
             HeroMode = new("Features", "HeroMode", "Hero Mode",
                 "In Hero Mode, enemies and traps hit twice as hard and no heart will come to your rescue. Only a true hero will reach the end!",
                 "Hero Mode: no heart refills from enemies, bushes, pots, rocks and rooms; enemies and moving traps hit twice as hard, falls as usual", false),
@@ -320,6 +323,9 @@ namespace Zelda_3_Launcher
         private FlatButton buttonRestoreSave = null!;
         private Label saveInfo = null!, backupInfo = null!;
         private bool loading = true, dirty, saved, failed, refilling, noTestRumble;
+        // Sword and items as on GBA was off and the palace turned it on: turning
+        // the palace off turns it off again (as in the game, FourSwordsPalaceItems)
+        private bool palaceItems, palaceRule;
 
         // Cambio strumenti e tasti L e R per gli strumenti insieme solo con un
         // controller collegato: il cambio passa su LT e RT (come nel gioco),
@@ -354,7 +360,7 @@ namespace Zelda_3_Launcher
         private DarkComboBox comboLinear = null!, comboTextSpeed = null!, comboRumble = null!, comboLanguage = null!, comboDisplay = null!,
             comboWindowSize = null!, comboRender = null!, comboAspect = null!, comboFrequency = null!,
             comboSamples = null!, comboChannels = null!, comboMsu = null!;
-        private Stepper stepScale = null!, stepVolume = null!;
+        private Stepper stepScale = null!, stepVolume = null!, stepMsuVolume = null!;
         private TextBox textWidth = null!, textHeight = null!, textLink = null!, textShader = null!, textMsu = null!;
         private FieldRow rowCustomSize = null!, rowLink = null!, rowShader = null!;
         private LinkPreview linkPreview = null!;
@@ -1027,6 +1033,8 @@ namespace Zelda_3_Launcher
             Toggle(maps, ProgressiveMap);
             Toggle(maps, LakeClearing);
             Toggle(maps, DarkWorldShopsGba);
+            var palace = Toggle(maps, FourSwordsPalace);
+            palace.CheckedChanged += (s, e) => ApplyPalaceRule(palace.Checked);
 
             var dialogue = AddCard(p, 0, "Dialogue");
             comboTextSpeed = Combo(dialogue, "Speed", new[] { "Original", "Fast holding A or B", "Instant" },
@@ -1098,7 +1106,9 @@ namespace Zelda_3_Launcher
             comboAspect.SelectedIndexChanged += (s, e) => ApplyAspectRule();
 
             var world = AddCard(p, 0, "World interaction");
-            Toggle(world, SwordInteraction);
+            var swordItems = Toggle(world, SwordInteraction);
+            // changed by hand: the palace no longer turns it off
+            swordItems.CheckedChanged += (s, e) => { if (!loading && !palaceRule) palaceItems = false; };
             Toggle(world, FsaItems);
             Toggle(world, BurnFreeze);
             Toggle(world, StuckArrows);
@@ -1139,6 +1149,8 @@ namespace Zelda_3_Launcher
             enableMsu = Toggle(msu, "Enable MSU", "Enable MSU support for audio.\n\nSupports MSU or MSU Deluxe in PCM or OPUZ format.");
             comboMsu = Combo(msu, "MSU version", new[] { "MSU", "MSU Deluxe", "OPUZ", "OPUZ Deluxe" }, "Select the version of MSU you wish to use.");
             PathField(msu, "Folder", out textMsu, "Directory where MSU files are located.", BrowseMsu);
+            stepMsuVolume = Step(msu, "MSU volume", 0, 100, 5, "Volume of the MSU music only (0-100), on top of Volume: the game's music and the sound effects keep Volume. It can also be changed in the game (Esc).");
+            stepMsuVolume.TypeStep = 1;  // any value typed by hand: the game reads an integer
             resumeMsu = Toggle(msu, "Resume MSU", "Resume MSU music from the same point in the track when returning to an area.");
             foreach (Control c in msu.Controls) if (c != enableMsu) msuRows.Add(c);
             enableMsu.CheckedChanged += (s, e) => UpdateAudioState();
@@ -1802,6 +1814,25 @@ namespace Zelda_3_Launcher
             return -1;
         }
 
+        // The palace turns Sword and items as on GBA on if it is off, and off
+        // again when it is turned off, if it was the palace that did it
+        private void ApplyPalaceRule(bool on)
+        {
+            if (loading || !options.TryGetValue(SwordInteraction, out var sword)) return;
+            palaceRule = true;
+            if (on && !sword.Checked)
+            {
+                sword.Checked = true;
+                palaceItems = true;
+            }
+            else if (!on && palaceItems)
+            {
+                sword.Checked = false;
+                palaceItems = false;
+            }
+            palaceRule = false;
+        }
+
         private void ImportINI()
         {
             loading = true;
@@ -1824,6 +1855,7 @@ namespace Zelda_3_Launcher
             }
             ApplyItemSwitchRule();
             ApplyModernItemsRule();
+            palaceItems = GetBool(ini, "Features", "FourSwordsPalaceItems");
             comboTextSpeed.SelectedIndex = Math.Clamp(GetInt(ini, "Features", "TextSpeed", 0), 0, 2);
             comboRumble.SelectedIndex = Math.Clamp(GetInt(ini, "Features", "Rumble", 0), 0, 3);
 
@@ -1915,6 +1947,7 @@ namespace Zelda_3_Launcher
             int sm = IndexOf(kSamples, samples);
             comboSamples.SelectedIndex = sm >= 0 ? sm : comboSamples.Tag != null ? kSamples.Length : 1;
             stepVolume.Value = Math.Clamp(GetInt(ini, "Sound", "Volume", 100), 0, 100);
+            stepMsuVolume.Value = Math.Clamp(GetInt(ini, "Sound", "MSUVolume", 100), 0, 100);
             var msu = Get(ini, "Sound", "EnableMSU").ToLowerInvariant();
             enableMsu.Checked = msu != "false" && msu != "0" && msu != "";
             int mv = IndexOf(kMsuVersions, msu);
@@ -1937,6 +1970,8 @@ namespace Zelda_3_Launcher
                 if (o.Hd || t.Checked != GetBool(ini, o.Section, o.Key))
                     Set(ini, o.Section, o.Key, Bit(t.Checked), o.Comment);
             }
+            Set(ini, "Features", "FourSwordsPalaceItems", Bit(palaceItems),
+                "1 = SwordAndItemsInteraction was turned on by FourSwordsPalace and goes off with it");
             Set(ini, "Features", "TextSpeed", comboTextSpeed.SelectedIndex.ToString(),
                 "Dialogue speed: 0 = original, 1 = fast holding A or B, 2 = instant");
             Set(ini, "Features", "Rumble", comboRumble.SelectedIndex.ToString(),
@@ -2011,8 +2046,7 @@ namespace Zelda_3_Launcher
             Set(ini, "Sound", "AudioFreq", comboFrequency.SelectedIndex >= 0 ? kFrequencies[comboFrequency.SelectedIndex] : "44100");
             Set(ini, "Sound", "ResumeMSU", Bit(resumeMsu.Checked));
             Set(ini, "Sound", "Volume", stepVolume.Value.ToString(), "Volume of all the sound, the MSU music included (0-100)");
-            // un volume solo: quello della sola musica MSU non c'e' piu'
-            ini["Sound"].RemoveKey("MSUVolume");
+            Set(ini, "Sound", "MSUVolume", stepMsuVolume.Value.ToString(), "Volume of the MSU music only (0-100), on top of Volume: the game's music and the sound effects keep Volume");
             if (comboSamples.SelectedIndex >= 0 && comboSamples.SelectedIndex < kSamples.Length)
                 Set(ini, "Sound", "AudioSamples", kSamples[comboSamples.SelectedIndex]);
             Set(ini, "Sound", "AudioChannels", comboChannels.SelectedIndex == 0 ? "1" : "2");
