@@ -175,8 +175,8 @@ namespace Zelda_3_Launcher
                 "La mappa ora ha le scorciatoie di Zelda: A Link Between Worlds.",
             ["Dark World shops as on GBA"] = "Negozi del Mondo delle Tenebre come su GBA",
             ["Palace of the Four Sword"] = "Palazzo Quadrispada",
-            ["The extra dungeon of the GBA version, with its doorway on the Pyramid. Work in progress: only some of its rooms are done. Turning it on also turns on Sword and items as on GBA, which goes off again with the palace."] =
-                "Il labirinto in più della versione GBA, con l'ingresso sulla Piramide. Lavori in corso: solo alcune stanze sono pronte. Attivandolo si attiva anche Spada e strumenti come su GBA, che si spegne di nuovo col palazzo.",
+            ["The extra dungeon of the GBA version, with its doorway on the Pyramid. Turning it on also turns on Sword and items as on GBA, which goes off when the palace is turned off."] =
+                "Il labirinto aggiuntivo della versione GBA con l'ingresso sulla Piramide. Attivandolo si attiva anche Spada e strumenti come su GBA, che si spegne insieme alla disattivazione del Palazzo.",
             ["As on GBA, the ruined house of the Village of Outcasts is a shop that sells a Bee, a fairy and the Golden Bee. The shopkeeper sells the Golden Bee only after seeing one in Link's bottle. The shop of the Red Shield sells the Fighter's Shield in place of the Bee."] =
                 "Come su GBA, la casa in rovina del Villaggio dei Reietti è un negozio che vende un'Ape, una fata e l'Ape d'oro. Il negoziante vende l'Ape d'oro solo dopo averne vista una in un'ampolla di Link. Il negozio dello Scudo Rosso vende lo Scudo del Guerriero al posto dell'Ape.",
             ["Title \"Triforce of the Gods\""] = "Titolo \"La Triforza delle Dee\"",

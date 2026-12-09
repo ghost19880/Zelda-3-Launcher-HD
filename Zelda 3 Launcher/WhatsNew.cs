@@ -15,12 +15,12 @@ namespace Zelda_3_Launcher
         // Add an entry for every release.
         private static readonly (string version, string en, string it)[] kChanges =
         {
-            ("1.9.2",
-             "• New option Palace of the Four Sword (Interface > Maps): the extra dungeon of the GBA version, work in progress. Turning it on also turns on Sword and items as on GBA, which goes off again with the palace if it was off before.\n" +
+            ("1.9.3",
+             "• New option Palace of the Four Sword (Interface > Maps): the extra dungeon of the GBA version. Turning it on also turns on Sword and items as on GBA (It is required to complete the dungeon), which goes off again with the palace if it was off before.\n" +
              "• Palace 6 as on GBA is now called Ice Palace as on GBA, with the name of the dungeon.\n" +
              "• MSU volume is back (Audio > MSU music, also in the game's Esc menu): the volume of the MSU music only, on top of Volume. Thanks to arcadematicas.\n" +
              "• A new settings file no longer starts with the volume at 0.",
-             "• Nuova opzione Palazzo Quadrispada (Interfaccia > Mappe): il labirinto in più della versione GBA, lavori in corso. Attivandolo si attiva anche Spada e strumenti come su GBA, che si spegne di nuovo col palazzo se prima era spento.\n" +
+             "• Nuova opzione Palazzo Quadrispada (Interfaccia > Mappe): il labirinto in più della versione GBA. Attivandolo si attiva anche Spada e strumenti come su GBA (è necessario per completare il dungeon), che si spegne di nuovo col palazzo se prima era spento.\n" +
              "• Palazzo 6 come su GBA ora si chiama Forte Ghiaccio come su GBA, col nome del labirinto.\n" +
              "• Torna il Volume MSU (Audio > Musica MSU, anche nel menu Esc del gioco): il volume della sola musica MSU, in aggiunta a Volume. Grazie ad arcadematicas.\n" +
              "• Un file delle impostazioni nuovo non parte più col volume a 0."),
