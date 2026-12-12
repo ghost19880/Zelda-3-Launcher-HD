@@ -438,8 +438,7 @@ namespace Zelda_3_Launcher
             var owner = result == null ? null : KeyOwner(c.Chip, result) ?? (c.Chip == Pause ? KeyOwner(c.Chip, "Shift+" + result) : null);
             if (owner != null)
             {
-                Lang.Show(Lang.Italian ? "Il tasto " + result + " è già usato da " + owner + ".\n\nResta il tasto di prima: togli prima il tasto all'altro comando."
-                    : "The " + result + " key is already used by " + owner + ".\n\nThe previous key stays: take the key away from the other command first.",
+                Lang.Show(Lang.F("The {0} key is already used by {1}.\n\nThe previous key stays: take the key away from the other command first.", result!, owner),
                     "Key already used", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 result = null;
             }
@@ -623,7 +622,7 @@ namespace Zelda_3_Launcher
 
             if (result.Equals("-") | result.Equals("=") | result.Equals("Backspace"))
             {
-                Lang.Show((Lang.Italian ? "Il tasto " : "The ") + result + " key is utilized by zelda3.exe's replay/savestate functionality and thus cannot be used for other inputs.", "Invalid Input", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                Lang.Show(Lang.F("The {0} key is utilized by zelda3.exe's replay/savestate functionality and thus cannot be used for other inputs.", result), "Invalid Input", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return null;
             }
 
@@ -759,13 +758,27 @@ namespace Zelda_3_Launcher
         {
             ["Return"] = "Invio", ["Up"] = "F. su", ["Down"] = "F. giù", ["Left"] = "F. sinistra", ["Right"] = "F. destra",
         };
+        // The same in French, German and Spanish, with the names on their keyboards
+        private static readonly Dictionary<string, string> kFrenchKeys = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Return"] = "Entrée", ["Up"] = "F. haut", ["Down"] = "F. bas", ["Left"] = "F. gauche", ["Right"] = "F. droite",
+        };
+        private static readonly Dictionary<string, string> kGermanKeys = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Return"] = "Eingabe", ["Up"] = "Pfeil oben", ["Down"] = "Pfeil unten", ["Left"] = "Pfeil links", ["Right"] = "Pfeil rechts",
+        };
+        private static readonly Dictionary<string, string> kSpanishKeys = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Return"] = "Intro", ["Up"] = "F. arriba", ["Down"] = "F. abajo", ["Left"] = "F. izquierda", ["Right"] = "F. derecha",
+        };
 
         public static string Shown(string key)
         {
-            if (!Lang.Italian) return key;
+            var table = Lang.Code switch { "it" => kItalianKeys, "fr" => kFrenchKeys, "de" => kGermanKeys, "es" => kSpanishKeys, _ => null };
+            if (table == null) return key;
             int plus = key.LastIndexOf('+', key.Length - 2 < 0 ? 0 : key.Length - 2);
             string mods = plus >= 0 ? key[..(plus + 1)] : "", name = key[(plus + 1)..];
-            return kItalianKeys.TryGetValue(name, out var it) ? mods + it : key;
+            return table.TryGetValue(name, out var it) ? mods + it : key;
         }
     }
 

@@ -15,6 +15,9 @@ namespace Zelda_3_Launcher
         // Add an entry for every release.
         private static readonly (string version, string en, string it)[] kChanges =
         {
+            ("1.9.4",
+             "• The launcher is in five languages: English, Italian, French, German and Spanish. The first time it uses the language of Windows, then the one chosen in General > Language > Launcher language; it no longer follows the language of the dialogue.",
+             "• Il launcher è in cinque lingue: italiano, inglese, francese, tedesco e spagnolo. La prima volta usa la lingua di Windows, poi quella scelta in Generale > Lingua > Lingua del launcher; non segue più la lingua dei dialoghi."),
             ("1.9.3",
              "• New option Palace of the Four Sword (Interface > Maps): the extra dungeon of the GBA version. Turning it on also turns on Sword and items as on GBA (It is required to complete the dungeon), which goes off again with the palace if it was off before.\n" +
              "• Palace 6 as on GBA is now called Ice Palace as on GBA, with the name of the dungeon.\n" +
@@ -87,6 +90,23 @@ namespace Zelda_3_Launcher
              "• Finestre informative e barre di scorrimento coerenti con l'interfaccia."),
         };
 
+        // The changes in French, German and Spanish, from 1.9.4 (the older ones
+        // are shown in English)
+        private static readonly Dictionary<string, (string fr, string de, string es)> kOther = new()
+        {
+            ["1.9.4"] = (
+                "• Le launcher est disponible en cinq langues : anglais, italien, français, allemand et espagnol. La première fois, il utilise la langue de Windows, puis celle choisie dans Général > Langue > Langue du launcher ; il ne suit plus la langue des dialogues.",
+                "• Den Launcher gibt es in fünf Sprachen: Englisch, Italienisch, Französisch, Deutsch und Spanisch. Beim ersten Start nutzt er die Sprache von Windows, danach die unter Allgemein > Sprache > Sprache des Launchers gewählte; er folgt nicht mehr der Sprache der Dialoge.",
+                "• El launcher está en cinco idiomas: inglés, italiano, francés, alemán y español. La primera vez usa el idioma de Windows y después el elegido en General > Idioma > Idioma del launcher; ya no sigue el idioma de los diálogos."),
+        };
+
+        private static string Text((string version, string en, string it) c)
+        {
+            if (Lang.Code == "it") return c.it;
+            if (!kOther.TryGetValue(c.version, out var o)) return c.en;
+            return Lang.Code switch { "fr" => o.fr, "de" => o.de, "es" => o.es, _ => c.en };
+        }
+
         public static void ShowOnce()
         {
             try
@@ -107,8 +127,8 @@ namespace Zelda_3_Launcher
                 if (news.Count == 0)
                     return;
                 var text = string.Join("\n\n", news.Select(c =>
-                    (news.Count > 1 ? (Lang.Italian ? "Versione " : "Version ") + c.version + "\n" : "") + (Lang.Italian ? c.it : c.en)));
-                DarkMessage.Show(text, Lang.Italian ? "Novità!" : "What's new!", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    (news.Count > 1 ? Lang.F("Version {0}", c.version) + "\n" : "") + Text(c)));
+                DarkMessage.Show(text, Lang.T("What's new!"), MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch
             {

@@ -66,8 +66,8 @@ namespace Zelda_3_Launcher
                 "Changing floor on the dungeon map is faster, and the dungeon's name is shown at the top.\n\nNot together with \"Modern dungeon map\": turning one on turns the other off.",
                 "Improved dungeon map: faster floor change, dungeon name at the top"),
             ModernDungeonMap = new("Features", "ModernDungeonMap", "Modern dungeon map",
-                "The dungeon map in HD like the modern item menu: floors, boss skull and dungeon items; with an item on X it is the third page of the menu.\n\nNot together with \"Improved dungeon map\": turning one on turns the other off.",
-                "Modern dungeon map: the dungeon map in HD like the modern item menu, with the dungeon items; with ItemOnX it is the third page of that menu"),
+                "The dungeon map in HD like the modern item menu: floors, boss skull and dungeon items; with an item on X it is the third page of the menu. In the dungeons a small mini map in the bottom right corner shows where Link is.\n\nNot together with \"Improved dungeon map\": turning one on turns the other off.",
+                "Modern dungeon map: the dungeon map in HD like the modern item menu, with the dungeon items; with ItemOnX it is the third page of that menu; in the dungeons a mini map in the bottom right corner shows where Link is"),
             // split from EnhancedMode7, which drew them before
             SharpTriforce = new("Graphics", "SharpTriforce", "3D Triforce and crystals",
                 "With OpenGL on, the Triforce and the Crystals are drawn in 3D, sharp at the resolution of the window.",
@@ -100,7 +100,7 @@ namespace Zelda_3_Launcher
             MirrorToDarkworld = new("Features", "MirrorToDarkworld", "Mirror teleports to Dark World",
                 "Magic Mirror works in both directions.", "Magic Mirror works in both directions", false),
             SwordInteraction = new("Features", "SwordAndItemsInteraction", "Sword and items as on GBA",
-                "Swords collect hearts and rupees, the stronger ones break signs and pots; arrows break pots, the hammer bushes and rocks; lamp and fire rod cut grass. Swimming, B dives; B cancels the bird travel.",
+                "Swords collect hearts and rupees, the stronger ones break signs and pots; arrows break pots, the hammer bushes and rocks; lamp and fire rod cut grass. Swimming, B dives; B cancels the bird travel. Always on inside the Palace of the Four Sword.",
                 "Swords and items behave like on GBA and interact with the world; while swimming B makes Link dive, B cancels the bird travel", false),
             GbaDamage = new("Features", "GbaEnemyDamage", "Enemy damage as on GBA",
                 "Enemies take the damage of the GBA version: some change with Ether, Bombos, Quake, the hookshot and the magic powder. Takes effect when the game starts.",
@@ -136,13 +136,13 @@ namespace Zelda_3_Launcher
                 "As on GBA, the ruined house of the Village of Outcasts is a shop that sells a Bee, a fairy and the Golden Bee. The shopkeeper sells the Golden Bee only after seeing one in Link's bottle. The shop of the Red Shield sells the Fighter's Shield in place of the Bee.",
                 "Dark World shops as on GBA: the shop in the ruined house of the Village of Outcasts, the Fighter's Shield in the shop of the Red Shield", false),
             FourSwordsPalace = new("Features", "FourSwordsPalace", "Palace of the Four Sword",
-                "The extra dungeon of the GBA version, with its doorway on the Pyramid. Turning it on also turns on Sword and items as on GBA, which goes off when the palace is turned off.",
-                "Palace of the Four Sword, the extra dungeon of the GBA version; it also turns on SwordAndItemsInteraction", false),
+                "The extra dungeon of the GBA version, with its doorway on the Pyramid. Inside it Sword and items as on GBA and Game changing bug fixes are always on, as needed to complete it; outside they are as you chose them.",
+                "Palace of the Four Sword, the extra dungeon of the GBA version; inside it SwordAndItemsInteraction and GameChangingBugFixes are always on", false),
             HeroMode = new("Features", "HeroMode", "Hero Mode",
                 "In Hero Mode, enemies and traps hit twice as hard and no heart will come to your rescue. Only a true hero will reach the end!",
                 "Hero Mode: no heart refills from enemies, bushes, pots, rocks and rooms; enemies and moving traps hit twice as hard, falls as usual", false),
             AchievementsOn = new("Features", "Achievements", "Turn on achievements",
-                "The game unlocks achievements while you play and shows them here. Off by default. Once on, those already in your saves count without a notice.",
+                "The game unlocks achievements while you play and shows them here. Off by default. Once on, those already in your saves are unlocked without a notification.",
                 "Achievements (off by default): unlocked while playing, kept in saves/achievements.ini", false),
             MoreBombs = new("Features", "MoreActiveBombs", "More active bombs",
                 "Can have 5 active bombs instead of 2.", "5 active bombs instead of 2", false),
@@ -157,21 +157,21 @@ namespace Zelda_3_Launcher
                 "Save and quit remembers the hearts and magic you have instead of giving back the starting ones; on the file select, hearts that aren't full are shown.",
                 "Save and quit remembers the current hearts and magic; unsaved hearts are black on the file select"),
             TriforceTitle = new("Graphics", "TriforceTitle", "Title \"Triforce of the Gods\"",
-                "The title screen shows \"Triforce of the Gods\" instead of \"A Link to the Past\", like the Japanese title. With the dialogue in Italian it shows \"La Triforza delle Dee\".",
-                "Title subtitle \"Triforce of the Gods\" (\"La Triforza delle Dee\" in Italian) instead of \"A Link to the Past\""),
+                "The title screen shows \"Triforce of the Gods\" instead of \"A Link to the Past\", like the Japanese title. The title is in the language of the dialogue: \"La Triforza delle Dee\", \"Trifuerza de los Dioses\", \"La Triforce des Dieux\", \"Triforce der Götter\".",
+                "Title subtitle \"Triforce of the Gods\" (in the language of the dialogue) instead of \"A Link to the Past\""),
             SkipIntro = new("Features", "SkipIntroOnKeypress", "Skip intro with a key",
                 "You can skip the intro as in the EUR version.", "Skip the intro with a key", false),
             MaxInYellow = new("Features", "ShowMaxItemsInYellow", "Indicate max resources",
                 "Values will appear as yellow/orange when you have max resources (rupees, arrows, bombs).",
                 "Show maxed rupees, arrows and bombs in yellow", false),
             MiscFixes = new("Features", "MiscBugFixes", "Miscellaneous minor fixes",
-                "Miscellaneous bug fixes.", "Miscellaneous minor bug fixes", false),
+                "Small bugs of the original game fixed, without changing how it plays.", "Small bugs of the original game fixed", false),
             GameFixes = new("Features", "GameChangingBugFixes", "Game changing bug fixes",
-                "Some bug fixes that are significant enough to impact game behavior.",
-                "Bug fixes that change game behavior", false),
+                "Bugs of the original game fixed that change how it plays. Always on inside the Palace of the Four Sword.",
+                "Bug fixes that change how the game plays (always on inside the Palace of the Four Sword)", false),
             GbaFixes = new("Features", "GbaMinorFixes", "Various GBA fixes",
-                "Various bug fixes from the GBA version.",
-                "Various GBA fixes: small differences of the GBA version (sounds, graphics, bugs fixed on GBA such as Mothula and the Golden Sword)", false),
+                "The small fixes and differences of the GBA version.",
+                "The small fixes and differences of the GBA version", false),
             BlondLink = new("Graphics", "BlondLink", "Blond Link",
                 "Link with blond hair, as in the official artwork. Custom Link sprites can't be used while it is on.",
                 "Blond Link as in the official artwork (custom Link sprites are turned off)", From: "OfficialArtwork");
@@ -219,7 +219,7 @@ namespace Zelda_3_Launcher
                 "Light shafts with floating dust in rooms with windows.",
                 "Sun rays and dust from windows"),
             new("Graphics", "FxItemGlow", "Glow on received items",
-                "Light rays behind Link when he holds up a newly found item.",
+                "Light rays behind the newly found item when Link holds it up.",
                 "Ray glow when Link holds up an item"),
             new("Graphics", "FxRain", "Improved rain and lightning",
                 "Denser rain with splashes; soft flashes instead of the quick flickers, at the same times (as on GBA with Fewer flashes (GBA)).",
@@ -320,12 +320,12 @@ namespace Zelda_3_Launcher
         private readonly KeyBindings keys = new();
         private Panel keysPage = null!, cheatsPage = null!, savePage = null!, achPage = null!;
         private Card[] achCards = null!;
+        // cards hidden for now (the groups of achievements while they are off):
+        // LayoutPage leaves them out
+        private readonly HashSet<Card> hiddenCards = new();
         private FlatButton buttonRestoreSave = null!;
         private Label saveInfo = null!, backupInfo = null!;
         private bool loading = true, dirty, saved, failed, refilling, noTestRumble;
-        // Sword and items as on GBA was off and the palace turned it on: turning
-        // the palace off turns it off again (as in the game, FourSwordsPalaceItems)
-        private bool palaceItems, palaceRule;
 
         // Cambio strumenti e tasti L e R per gli strumenti insieme solo con un
         // controller collegato: il cambio passa su LT e RT (come nel gioco),
@@ -357,7 +357,7 @@ namespace Zelda_3_Launcher
             extendY = null!, stretch = null!, mode7 = null!, dimFlashes = null!, dimFlashesGba = null!,
             spriteLimit = null!, unchangedSprites = null!, noVisualFixes = null!,
             customLink = null!, customShader = null!, enableAudio = null!, mute = null!, enableMsu = null!, resumeMsu = null!;
-        private DarkComboBox comboLinear = null!, comboTextSpeed = null!, comboRumble = null!, comboLanguage = null!, comboDisplay = null!,
+        private DarkComboBox comboLinear = null!, comboTextSpeed = null!, comboRumble = null!, comboLanguage = null!, comboLauncherLanguage = null!, comboDisplay = null!,
             comboWindowSize = null!, comboRender = null!, comboAspect = null!, comboFrequency = null!,
             comboSamples = null!, comboChannels = null!, comboMsu = null!;
         private Stepper stepScale = null!, stepVolume = null!, stepMsuVolume = null!;
@@ -796,6 +796,7 @@ namespace Zelda_3_Launcher
                 int y = top;
                 foreach (var card in p.Columns[c])
                 {
+                    if (hiddenCards.Contains(card)) continue;
                     card.SetBounds(c * (colW + gap) + pos.X, y + pos.Y, colW, card.ContentHeight);
                     y += card.Height + gap;
                 }
@@ -957,11 +958,22 @@ namespace Zelda_3_Launcher
             vsync = Toggle(perf, "VSync", "Wait for the screen refresh when drawing, so the picture never tears. Turned off, the game still runs at 60 frames per second.");
             performance = Toggle(perf, "Performance in title", "Show current performance in window title.");
 
-            // the language is of the whole game and of the launcher
+            // the language of the game, then the launcher's own
             var language = AddCard(p, 0, "Language");
             comboLanguage = Combo(language, "Language", kLanguages.Select(l => l.text).ToArray(),
-                "Language of the dialogue. Other languages need a ROM of that version; the launcher is in Italian when the dialogue is.");
+                "Language of the dialogue. Other languages need a ROM of that version.");
             comboLanguage.SelectedIndexChanged += comboLanguage_Select;
+            // its names in their own language; shown at once, kept with Save
+            comboLauncherLanguage = Combo(language, "Launcher language", Lang.Languages.Select(l => l.name).ToArray(),
+                "Language of the launcher's windows. The first time it is the language of Windows.");
+            comboLauncherLanguage.SelectedIndexChanged += (s, e) =>
+            {
+                if (loading || refilling || comboLauncherLanguage.SelectedIndex < 0) return;
+                var code = Lang.Languages[comboLauncherLanguage.SelectedIndex].code;
+                if (code == Lang.Code) return;
+                Lang.Code = code;
+                Relocalize();
+            };
             // the controller in the keys page has the button colours of the game
             // for that language (also while loading the ini)
             comboLanguage.SelectedIndexChanged += (s, e) =>
@@ -1033,8 +1045,9 @@ namespace Zelda_3_Launcher
             Toggle(maps, ProgressiveMap);
             Toggle(maps, LakeClearing);
             Toggle(maps, DarkWorldShopsGba);
-            var palace = Toggle(maps, FourSwordsPalace);
-            palace.CheckedChanged += (s, e) => ApplyPalaceRule(palace.Checked);
+            // inside the palace the game keeps Sword and items as on GBA and the
+            // game changing bug fixes on by itself (WantedFeatures)
+            Toggle(maps, FourSwordsPalace);
 
             var dialogue = AddCard(p, 0, "Dialogue");
             comboTextSpeed = Combo(dialogue, "Speed", new[] { "Original", "Fast holding A or B", "Instant" },
@@ -1106,9 +1119,7 @@ namespace Zelda_3_Launcher
             comboAspect.SelectedIndexChanged += (s, e) => ApplyAspectRule();
 
             var world = AddCard(p, 0, "World interaction");
-            var swordItems = Toggle(world, SwordInteraction);
-            // changed by hand: the palace no longer turns it off
-            swordItems.CheckedChanged += (s, e) => { if (!loading && !palaceRule) palaceItems = false; };
+            Toggle(world, SwordInteraction);
             Toggle(world, FsaItems);
             Toggle(world, BurnFreeze);
             Toggle(world, StuckArrows);
@@ -1465,13 +1476,16 @@ namespace Zelda_3_Launcher
                 foreach (var c in old) c.Dispose();
             }
             var list = Achievements.Load();
-            if (!options[AchievementsOn].Checked)
+            // with the achievements off only their switch is on the page
+            bool on = options[AchievementsOn].Checked;
+            foreach (var card in achCards)
             {
-                achCards[0].Controls.Add(new Label
-                {
-                    AutoSize = false, Height = 40, Font = Theme.Body, ForeColor = Theme.Muted, BackColor = Theme.CardBack, Padding = new Padding(8, 8, 4, 0),
-                    Text = Lang.T("Achievements are off."),
-                });
+                card.Visible = on;
+                if (on) hiddenCards.Remove(card);
+                else hiddenCards.Add(card);
+            }
+            if (!on)
+            {
                 subtitle.Text = Lang.T("Your trophies, valid for the whole game");
             }
             else if (list == null)
@@ -1750,6 +1764,8 @@ namespace Zelda_3_Launcher
                 // valori dell'ini che l'elenco non ha (per esempio un buffer scritto a mano)
                 if (c.Tag is string extra) c.Items.Add(extra);
                 c.SelectedIndex = Math.Min(i, c.Items.Count - 1);
+                // the same choice does not repaint by itself: the old text would stay
+                c.Invalidate();
             }
             loading = wasLoading;
             refilling = false;
@@ -1814,25 +1830,6 @@ namespace Zelda_3_Launcher
             return -1;
         }
 
-        // The palace turns Sword and items as on GBA on if it is off, and off
-        // again when it is turned off, if it was the palace that did it
-        private void ApplyPalaceRule(bool on)
-        {
-            if (loading || !options.TryGetValue(SwordInteraction, out var sword)) return;
-            palaceRule = true;
-            if (on && !sword.Checked)
-            {
-                sword.Checked = true;
-                palaceItems = true;
-            }
-            else if (!on && palaceItems)
-            {
-                sword.Checked = false;
-                palaceItems = false;
-            }
-            palaceRule = false;
-        }
-
         private void ImportINI()
         {
             loading = true;
@@ -1855,7 +1852,10 @@ namespace Zelda_3_Launcher
             }
             ApplyItemSwitchRule();
             ApplyModernItemsRule();
-            palaceItems = GetBool(ini, "Features", "FourSwordsPalaceItems");
+            // Sword and items as on GBA turned on by the palace (launcher 1.9.2
+            // and 1.9.3): it goes back off, as the game does (ApplyConfigRules)
+            if (GetBool(ini, "Features", "FourSwordsPalaceItems"))
+                options[SwordInteraction].Checked = false;
             comboTextSpeed.SelectedIndex = Math.Clamp(GetInt(ini, "Features", "TextSpeed", 0), 0, 2);
             comboRumble.SelectedIndex = Math.Clamp(GetInt(ini, "Features", "Rumble", 0), 0, 3);
 
@@ -1890,6 +1890,7 @@ namespace Zelda_3_Launcher
             loadedLanguage = Get(ini, "General", "Language").ToLowerInvariant();
             if (loadedLanguage == "") loadedLanguage = "us";
             SelectLanguage(loadedLanguage);
+            comboLauncherLanguage.SelectedIndex = Math.Max(0, Array.FindIndex(Lang.Languages, l => l.code == Lang.Code));
 
             // Grafica
             var windowSize = Get(ini, "Graphics", "WindowSize");
@@ -1970,8 +1971,7 @@ namespace Zelda_3_Launcher
                 if (o.Hd || t.Checked != GetBool(ini, o.Section, o.Key))
                     Set(ini, o.Section, o.Key, Bit(t.Checked), o.Comment);
             }
-            Set(ini, "Features", "FourSwordsPalaceItems", Bit(palaceItems),
-                "1 = SwordAndItemsInteraction was turned on by FourSwordsPalace and goes off with it");
+            ini["Features"].RemoveKey("FourSwordsPalaceItems");
             Set(ini, "Features", "TextSpeed", comboTextSpeed.SelectedIndex.ToString(),
                 "Dialogue speed: 0 = original, 1 = fast holding A or B, 2 = instant");
             Set(ini, "Features", "Rumble", comboRumble.SelectedIndex.ToString(),
@@ -2229,6 +2229,7 @@ namespace Zelda_3_Launcher
                 // I tasti per primi: riscrivono l'ini letto quando si e' aperta la scheda
                 keys.Save();
                 SaveToINI();
+                Lang.Save(Lang.Code);
                 saved = true;
                 DialogResult = DialogResult.OK;
                 Close();
@@ -2360,11 +2361,6 @@ namespace Zelda_3_Launcher
                 if (string.Equals(kLanguages[languageOrder[i]].abbreviated, abbreviated?.Trim(), StringComparison.OrdinalIgnoreCase))
                     comboLanguage.SelectedIndex = i;
             refilling = false;
-            if (!loading && Lang.Italian != (GetLanguage().abbreviated == "it"))
-            {
-                Lang.Italian = !Lang.Italian;
-                Relocalize();
-            }
         }
 
         private (string text, string abbreviated, string full) GetLanguage() =>
@@ -2375,7 +2371,7 @@ namespace Zelda_3_Launcher
 
         private void SortLanguages()
         {
-            var culture = System.Globalization.CultureInfo.GetCultureInfo(Lang.Italian ? "it-IT" : "en-US");
+            var culture = Lang.Culture;
             languageOrder = Enumerable.Range(0, kLanguages.Length)
                 .OrderBy(i => Lang.T(kLanguages[i].text), StringComparer.Create(culture, true)).ToArray();
         }
@@ -2384,13 +2380,6 @@ namespace Zelda_3_Launcher
         {
             if (refilling || loading) return;
             var language = GetLanguage();
-
-            // Il launcher e' in italiano quando i dialoghi sono in italiano
-            if (Lang.Italian != (language.abbreviated == "it"))
-            {
-                Lang.Italian = language.abbreviated == "it";
-                Relocalize();
-            }
             if (language.abbreviated == "us") return;
 
             // L'italiano non esiste su ROM: i dialoghi vengono da assets/dialogue_it.txt

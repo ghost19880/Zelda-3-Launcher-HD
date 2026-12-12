@@ -4,12 +4,37 @@ using IniParser.Parser;
 
 namespace Zelda_3_Launcher
 {
-    // Lingua del launcher: inglese, oppure italiano quando in zelda3.ini e' scelta
-    // la lingua italiana per i dialoghi. I testi restano scritti in inglese nel
-    // codice e vengono tradotti qui.
-    internal static class Lang
+    // I testi restano scritti in inglese nel codice e vengono tradotti qui.
+    // The launcher's own language (en, it, fr, de, es) is chosen in the settings
+    // and kept in launcher_language.txt next to the launcher; on the first start
+    // it is the language of Windows. The French, German and Spanish texts are
+    // in Lang.fr.cs, Lang.de.cs and Lang.es.cs.
+    internal static partial class Lang
     {
-        public static bool Italian;
+        public static string Code = "en";
+        public static bool Italian => Code == "it";
+
+        // The languages of the launcher, with their own names, in alphabetical order
+        public static readonly (string code, string name)[] Languages =
+        {
+            ("de", "Deutsch"), ("en", "English"), ("es", "Español"), ("fr", "Français"), ("it", "Italiano"),
+        };
+
+        private static string LanguagePath => Path.Combine(AppContext.BaseDirectory, "launcher_language.txt");
+
+        // The language of Windows when the launcher has it, otherwise English
+        public static string WindowsCode
+        {
+            get
+            {
+                var c = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+                return Languages.Any(l => l.code == c) ? c : "en";
+            }
+        }
+
+        // Culture of the launcher's language, for sorting
+        public static System.Globalization.CultureInfo Culture =>
+            System.Globalization.CultureInfo.GetCultureInfo(Code switch { "it" => "it-IT", "fr" => "fr-FR", "de" => "de-DE", "es" => "es-ES", _ => "en-US" });
 
         // Windows in italiano: senza impostazioni (primo avvio, ini nuovo) launcher
         // e dialoghi partono in italiano; per tutti gli altri in inglese
@@ -24,37 +49,69 @@ namespace Zelda_3_Launcher
         // Game language for a new zelda3.ini, from the language of Windows
         public static string DefaultGameLanguage => WindowsItalian ? "it" : WindowsSpanish ? "es" : "us";
 
-        // Legge la lingua da zelda3.ini
+        // Reads the language chosen in the launcher. The first time it is the
+        // language of Windows; who already had the dialogue in Italian keeps the
+        // launcher in Italian (up to 1.9.4 the launcher followed the dialogue)
         public static void Load()
         {
-            Italian = false;
+            string? code = null;
             try
             {
-                var iniFile = IniFile.UserIni;
-                if (!File.Exists(iniFile))
-                {
-                    Italian = WindowsItalian;
-                    return;
-                }
-                var ini = IniFile.Load(iniFile);
-                Italian = string.Equals(ini["General"]["Language"]?.Trim(), "it", StringComparison.OrdinalIgnoreCase);
+                if (File.Exists(LanguagePath))
+                    code = File.ReadAllText(LanguagePath).Trim().ToLowerInvariant();
             }
             catch { }
+            if (code != null && Languages.Any(l => l.code == code))
+            {
+                Code = code;
+                return;
+            }
+            code = WindowsCode;
+            try
+            {
+                if (File.Exists(IniFile.UserIni) &&
+                    string.Equals(IniFile.Load(IniFile.UserIni)["General"]["Language"]?.Trim(), "it", StringComparison.OrdinalIgnoreCase))
+                    code = "it";
+            }
+            catch { }
+            Save(code);
         }
+
+        // The language chosen by the user, kept for the next starts
+        public static void Save(string code)
+        {
+            Code = code;
+            try { File.WriteAllText(LanguagePath, code); } catch { }
+        }
+
+        private static Dictionary<string, string>? Table => Code switch
+        {
+            "it" => kItalian, "fr" => kFrench, "de" => kGerman, "es" => kSpanish, _ => null,
+        };
+
+        private static (string, string)[]? Sentences => Code switch
+        {
+            "it" => kSentences, "fr" => kSentencesFr, "de" => kSentencesDe, "es" => kSentencesEs, _ => null,
+        };
 
         // Testo intero (pulsanti, etichette, suggerimenti)
         public static string T(string en)
         {
-            if (!Italian || en == null) return en!;
-            return kItalian.TryGetValue(en, out var it) ? it : en;
+            var table = Table;
+            if (table == null || en == null) return en!;
+            return table.TryGetValue(en, out var t) ? t : en;
         }
+
+        // A text with {0}, {1}...: translated, then filled in
+        public static string F(string en, params object[] args) => string.Format(T(en), args);
 
         // Messaggio composto da pezzi: si traducono le frasi che contiene
         public static string M(string en)
         {
-            if (!Italian || en == null) return en!;
-            if (kItalian.TryGetValue(en, out var whole)) return whole;
-            foreach (var (a, b) in kSentences)
+            var table = Table;
+            if (table == null || en == null) return en!;
+            if (table.TryGetValue(en, out var whole)) return whole;
+            foreach (var (a, b) in Sentences!)
                 en = en.Replace(a, b);
             return en;
         }
@@ -166,7 +223,7 @@ namespace Zelda_3_Launcher
             ["Miscellaneous minor fixes"] = "Correzioni minori varie",
             ["Game changing bug fixes"] = "Correzioni maggiori",
             ["Various GBA fixes"] = "Correzioni varie GBA",
-            ["Various bug fixes from the GBA version."] = "Correzioni errori vari derivati dalla versione GBA.",
+            ["The small fixes and differences of the GBA version."] = "Le piccole correzioni e differenze della versione GBA.",
             ["Enchanted rocks"] = "Rocce incantate",
             ["As on GBA, when Link enters an area, sometimes one small rock sparkles. Hit it with the sword for a few seconds: it drops rupees and then bombs."] =
                 "Come su GBA, entrando in un'area a volte una roccia piccola brilla. Colpiscila con la spada per qualche secondo: lascia cadere rupie e poi bombe.",
@@ -175,13 +232,13 @@ namespace Zelda_3_Launcher
                 "La mappa ora ha le scorciatoie di Zelda: A Link Between Worlds.",
             ["Dark World shops as on GBA"] = "Negozi del Mondo delle Tenebre come su GBA",
             ["Palace of the Four Sword"] = "Palazzo Quadrispada",
-            ["The extra dungeon of the GBA version, with its doorway on the Pyramid. Turning it on also turns on Sword and items as on GBA, which goes off when the palace is turned off."] =
-                "Il labirinto aggiuntivo della versione GBA con l'ingresso sulla Piramide. Attivandolo si attiva anche Spada e strumenti come su GBA, che si spegne insieme alla disattivazione del Palazzo.",
+            ["The extra dungeon of the GBA version, with its doorway on the Pyramid. Inside it Sword and items as on GBA and Game changing bug fixes are always on, as needed to complete it; outside they are as you chose them."] =
+                "Il labirinto aggiuntivo della versione GBA con l'ingresso sulla Piramide. Al suo interno Spada e strumenti come su GBA e Correzioni maggiori sono sempre attive, perché servono a completarlo; fuori restano come le hai scelte.",
             ["As on GBA, the ruined house of the Village of Outcasts is a shop that sells a Bee, a fairy and the Golden Bee. The shopkeeper sells the Golden Bee only after seeing one in Link's bottle. The shop of the Red Shield sells the Fighter's Shield in place of the Bee."] =
                 "Come su GBA, la casa in rovina del Villaggio dei Reietti è un negozio che vende un'Ape, una fata e l'Ape d'oro. Il negoziante vende l'Ape d'oro solo dopo averne vista una in un'ampolla di Link. Il negozio dello Scudo Rosso vende lo Scudo del Guerriero al posto dell'Ape.",
             ["Title \"Triforce of the Gods\""] = "Titolo \"La Triforza delle Dee\"",
-            ["The title screen shows \"Triforce of the Gods\" instead of \"A Link to the Past\", like the Japanese title. With the dialogue in Italian it shows \"La Triforza delle Dee\"."] =
-                "Nella schermata del titolo compare \"La Triforza delle Dee\" al posto di \"A Link to the Past\", come nel titolo giapponese. Con i dialoghi in un'altra lingua compare \"Triforce of the Gods\".",
+            ["The title screen shows \"Triforce of the Gods\" instead of \"A Link to the Past\", like the Japanese title. The title is in the language of the dialogue: \"La Triforza delle Dee\", \"Trifuerza de los Dioses\", \"La Triforce des Dieux\", \"Triforce der Götter\"."] =
+                "Nella schermata del titolo compare \"La Triforza delle Dee\" al posto di \"A Link to the Past\", come nel titolo giapponese. Il titolo è nella lingua dei dialoghi: \"Triforce of the Gods\", \"Trifuerza de los Dioses\", \"La Triforce des Dieux\", \"Triforce der Götter\".",
             ["Bird travel point 9"] = "Punto di volo 9",
             ["Adds the ninth bird travel point of the GBA version, on the eastern summit of Death Mountain. It appears once Turtle Rock is open."] =
                 "Aggiunge il nono punto di volo della versione GBA, in cima al Monte Morte a est. Compare quando la Rocca Tartaruga è aperta.",
@@ -252,8 +309,8 @@ namespace Zelda_3_Launcher
                 "I valori diventano gialli/arancioni quando rupie, frecce o bombe sono al massimo.",
             ["Can have 5 active bombs instead of 2."] = "Puoi avere fino a 5 bombe attive anziché 2.",
             ["Can carry 9999 rupees."] = "Puoi portare 9999 rupie.",
-            ["Miscellaneous bug fixes."] = "Correzioni di errori varie.",
-            ["Some bug fixes that are significant enough to impact game behavior."] = "Correzioni di errori abbastanza importanti da cambiare il comportamento del gioco.",
+            ["Small bugs of the original game fixed, without changing how it plays."] = "Piccoli errori del gioco originale corretti, senza cambiare come si gioca.",
+            ["Bugs of the original game fixed that change how it plays. Always on inside the Palace of the Four Sword."] = "Errori del gioco originale corretti che cambiano come si gioca. Sempre attive nel Palazzo Quadrispada.",
             ["Displays 240 vertical lines rather than the default 224."] = "Mostra 240 righe verticali invece delle 224 originali.",
             ["Avoid fixing some graphics glitches. If enabled, memory compare will not work."] = "Non corregge alcuni difetti grafici. Se attivo, il confronto della memoria non funziona.",
             ["Avoid changing sprite spawn/die behavior. (Required for replay compatibility)."] = "Non cambia la comparsa e scomparsa degli sprite (serve per la compatibilità dei replay).",
@@ -456,7 +513,7 @@ namespace Zelda_3_Launcher
             ["Sun rays from windows"] = "Raggi del sole dalle finestre",
             ["Light shafts with floating dust in rooms with windows."] = "Fasci di luce con pulviscolo nelle stanze con le finestre.",
             ["Glow on received items"] = "Bagliore degli strumenti ricevuti",
-            ["Light rays behind Link when he holds up a newly found item."] = "Raggi luminosi dietro Link quando solleva uno strumento appena trovato.",
+            ["Light rays behind the newly found item when Link holds it up."] = "Raggi luminosi dietro lo strumento appena trovato quando Link lo solleva.",
             ["Improved rain and lightning"] = "Pioggia e lampi migliorati",
             ["Denser rain with splashes; soft flashes instead of the quick flickers, at the same times (as on GBA with Fewer flashes (GBA))."] =
                 "Pioggia più fitta con spruzzi; lampi morbidi al posto dei lampeggi rapidi, negli stessi momenti (come su GBA con Meno flash GBA).",
@@ -515,8 +572,8 @@ namespace Zelda_3_Launcher
             ["Changing floor on the dungeon map is faster, and the dungeon's name is shown at the top.\n\nNot together with \"Modern dungeon map\": turning one on turns the other off."] =
                 "Sulla mappa del labirinto il cambio di piano è più rapido e in alto compare il nome del labirinto.\n\nNon insieme a \"Mappa dei labirinti moderna\": accesa una, l'altra si spegne.",
             ["Modern dungeon map"] = "Mappa dei labirinti moderna",
-            ["The dungeon map in HD like the modern item menu: floors, boss skull and dungeon items; with an item on X it is the third page of the menu.\n\nNot together with \"Improved dungeon map\": turning one on turns the other off."] =
-                "Mappa in HD come il menu strumenti moderno: piani, teschio del boss e strumenti del labirinto; con uno strumento su X è la terza pagina.\n\nNon insieme alla mappa migliorata: accesa una, l'altra si spegne.",
+            ["The dungeon map in HD like the modern item menu: floors, boss skull and dungeon items; with an item on X it is the third page of the menu. In the dungeons a small mini map in the bottom right corner shows where Link is.\n\nNot together with \"Improved dungeon map\": turning one on turns the other off."] =
+                "Mappa in HD come il menu strumenti moderno: piani, teschio del boss e strumenti del labirinto; con uno strumento su X è la terza pagina. Nei labirinti una piccola mini mappa in basso a destra mostra dove si trova Link.\n\nNon insieme alla mappa migliorata: accesa una, l'altra si spegne.",
             ["Progressive map"] = "Mappa progressiva",
             ["The map starts covered by clouds and is uncovered area by area as Link visits it."] =
                 "La mappa all'inizio è coperta dalle nuvole e si scopre un'area alla volta, man mano che Link la visita.",
@@ -547,8 +604,8 @@ namespace Zelda_3_Launcher
                 "Meno lampeggiamenti durante il gioco come su Virtual Console.",
             ["Fewer flashes like on GBA: no white strobing, the screen darkens gradually instead (Ether, Agahnim); hit enemies shake and turn grey instead of flashing; slower lightning."] =
                 "Meno lampeggiamenti come su GBA: niente lampi bianchi, lo schermo si scurisce piano (Etere, Agahnim); i nemici colpiti tremano e diventano grigi invece di lampeggiare; lampi più lenti.",
-            ["Swords collect hearts and rupees, the stronger ones break signs and pots; arrows break pots, the hammer bushes and rocks; lamp and fire rod cut grass. Swimming, B dives; B cancels the bird travel."] =
-                "Le spade prendono cuori e rupie e le più forti rompono cartelli e vasi; frecce: vasi; martello: cespugli e sassi; Lanterna e Bacchetta del Fuoco tagliano l'erba. Nuotando B fa tuffare Link; B annulla il volo.",
+            ["Swords collect hearts and rupees, the stronger ones break signs and pots; arrows break pots, the hammer bushes and rocks; lamp and fire rod cut grass. Swimming, B dives; B cancels the bird travel. Always on inside the Palace of the Four Sword."] =
+                "Le spade prendono cuori e rupie e le più forti rompono cartelli e vasi; frecce: vasi; martello: cespugli e sassi; Lanterna e Bacchetta del Fuoco tagliano l'erba. Nuotando B fa tuffare Link; B annulla il volo. Sempre attiva nel Palazzo Quadrispada.",
             ["Enemy damage as on GBA"] = "Danni dei nemici come su GBA",
             ["Enemies take the damage of the GBA version: some change with Ether, Bombos, Quake, the hookshot and the magic powder. Takes effect when the game starts."] =
                 "I nemici subiscono i danni della versione GBA: alcuni cambiano con i Medaglioni dell'Etere, della Fiamma e Sisma, l'Arpione e la Polvere Magica. Vale dall'avvio del gioco.",
@@ -645,8 +702,7 @@ namespace Zelda_3_Launcher
             ["Items and equipment"] = "Strumenti ed equipaggiamento",
             ["Secrets and challenges"] = "Segreti e sfide",
             ["Turn on achievements"] = "Attiva obiettivi",
-            ["The game unlocks achievements while you play and shows them here. Off by default. Once on, those already in your saves count without a notice."] = "Il gioco sblocca gli obiettivi mentre giochi e qui li vedi. Sono spenti di default. Una volta attivati, quelli già presenti nei tuoi salvataggi contano senza avviso.",
-            ["Achievements are off."] = "Gli obiettivi sono spenti.",
+            ["The game unlocks achievements while you play and shows them here. Off by default. Once on, those already in your saves are unlocked without a notification."] = "Il gioco sblocca gli obiettivi mentre giochi e qui li vedi. Sono spenti di default. Una volta attivati, quelli già presenti nei tuoi salvataggi vengono sbloccati senza notifica.",
             ["Start the game once to see the achievements."] = "Avvia il gioco una volta per vedere gli obiettivi.",
             ["{0} of {1} unlocked"] = "{0} su {1} ottenuti",
             ["Achievements unlock while you play and stay even if you delete a game file. Those already in your saves count the first time the game starts."] = "Gli obiettivi si ottengono giocando e restano anche se cancelli una partita. Quelli già presenti nei tuoi salvataggi contano dal primo avvio del gioco.",
@@ -763,7 +819,7 @@ namespace Zelda_3_Launcher
             ["Red Shield"] = "Scudo Rosso",
             ["Mirror Shield"] = "Scudo Specchio",
             ["Tunic"] = "Corazza",
-            ["Green Tunic"] = "Tunica verde",
+            ["Green Tunic"] = "Abiti Verdi",
             ["Blue Mail"] = "Corazza Blu",
             ["Red Mail"] = "Corazza Rossa",
             ["Glove"] = "Guanti",
@@ -983,6 +1039,39 @@ namespace Zelda_3_Launcher
                 "La cartella scelta contiene la cartella del gioco. Scegli la cartella che contiene solo i file MSU.",
             ["The folder zelda3\\msu already contains files, so it was not replaced. Put the MSU files in that folder and choose it, or empty it and save again."] =
                 "La cartella zelda3\\msu contiene già dei file e non è stata sostituita. Metti lì i file MSU e scegli quella cartella, oppure svuotala e salva di nuovo.",
+
+            // Lingua del launcher, finestre dei messaggi, errori del gioco
+            ["Launcher language"] = "Lingua del launcher",
+            ["Language of the launcher's windows. The first time it is the language of Windows."] =
+                "Lingua delle finestre del launcher. La prima volta è quella di Windows.",
+            ["Language of the dialogue. Other languages need a ROM of that version."] =
+                "Lingua dei dialoghi. Le altre lingue richiedono una ROM di quella versione.",
+            ["Yes"] = "Sì",
+            ["No"] = "No",
+            ["Retry"] = "Riprova",
+            ["Version {0}"] = "Versione {0}",
+            ["What's new!"] = "Novità!",
+            ["The {0} key is already used by {1}.\n\nThe previous key stays: take the key away from the other command first."] =
+                "Il tasto {0} è già usato da {1}.\n\nResta il tasto di prima: togli prima il tasto all'altro comando.",
+            ["The {0} key is utilized by zelda3.exe's replay/savestate functionality and thus cannot be used for other inputs."] =
+                "Il tasto {0} serve ai replay e ai salvataggi rapidi di zelda3.exe e non si può usare per altro.",
+            ["The sprite was not found. Check that it has not been moved, renamed or deleted."] =
+                "Lo sprite non è stato trovato. Verificare che non sia stato spostato, rinominato o eliminato.",
+            ["The sprite is not valid."] = "Lo sprite non è valido.",
+            ["Link's classic look will be used."] = "Verrà usato l'aspetto classico di Link.",
+            ["The game did not start because the game data file (zelda3_assets.dat) is missing."] =
+                "Il gioco non è partito perché manca il file dei dati del gioco (zelda3_assets.dat).",
+            ["The game did not start because the game data file (zelda3_assets.dat) does not belong to this version of the game."] =
+                "Il gioco non è partito perché il file dei dati del gioco (zelda3_assets.dat) non è di questa versione del gioco.",
+            ["The game did not start because the game data file (zelda3_assets.dat) is damaged."] =
+                "Il gioco non è partito perché il file dei dati del gioco (zelda3_assets.dat) è danneggiato.",
+            ["Do you want to make it again now from the ROM?"] = "Vuoi ricrearlo adesso dalla ROM?",
+            ["The game did not start because the graphics card of this computer does not support OpenGL 3.3, which the OpenGL video output needs.\n\nDo you want to switch to the SDL video output? The game works the same, but without shaders and without the 3D Triforce and Crystals."] =
+                "Il gioco non è partito perché la scheda video di questo computer non supporta OpenGL 3.3, che serve all'uscita video OpenGL.\n\nVuoi passare all'uscita video SDL? Il gioco funziona lo stesso, ma senza gli shader e senza la Triforza e i Cristalli in 3D.",
+            ["Video output set to SDL. Press Play to start the game."] = "Uscita video impostata su SDL. Premi Gioca per avviare il gioco.",
+            ["The game closed because the quick save you loaded is damaged.\n\nYour normal game files have not been touched. To replace the quick save, just save again in the same slot."] =
+                "Il gioco si è chiuso perché il salvataggio rapido che hai caricato è danneggiato.\n\nLe partite normali non sono state toccate. Per sostituire il salvataggio rapido basta salvare di nuovo nello stesso posto.",
+            ["Game data made again. Press Play to start the game."] = "Dati del gioco ricreati. Premi Gioca per avviare il gioco.",
         };
 
         // Frasi dei messaggi composti (le piu' lunghe per prime)

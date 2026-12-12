@@ -264,11 +264,8 @@ namespace Zelda_3_Launcher
                 bool missing = !File.Exists(path);
                 if (!missing && IsValidSprite(File.ReadAllBytes(path)))
                     return;
-                string text = Lang.Italian
-                    ? (missing ? "Lo sprite non è stato trovato. Verificare che non sia stato spostato, rinominato o eliminato." : "Lo sprite non è valido.") +
-                      "\nVerrà usato l'aspetto classico di Link."
-                    : (missing ? "The sprite was not found. Check that it has not been moved, renamed or deleted." : "The sprite is not valid.") +
-                      "\nLink's classic look will be used.";
+                string text = Lang.T(missing ? "The sprite was not found. Check that it has not been moved, renamed or deleted." : "The sprite is not valid.") +
+                    "\n" + Lang.T("Link's classic look will be used.");
                 DarkMessage.Show(text + "\n(" + link + ")", "", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 ini["Graphics"].RemoveKey("LinkGraphics");
                 IniFile.Save(iniPath, ini);
@@ -310,7 +307,6 @@ namespace Zelda_3_Launcher
         // window and language, and offers the way out when there is one
         private void ShowGameError(string? code, string? text)
         {
-            bool it = Lang.Italian;
             string? detail = null;
             if (code != null && code.IndexOf(' ') is int sp && sp > 0)
             {
@@ -324,27 +320,21 @@ namespace Zelda_3_Launcher
                 case "assets_invalid":
                 case "assets_corrupt":
                     {
-                        string what = code switch
+                        string what = Lang.T(code switch
                         {
-                            "assets_missing" => it ? "Il gioco non è partito perché manca il file dei dati del gioco (zelda3_assets.dat)."
-                                                   : "The game did not start because the game data file (zelda3_assets.dat) is missing.",
-                            "assets_invalid" => it ? "Il gioco non è partito perché il file dei dati del gioco (zelda3_assets.dat) non è di questa versione del gioco."
-                                                   : "The game did not start because the game data file (zelda3_assets.dat) does not belong to this version of the game.",
-                            _ => it ? "Il gioco non è partito perché il file dei dati del gioco (zelda3_assets.dat) è danneggiato."
-                                    : "The game did not start because the game data file (zelda3_assets.dat) is damaged.",
-                        };
-                        string ask = it ? "\n\nVuoi ricrearlo adesso dalla ROM?" : "\n\nDo you want to make it again now from the ROM?";
+                            "assets_missing" => "The game did not start because the game data file (zelda3_assets.dat) is missing.",
+                            "assets_invalid" => "The game did not start because the game data file (zelda3_assets.dat) does not belong to this version of the game.",
+                            _ => "The game did not start because the game data file (zelda3_assets.dat) is damaged.",
+                        });
+                        string ask = "\n\n" + Lang.T("Do you want to make it again now from the ROM?");
                         if (DarkMessage.Show(what + ask, "", MessageBoxButtons.YesNo, MessageBoxIcon.Error) == DialogResult.Yes)
                             RemakeAssets();
                         break;
                     }
                 case "opengl":
                     {
-                        string msg = it
-                            ? "Il gioco non è partito perché la scheda video di questo computer non supporta OpenGL 3.3, che serve all'uscita video OpenGL.\n\n" +
-                              "Vuoi passare all'uscita video SDL? Il gioco funziona lo stesso, ma senza gli shader e senza la Triforza e i Cristalli in 3D."
-                            : "The game did not start because the graphics card of this computer does not support OpenGL 3.3, which the OpenGL video output needs.\n\n" +
-                              "Do you want to switch to the SDL video output? The game works the same, but without shaders and without the 3D Triforce and Crystals.";
+                        string msg = Lang.T("The game did not start because the graphics card of this computer does not support OpenGL 3.3, which the OpenGL video output needs.\n\n" +
+                            "Do you want to switch to the SDL video output? The game works the same, but without shaders and without the 3D Triforce and Crystals.");
                         if (DarkMessage.Show(msg, "", MessageBoxButtons.YesNo, MessageBoxIcon.Error) == DialogResult.Yes)
                         {
                             try
@@ -355,8 +345,7 @@ namespace Zelda_3_Launcher
                                     ini.Sections.AddSection("Graphics");
                                 ini["Graphics"]["OutputMethod"] = "SDL";
                                 IniFile.Save(iniPath, ini);
-                                DarkMessage.Show(it ? "Uscita video impostata su SDL. Premi Gioca per avviare il gioco."
-                                                    : "Video output set to SDL. Press Play to start the game.",
+                                DarkMessage.Show(Lang.T("Video output set to SDL. Press Play to start the game."),
                                     "", MessageBoxButtons.OK, MessageBoxIcon.Information);
                             }
                             catch (Exception ex)
@@ -367,13 +356,9 @@ namespace Zelda_3_Launcher
                         break;
                     }
                 case "savestate":
-                    DarkMessage.Show(it
-                        ? "Il gioco si è chiuso perché il salvataggio rapido che hai caricato è danneggiato." +
-                          "\n\nLe partite normali non sono state toccate. Per sostituire il salvataggio rapido basta salvare di nuovo nello stesso posto." +
-                          (detail != null ? "\n(" + detail + ")" : "")
-                        : "The game closed because the quick save you loaded is damaged." +
-                          "\n\nYour normal game files have not been touched. To replace the quick save, just save again in the same slot." +
-                          (detail != null ? "\n(" + detail + ")" : ""),
+                    DarkMessage.Show(Lang.T("The game closed because the quick save you loaded is damaged.\n\n" +
+                        "Your normal game files have not been touched. To replace the quick save, just save again in the same slot.") +
+                        (detail != null ? "\n(" + detail + ")" : ""),
                         "", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     break;
                 default:
@@ -402,8 +387,7 @@ namespace Zelda_3_Launcher
             try
             {
                 if (ExtractAssets())
-                    DarkMessage.Show(Lang.Italian ? "Dati del gioco ricreati. Premi Gioca per avviare il gioco."
-                                                  : "Game data made again. Press Play to start the game.",
+                    DarkMessage.Show(Lang.T("Game data made again. Press Play to start the game."),
                         "", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             finally
@@ -426,7 +410,7 @@ namespace Zelda_3_Launcher
                 request = window.Request;
             }
 
-            // La lingua del launcher segue quella dei dialoghi salvata in zelda3.ini
+            // the launcher language saved with Save (one chosen and cancelled goes back)
             Lang.Load();
             Relocalize();
 

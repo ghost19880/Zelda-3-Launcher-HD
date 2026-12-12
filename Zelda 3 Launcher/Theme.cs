@@ -1175,10 +1175,10 @@ namespace Zelda_3_Launcher
 
             var list = buttons switch
             {
-                MessageBoxButtons.YesNo => new[] { (Lang.Italian ? "Sì" : "Yes", DialogResult.Yes), (Lang.Italian ? "No" : "No", DialogResult.No) },
-                MessageBoxButtons.YesNoCancel => new[] { (Lang.Italian ? "Sì" : "Yes", DialogResult.Yes), ("No", DialogResult.No), (Lang.T("Cancel"), DialogResult.Cancel) },
+                MessageBoxButtons.YesNo => new[] { (Lang.T("Yes"), DialogResult.Yes), (Lang.T("No"), DialogResult.No) },
+                MessageBoxButtons.YesNoCancel => new[] { (Lang.T("Yes"), DialogResult.Yes), (Lang.T("No"), DialogResult.No), (Lang.T("Cancel"), DialogResult.Cancel) },
                 MessageBoxButtons.OKCancel => new[] { ("OK", DialogResult.OK), (Lang.T("Cancel"), DialogResult.Cancel) },
-                MessageBoxButtons.RetryCancel => new[] { (Lang.Italian ? "Riprova" : "Retry", DialogResult.Retry), (Lang.T("Cancel"), DialogResult.Cancel) },
+                MessageBoxButtons.RetryCancel => new[] { (Lang.T("Retry"), DialogResult.Retry), (Lang.T("Cancel"), DialogResult.Cancel) },
                 _ => new[] { ("OK", DialogResult.OK) },
             };
             int defIndex = def switch { MessageBoxDefaultButton.Button2 => 1, MessageBoxDefaultButton.Button3 => 2, _ => 0 };
