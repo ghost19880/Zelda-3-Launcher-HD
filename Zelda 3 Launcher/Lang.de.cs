@@ -119,7 +119,7 @@ namespace Zelda_3_Launcher
             ["Limit the items you will cycle through to just the first four items."] = "Mit L und R nur die ersten vier Gegenstände durchgehen.",
             ["Limit the items you will cycle through with LT and RT to just the first four items."] =
                 "Mit LT und RT nur die ersten vier Gegenstände durchgehen.",
-            ["Allows you to turn when dashing with the Pegasus Boots, as in Ancient Stone Tablets."] =
+            ["Allows you to turn when dashing with the Pegasus Shoes, as in Ancient Stone Tablets."] =
                 "Du kannst beim Rennen mit den Pegasus-Stiefeln die Richtung ändern, wie in Ancient Stone Tablets.",
             ["Magic Mirror works in both directions."] = "Der Zauberspiegel funktioniert in beide Richtungen.",
             ["Disables the beeping when you are low health."] = "Schaltet das Piepen bei wenig Herzen ab.",
@@ -203,7 +203,7 @@ namespace Zelda_3_Launcher
             ["Cheats"] = "Cheats",
             ["Dim when paused"] = "In Pause abdunkeln",
             ["Controller rumble"] = "Controller-Vibration",
-            ["Vibrates the controller as in Four Swords Adventures: bombs, damage, Pegasus Boots crashes, landings, hammer, medallions, boss defeats. Choosing a strength gives a test rumble."] =
+            ["Vibrates the controller as in Four Swords Adventures: bombs, damage, Pegasus Shoes crashes, landings, hammer, medallions, boss defeats. Choosing a strength gives a test rumble."] =
                 "Lässt den Controller wie in Four Swords Adventures vibrieren: Bomben, Schaden, Zusammenstöße mit den Pegasus-Stiefeln, Landungen, Hammer, Medaillons, besiegte Bosse. Beim Wählen einer Stärke vibriert er zur Probe.",
             ["Rewind"] = "Zurückspulen",
             ["While the key is held the game goes back in time, as in the emulators, up to one minute; let go and it plays on from there."] =
@@ -568,7 +568,7 @@ namespace Zelda_3_Launcher
             ["Cane of Byrna"] = "Byrna-Stab",
             ["Magic Cape"] = "Magischer Umhang",
             ["Magic Mirror"] = "Zauberspiegel",
-            ["Pegasus Boots"] = "Pegasus-Stiefel",
+            ["Pegasus Shoes"] = "Pegasus-Stiefel",
             ["Zora's Flippers"] = "Zoras Flossen",
             ["Moon Pearl"] = "Mondperle",
             ["Pendants and crystals"] = "Amulette und Kristalle",
@@ -621,9 +621,9 @@ namespace Zelda_3_Launcher
             ["Life Medicine"] = "Lebenselixier",
             ["Magic Medicine"] = "Zauberelixier",
             ["Cure-All Medicine"] = "Superelixier",
-            ["Faerie"] = "Fee",
+            ["Fairy"] = "Fee",
             ["Bee"] = "Biene",
-            ["Good Bee"] = "Goldene Biene",
+            ["Golden Bee"] = "Goldene Biene",
             ["Map"] = "Karte",
             ["Compass"] = "Kompass",
             ["Big Key"] = "Großer Schlüssel",
@@ -644,7 +644,7 @@ namespace Zelda_3_Launcher
             ["Desert Palace"] = "Wüstenpalast",
             ["Tower of Hera"] = "Bergturm",
             ["Agahnim's Tower"] = "Burgturm",
-            ["Palace of Darkness (Level 1)"] = "Palast der Dunkelheit (Level 1)",
+            ["Dark Palace (Level 1)"] = "Palast der Dunkelheit (Level 1)",
             ["Swamp Palace (Level 2)"] = "Sumpfpalast (Level 2)",
             ["Skull Woods (Level 3)"] = "Skelettwald (Level 3)",
             ["Thieves' Town (Level 4)"] = "Drachenstatue (Level 4)",

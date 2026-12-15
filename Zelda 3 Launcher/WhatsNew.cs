@@ -15,6 +15,11 @@ namespace Zelda_3_Launcher
         // Add an entry for every release.
         private static readonly (string version, string en, string it)[] kChanges =
         {
+            ("1.9.5",
+             "• The launcher is 40% smaller.\n" +
+             "• Miscellaneous bug fixes and improvements.",
+             "• Launcher più leggero del 40%.\n" +
+             "• Correzioni di errori e miglioramenti vari."),
             ("1.9.4",
              "• The launcher is in five languages: English, Italian, French, German and Spanish. The first time it uses the language of Windows, then the one chosen in General > Language > Launcher language; it no longer follows the language of the dialogue.",
              "• Il launcher è in cinque lingue: italiano, inglese, francese, tedesco e spagnolo. La prima volta usa la lingua di Windows, poi quella scelta in Generale > Lingua > Lingua del launcher; non segue più la lingua dei dialoghi."),
@@ -94,6 +99,10 @@ namespace Zelda_3_Launcher
         // are shown in English)
         private static readonly Dictionary<string, (string fr, string de, string es)> kOther = new()
         {
+            ["1.9.5"] = (
+                "• Launcher 40 % plus léger.\n• Corrections de bugs et améliorations diverses.",
+                "• Der Launcher ist 40 % kleiner.\n• Verschiedene Fehlerbehebungen und Verbesserungen.",
+                "• Launcher un 40 % más ligero.\n• Correcciones de errores y mejoras varias."),
             ["1.9.4"] = (
                 "• Le launcher est disponible en cinq langues : anglais, italien, français, allemand et espagnol. La première fois, il utilise la langue de Windows, puis celle choisie dans Général > Langue > Langue du launcher ; il ne suit plus la langue des dialogues.",
                 "• Den Launcher gibt es in fünf Sprachen: Englisch, Italienisch, Französisch, Deutsch und Spanisch. Beim ersten Start nutzt er die Sprache von Windows, danach die unter Allgemein > Sprache > Sprache des Launchers gewählte; er folgt nicht mehr der Sprache der Dialoge.",

@@ -118,7 +118,7 @@ namespace Zelda_3_Launcher
             ["Limit the items you will cycle through to just the first four items."] = "Con L y R solo recorres los cuatro primeros objetos.",
             ["Limit the items you will cycle through with LT and RT to just the first four items."] =
                 "Con LT y RT solo recorres los cuatro primeros objetos.",
-            ["Allows you to turn when dashing with the Pegasus Boots, as in Ancient Stone Tablets."] =
+            ["Allows you to turn when dashing with the Pegasus Shoes, as in Ancient Stone Tablets."] =
                 "Puedes cambiar de dirección mientras corres con los Zapatos de Pegaso, como en Ancient Stone Tablets.",
             ["Magic Mirror works in both directions."] = "El Espejo mágico funciona en ambas direcciones.",
             ["Disables the beeping when you are low health."] = "Desactiva el pitido cuando te quedan pocos corazones.",
@@ -203,7 +203,7 @@ namespace Zelda_3_Launcher
             ["Cheats"] = "Trucos",
             ["Dim when paused"] = "Oscurecer en pausa",
             ["Controller rumble"] = "Vibración del mando",
-            ["Vibrates the controller as in Four Swords Adventures: bombs, damage, Pegasus Boots crashes, landings, hammer, medallions, boss defeats. Choosing a strength gives a test rumble."] =
+            ["Vibrates the controller as in Four Swords Adventures: bombs, damage, Pegasus Shoes crashes, landings, hammer, medallions, boss defeats. Choosing a strength gives a test rumble."] =
                 "Hace vibrar el mando como en Four Swords Adventures: bombas, daños, choques con los Zapatos de Pegaso, aterrizajes, martillo, medallones, jefes derrotados. Al elegir una fuerza el mando vibra de prueba.",
             ["Rewind"] = "Rebobinar",
             ["While the key is held the game goes back in time, as in the emulators, up to one minute; let go and it plays on from there."] =
@@ -339,7 +339,7 @@ namespace Zelda_3_Launcher
                 "Objetos a la derecha como en GBA: magia y contadores a la izquierda, corazones y recuadros de objetos a la derecha, en los bordes de la pantalla. Los recuadros de X, L y R van junto a Y.\n\nNo junto con \"HUD moderno\": al activar uno se apaga el otro.",
             ["Extended inventory"] = "Inventario ampliado",
             ["The inventory has 6 columns like on GBA: four separate bottles, shovel and flute in separate slots."] =
-                "El inventario tiene 6 columnas como en GBA: cuatro botellas separadas, pala y flauta en huecos distintos.",
+                "El inventario tiene 6 columnas como en GBA: cuatro botellas separadas, pala y ocarina en huecos distintos.",
             ["Improved map"] = "Mapa mejorado",
             ["Place up to 24 stamps on the map with A so you don't forget anything. Hold B to scroll faster, press Y to go back to Link."] =
                 "Pon hasta 24 marcadores en el mapa con A para no olvidar nada. Mantén B para desplazarte más rápido, pulsa Y para volver a Link.",
@@ -567,7 +567,7 @@ namespace Zelda_3_Launcher
             ["Cane of Byrna"] = "Vara de Byrna",
             ["Magic Cape"] = "Capa mágica",
             ["Magic Mirror"] = "Espejo mágico",
-            ["Pegasus Boots"] = "Zapatos de Pegaso",
+            ["Pegasus Shoes"] = "Zapatos de Pegaso",
             ["Zora's Flippers"] = "Aletas de Zora",
             ["Moon Pearl"] = "Perla de la Luna",
             ["Pendants and crystals"] = "Colgantes y cristales",
@@ -600,11 +600,11 @@ namespace Zelda_3_Launcher
             ["Mushroom / Magic Powder"] = "Seta / Polvos mágicos",
             ["Mushroom"] = "Seta",
             ["Magic Powder"] = "Polvos mágicos",
-            ["Shovel / Flute"] = "Pala / Flauta",
+            ["Shovel / Flute"] = "Pala / Ocarina",
             ["Shovel"] = "Pala",
-            ["Flute"] = "Flauta",
-            ["Flute with Bird"] = "Flauta con el pájaro",
-            ["With the extended inventory the flute also keeps the shovel."] = "Con el inventario ampliado la flauta conserva también la pala.",
+            ["Flute"] = "Ocarina",
+            ["Flute with Bird"] = "Ocarina con el pájaro",
+            ["With the extended inventory the flute also keeps the shovel."] = "Con el inventario ampliado la ocarina conserva también la pala.",
             ["Bombs and arrows"] = "Bombas y flechas",
             ["Up to"] = "Hasta",
             ["Bombs"] = "Bombas",
@@ -620,9 +620,9 @@ namespace Zelda_3_Launcher
             ["Life Medicine"] = "Poción roja",
             ["Magic Medicine"] = "Poción verde",
             ["Cure-All Medicine"] = "Poción azul",
-            ["Faerie"] = "Hada",
+            ["Fairy"] = "Hada",
             ["Bee"] = "Abeja",
-            ["Good Bee"] = "Abeja dorada",
+            ["Golden Bee"] = "Abeja dorada",
             ["Map"] = "Mapa",
             ["Compass"] = "Brújula",
             ["Big Key"] = "Llave Maestra",
@@ -643,7 +643,7 @@ namespace Zelda_3_Launcher
             ["Desert Palace"] = "Palacio del Desierto",
             ["Tower of Hera"] = "Torre de la Montaña",
             ["Agahnim's Tower"] = "Torre de Agahnim",
-            ["Palace of Darkness (Level 1)"] = "Palacio Oscuro (nivel 1)",
+            ["Dark Palace (Level 1)"] = "Palacio Oscuro (nivel 1)",
             ["Swamp Palace (Level 2)"] = "Ruinas del Pantano (nivel 2)",
             ["Skull Woods (Level 3)"] = "Bosque de Osamentas (nivel 3)",
             ["Thieves' Town (Level 4)"] = "Cueva de los Bandidos (nivel 4)",

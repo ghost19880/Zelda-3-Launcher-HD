@@ -96,7 +96,7 @@ namespace Zelda_3_Launcher
                 "Limit the items you will cycle through to just the first four items.",
                 "L/R only cycle through the first four items", false),
             TurnWhileDashing = new("Features", "TurnWhileDashing", "Allow turning while dashing",
-                "Allows you to turn when dashing with the Pegasus Boots, as in Ancient Stone Tablets.", "Allow turning while dashing", false),
+                "Allows you to turn when dashing with the Pegasus Shoes, as in Ancient Stone Tablets.", "Allow turning while dashing", false),
             MirrorToDarkworld = new("Features", "MirrorToDarkworld", "Mirror teleports to Dark World",
                 "Magic Mirror works in both directions.", "Magic Mirror works in both directions", false),
             SwordInteraction = new("Features", "SwordAndItemsInteraction", "Sword and items as on GBA",
@@ -1013,12 +1013,12 @@ namespace Zelda_3_Launcher
             var effects = AddCard(p, 1, "Effects");
             foreach (var o in kEffects.Where(o => o != BlondLink && o.Key != "OfficialArtwork")) Toggle(effects, o);
             Toggle(effects, PitDepth);
-            // fewer flashes: next to rain and lightning, which they change (ApplyFlashRainRule)
+            // fewer flashes: next to rain and lightning, whose flash they change
             dimFlashes = Toggle(effects, "Fewer flashes (VC)", "Fewer flashes during gameplay, like on Virtual Console.");
             dimFlashesGba = Toggle(effects, "Fewer flashes (GBA)", "Fewer flashes like on GBA: no white strobing, the screen darkens gradually instead (Ether, Agahnim); hit enemies shake and turn grey instead of flashing; slower lightning.");
             // VC o GBA, non tutti e due
-            dimFlashes.CheckedChanged += (s, e) => { if (dimFlashes.Checked) dimFlashesGba.Checked = false; ApplyFlashRainRule(); };
-            dimFlashesGba.CheckedChanged += (s, e) => { if (dimFlashesGba.Checked) dimFlashes.Checked = false; ApplyFlashRainRule(); };
+            dimFlashes.CheckedChanged += (s, e) => { if (dimFlashes.Checked) dimFlashesGba.Checked = false; };
+            dimFlashesGba.CheckedChanged += (s, e) => { if (dimFlashesGba.Checked) dimFlashes.Checked = false; };
         }
 
         private void BuildInterface()
@@ -1195,7 +1195,7 @@ namespace Zelda_3_Launcher
             keys.Dim = Toggle(game, "Dim when paused", "If enabled, the game will dim when paused via the special pause key.");
             KeyField(game, "Rewind", keys.Rewind, "While the key is held the game goes back in time, as in the emulators, up to one minute; let go and it plays on from there.");
             comboRumble = Combo(game, "Controller rumble", new[] { "Off", "Light", "Medium", "Strong" },
-                "Vibrates the controller as in Four Swords Adventures: bombs, damage, Pegasus Boots crashes, landings, hammer, medallions, boss defeats. Choosing a strength gives a test rumble.");
+                "Vibrates the controller as in Four Swords Adventures: bombs, damage, Pegasus Shoes crashes, landings, hammer, medallions, boss defeats. Choosing a strength gives a test rumble.");
             // una vibrazione di prova con la forza scelta, come nel menu del gioco
             comboRumble.SelectedIndexChanged += (s, e) =>
             {
@@ -1608,7 +1608,6 @@ namespace Zelda_3_Launcher
                 if (!on) t.Checked = false;
             }
             ApplyAspectRule();
-            ApplyFlashRainRule();
             ApplySharpTriforceRule();
         }
 
@@ -1620,18 +1619,6 @@ namespace Zelda_3_Launcher
             bool on = ppu.Checked && comboRender.SelectedIndex == 2;
             t.Enabled = on;
             if (!on && !loading) t.Checked = false;
-        }
-
-        // Con meno flash VC niente pioggia e lampi migliorati: si spegne e non si
-        // puo' accendere. Con meno flash GBA resta, e il lampo ha i tempi del GBA
-        private void ApplyFlashRainRule()
-        {
-            if (dimFlashes == null || dimFlashesGba == null) return;
-            var rainOpt = kEffects.First(o => o.Key == "FxRain");
-            if (!options.TryGetValue(rainOpt, out var rain)) return;
-            bool dim = dimFlashes.Checked;
-            if (dim) rain.Checked = false;
-            rain.Enabled = !dim && (ppu.Checked || !NeedsOptimizedPpu(rainOpt));
         }
 
         // I suggerimenti dei tasti stanno nelle fasce laterali dello schermo largo:
@@ -1724,7 +1711,6 @@ namespace Zelda_3_Launcher
             ApplyItemSwitchRule();
             ApplyModernItemsRule();
             ApplyAspectRule();
-            ApplyFlashRainRule();
             fourSwords.Checked = on;
             ApplySharpTriforceRule();
             // "Attiva tutto" non fa la vibrazione di prova
@@ -1920,7 +1906,6 @@ namespace Zelda_3_Launcher
             comboLinear.SelectedIndex = Math.Clamp(linearMode, 0, 3);
             dimFlashesGba.Checked = GetBool(ini, "Graphics", "DimFlashesGba");
             dimFlashes.Checked = !dimFlashesGba.Checked && GetBool(ini, "Graphics", "DimFlashes");
-            ApplyFlashRainRule();
             comboRender.SelectedIndex = Get(ini, "Graphics", "OutputMethod") switch { "SDL-Software" => 1, "OpenGL" => 2, _ => 0 };
 
             var link = ini.Sections.ContainsSection("Graphics") ? ini["Graphics"]["LinkGraphics"] : null;

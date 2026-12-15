@@ -8,7 +8,7 @@ namespace Zelda_3_Launcher
     //
     // Posizioni e significato dei dati presi dall'editor di game-tools-collection
     // (RyudoSynbios, licenza MIT, templates/legend-of-zelda-the-a-link-to-the-past),
-    // piu' la Pozione d'oro (bottiglia 9) e l'Ape d'oro (8) di questo gioco.
+    // piu' la Pozione d'oro (bottiglia 9) e l'Ape Dorata (8) di questo gioco.
     internal class SaveEditorForm : Form
     {
         private const int SlotSize = 0x500;
@@ -43,7 +43,7 @@ namespace Zelda_3_Launcher
             kShovelFlute = { (0, "-"), (1, "Shovel"), (2, "Flute"), (3, "Flute with Bird") },
             kGloves = { (0, "-"), (1, "Power Glove"), (2, "Titan's Mitt") },
             kBottles = { (0, "-"), (2, "Empty bottle"), (3, "Life Medicine"), (4, "Magic Medicine"), (5, "Cure-All Medicine"),
-                (6, "Faerie"), (7, "Bee"), (8, "Good Bee") },
+                (6, "Fairy"), (7, "Bee"), (8, "Golden Bee") },
             kProgress = { (0, "Part 1: Equipment"), (1, "Part 2: Rescuing Zelda"), (2, "Part 3: The 3 Pendants of Virtue"), (3, "Part 4: The 7 Crystals") };
         private static readonly int[] kMaxBombs = { 10, 15, 20, 25, 30, 35, 40, 50 };
         private static readonly int[] kMaxArrows = { 30, 35, 40, 45, 50, 55, 60, 70 };
@@ -53,7 +53,7 @@ namespace Zelda_3_Launcher
             (0x342, 0, "Hookshot"), (0x345, 0, "Fire Rod"), (0x346, 0, "Ice Rod"), (0x347, 0, "Bombos Medallion"),
             (0x348, 0, "Ether Medallion"), (0x349, 0, "Quake Medallion"), (0x34A, 0, "Lamp"), (0x34B, 0, "Magic Hammer"),
             (0x34D, 0, "Bug-Catching Net"), (0x34E, 0, "Book of Mudora"), (0x350, 0, "Cane of Somaria"), (0x351, 0, "Cane of Byrna"),
-            (0x352, 0, "Magic Cape"), (0x353, 1, "Magic Mirror"), (0x355, 0, "Pegasus Boots"), (0x356, 0, "Zora's Flippers"),
+            (0x352, 0, "Magic Cape"), (0x353, 1, "Magic Mirror"), (0x355, 0, "Pegasus Shoes"), (0x356, 0, "Zora's Flippers"),
             (0x357, 0, "Moon Pearl"),
         };
 
@@ -69,7 +69,7 @@ namespace Zelda_3_Launcher
             new("Desert Palace", (0x369, 4), (0x365, 4), (0x367, 4), (0x067, 3), "Heart Container", 0x37F, 0x3ED),
             new("Tower of Hera", (0x368, 5), (0x364, 5), (0x366, 5), (0x00F, 3), "Heart Container", 0x386, 0x3FB),
             new("Agahnim's Tower", No, No, No, (0x041, 3), "Agahnim defeated", 0x380, 0x3E7),
-            new("Palace of Darkness (Level 1)", (0x369, 1), (0x365, 1), (0x367, 1), (0x0B5, 3), "Heart Container", 0x382, 0x3F3),
+            new("Dark Palace (Level 1)", (0x369, 1), (0x365, 1), (0x367, 1), (0x0B5, 3), "Heart Container", 0x382, 0x3F3),
             new("Swamp Palace (Level 2)", (0x369, 2), (0x365, 2), (0x367, 2), (0x00D, 3), "Heart Container", 0x381, 0x3F1),
             new("Skull Woods (Level 3)", (0x368, 7), (0x364, 7), (0x366, 7), (0x053, 3), "Heart Container", 0x384, 0x3F7),
             new("Thieves' Town (Level 4)", (0x368, 4), (0x364, 4), (0x366, 4), (0x159, 3), "Heart Container", 0x387, 0x3FD),

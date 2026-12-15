@@ -3,7 +3,7 @@ using System.Text;
 
 using LibGit2Sharp;
 using System.Net.NetworkInformation;
-using XSystem.Security.Cryptography;
+using System.Security.Cryptography;
 using System.IO.Compression;
 
 namespace Zelda_3_Launcher
@@ -456,7 +456,7 @@ namespace Zelda_3_Launcher
 
         public (Boolean success, string hash, string yourHash) checkHash(string file, string version="us")
         {
-            using (SHA1Managed sha1Hasher = new SHA1Managed())
+            using (SHA1 sha1Hasher = SHA1.Create())
             using (FileStream stream = new FileStream(file, FileMode.Open))
             using (BufferedStream buffer = new BufferedStream(stream))
             {
