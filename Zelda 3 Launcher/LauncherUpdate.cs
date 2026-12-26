@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using System.IO.Compression;
-using System.Net.Http;
 using System.Reflection;
 using System.Text.RegularExpressions;
 
@@ -35,7 +34,7 @@ namespace Zelda_3_Launcher
             DeleteOldFilesSoon();
             try
             {
-                using var client = NewClient(TimeSpan.FromSeconds(5));
+                using var client = Http.NewClient(TimeSpan.FromSeconds(5));
                 var json = await client.GetStringAsync(LatestApi);
                 var m = Regex.Match(json, "\"tag_name\"\\s*:\\s*\"v?([0-9.]+)\"");
                 if (!m.Success)
@@ -60,13 +59,6 @@ namespace Zelda_3_Launcher
             catch
             {
             }
-        }
-
-        private static HttpClient NewClient(TimeSpan timeout)
-        {
-            var client = new HttpClient { Timeout = timeout };
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("Zelda-3-Launcher");
-            return client;
         }
 
         private static void OfferPage(Version latest, Version current)
@@ -112,25 +104,7 @@ namespace Zelda_3_Launcher
                     Directory.Delete(temp, true);
                 Directory.CreateDirectory(temp);
                 var zipPath = Path.Combine(temp, "launcher.zip");
-                using (var client = NewClient(TimeSpan.FromMinutes(5)))
-                using (var response = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead))
-                {
-                    response.EnsureSuccessStatusCode();
-                    long total = response.Content.Headers.ContentLength ?? 0;
-                    using var input = await response.Content.ReadAsStreamAsync();
-                    using var output = File.Create(zipPath);
-                    var buffer = new byte[81920];
-                    long done = 0;
-                    int n;
-                    while ((n = await input.ReadAsync(buffer)) > 0)
-                    {
-                        await output.WriteAsync(buffer.AsMemory(0, n));
-                        done += n;
-                        if (total > 0)
-                            progress.ShowStatus(null, (int)(done * 1000 / total));
-                    }
-                }
-
+                await Http.DownloadAsync(url, zipPath, p => progress.ShowStatus(null, p));
                 progress.ShowStatus(Lang.T("Installing the new launcher..."), 1000);
                 var files = Path.Combine(temp, "files");
                 await Task.Run(() => ZipFile.ExtractToDirectory(zipPath, files));

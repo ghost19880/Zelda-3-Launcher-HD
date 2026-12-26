@@ -30,8 +30,6 @@ namespace Zelda_3_Launcher
         private readonly List<Action> refresh = new();
         private Stepper heartsNow = null!, heartsMax = null!, bombs = null!, arrows = null!;
 
-        public int Updated { get; private set; } = -1;
-
         // Elenchi: valore nel salvataggio e testo
         private static readonly (int v, string t)[]
             kSwords = { (0, "-"), (1, "Fighter's Sword"), (2, "Master Sword"), (3, "Tempered Sword"), (4, "Golden Sword") },
@@ -134,7 +132,7 @@ namespace Zelda_3_Launcher
 
             // intestazione: titolo e partita
             var header = new Panel { Dock = DockStyle.Top, Height = 78, BackColor = Theme.Back };
-            header.Controls.Add(new Label { Text = "Edit save", AutoSize = true, Font = Theme.Title, ForeColor = Color.White, Location = new Point(22, 14) });
+            header.Controls.Add(new Label { Text = "Edit save", AutoSize = true, Font = Theme.Title, ForeColor = Theme.Heading, Location = new Point(22, 14) });
             header.Controls.Add(new Label { Text = "The game files of the title screen (saves\\sram.dat)", AutoSize = true, Font = Theme.Body, ForeColor = Theme.Muted, Location = new Point(24, 46) });
             var slotLabel = new FlatLabel { Text = "Game file", AutoSize = false, Width = 110, Height = 28, TextAlign = ContentAlignment.MiddleRight, ForeColor = Theme.Muted };
             header.Controls.Add(slotLabel);
@@ -181,7 +179,7 @@ namespace Zelda_3_Launcher
                 }
             };
 
-            Lang.Apply(this, null);
+            Lang.Apply(this);
             comboSlot.SelectedIndexChanged += (s, e) =>
             {
                 if (comboSlot.SelectedIndex < 0) return;
@@ -259,7 +257,7 @@ namespace Zelda_3_Launcher
         private Panel AddPage(string text, out List<Card>[] cols, int columns = 2)
         {
             var panel = new Panel { Dock = DockStyle.Fill, AutoScroll = true, BackColor = Theme.Back, Visible = false };
-            Theme.DarkScrollBars(panel);
+            Theme.ScrollBars(panel);
             var nav = new NavItem { Text = text, BackColor = Theme.Back };
             var c = Enumerable.Range(0, columns).Select(_ => new List<Card>()).ToArray();
             int index = pages.Count;
@@ -719,7 +717,7 @@ namespace Zelda_3_Launcher
             }
             try
             {
-                Updated = SaveFile.Save(original, data);
+                SaveFile.Save(original, data);
                 DialogResult = DialogResult.OK;
                 Close();
             }
@@ -909,9 +907,10 @@ namespace Zelda_3_Launcher
                 for (int i = 0; i < 6; i++)
                 {
                     var r = CellRect(i);
+                    var edge = new RectangleF(r.X + 0.5f, r.Y + 0.5f, r.Width - 1, r.Height - 1);
                     Theme.FillRound(g, Theme.Input, r, 7);
-                    if (Focused && i == cursor)
-                        Theme.DrawRound(g, Theme.Accent, new RectangleF(r.X + 0.5f, r.Y + 0.5f, r.Width - 1, r.Height - 1), 7, 2);
+                    if (Focused && i == cursor) Theme.DrawRound(g, Theme.Accent, edge, 7, 2);
+                    else if (Theme.FieldBorder.A > 0) Theme.DrawRound(g, Theme.FieldBorder, edge, 7);
                     int t = codes[i];
                     if (t == SaveFile.LinkLeft || t == SaveFile.LinkRight)
                     {
@@ -925,7 +924,7 @@ namespace Zelda_3_Launcher
                     }
                     else
                     {
-                        TextRenderer.DrawText(g, SaveFile.CodeToText(t), Big, r, Color.White,
+                        TextRenderer.DrawText(g, SaveFile.CodeToText(t), Big, r, Theme.Heading,
                             TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
                     }
                 }

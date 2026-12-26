@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using LibGit2Sharp;
 
 namespace Zelda_3_Launcher
@@ -18,7 +17,7 @@ namespace Zelda_3_Launcher
             InitializeComponent();
             // the window has the icon of the exe (Triforza.ico)
             Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath) ?? Icon;
-            Lang.Apply(this, null);
+            Lang.Apply(this);
             UpdateTexts();
             RefreshStatus(fetch: true);
 
@@ -61,9 +60,20 @@ namespace Zelda_3_Launcher
             return base.ProcessCmdKey(ref msg, keyData);
         }
 
+        // Windows went from light to dark or back: it tells every window. Not
+        // inside its message: Windows waits for all the windows to answer
+        protected override void WndProc(ref Message m)
+        {
+            const int WM_SETTINGCHANGE = 0x1a;
+            if (m.Msg == WM_SETTINGCHANGE && m.LParam != IntPtr.Zero && IsHandleCreated &&
+                System.Runtime.InteropServices.Marshal.PtrToStringUni(m.LParam) == "ImmersiveColorSet")
+                BeginInvoke(Theme.FollowWindows);
+            base.WndProc(ref m);
+        }
+
         private void Relocalize()
         {
-            Lang.Apply(this, null);
+            Lang.Apply(this);
             UpdateTexts();
         }
 
@@ -183,7 +193,7 @@ namespace Zelda_3_Launcher
                 File.Move(tmp, local, true);
                 var langs = IniFile.AvailableLanguages();
                 if (langs.Length > 0 &&
-                    runProcess("cmd.exe", @"/C cd .\assets && .\python.exe restool.py --languages=" + string.Join(",", langs)))
+                    (await GameProcess.Run(@"cd .\assets && .\python.exe restool.py --languages=" + string.Join(",", langs))).Failed)
                     File.WriteAllBytes(local, old);
             }
             catch
@@ -284,14 +294,14 @@ namespace Zelda_3_Launcher
             return pixelOffs + pixelLength <= f.Length && paletteOffs + paletteLength <= f.Length && pixelLength == 0x7000;
         }
 
-        private void launch_click(object sender, EventArgs e)
+        private async void launch_click(object? sender, EventArgs e)
         {
             CheckLinkSprite();
             running = true;
             UpdateTexts();
 
             this.WindowState = FormWindowState.Minimized;
-            bool failed = runProcess("cmd.exe", "/C zelda3.exe");
+            var result = await GameProcess.Run(@".\zelda3.exe");
 
             // la lingua puo' essere cambiata dal menu del gioco
             running = false;
@@ -299,8 +309,8 @@ namespace Zelda_3_Launcher
             Relocalize();
 
             this.WindowState = FormWindowState.Normal;
-            if (failed)
-                ShowGameError(gameErrorCode, gameErrorText);
+            if (result.Failed)
+                ShowGameError(result.ErrorCode, result.ErrorText);
         }
 
         // The game closed with an error: the launcher explains it in its own
@@ -370,7 +380,7 @@ namespace Zelda_3_Launcher
 
         // zelda3_assets.dat again from the ROM, as in the build: when the ROM or
         // Python are not there any more the whole repair does it (it asks for the ROM)
-        private void RemakeAssets()
+        private async void RemakeAssets()
         {
             if (!File.Exists(Path.Combine(Program.repoDir, "zelda3.sfc")) ||
                 !File.Exists(Path.Combine(Program.repoDir, "assets", "python.exe")))
@@ -386,7 +396,7 @@ namespace Zelda_3_Launcher
             LayoutControls();
             try
             {
-                if (ExtractAssets())
+                if (await ExtractAssets())
                     DarkMessage.Show(Lang.T("Game data made again. Press Play to start the game."),
                         "", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
@@ -400,7 +410,7 @@ namespace Zelda_3_Launcher
             }
         }
 
-        private void settings_click(object sender, EventArgs e)
+        private void settings_click(object? sender, EventArgs e)
         {
             CheckLinkSprite();
             SettingsRequest request;
@@ -410,8 +420,9 @@ namespace Zelda_3_Launcher
                 request = window.Request;
             }
 
-            // the launcher language saved with Save (one chosen and cancelled goes back)
+            // the launcher language and mode saved with Save (one chosen and cancelled goes back)
             Lang.Load();
+            Theme.Load();
             Relocalize();
 
             if (request == SettingsRequest.Rebuild)
@@ -420,7 +431,7 @@ namespace Zelda_3_Launcher
                 RefreshStatus(fetch: false);
         }
 
-        private void build_Click(object sender, EventArgs e)
+        private void build_Click(object? sender, EventArgs e)
         {
             if (repoState.Exists && repoState.Behind == 0 && repoState.FastExe && GameBuilt)
             {
@@ -432,13 +443,13 @@ namespace Zelda_3_Launcher
 
         // Solo lo scambio dell'exe lento con quello veloce: sorgenti, dati del
         // gioco e impostazioni restano come sono
-        private void DownloadFastExe()
+        private async void DownloadFastExe()
         {
             building = true;
             UpdateTexts();
             try
             {
-                if (!GameExe.TryDownload())
+                if (!await GameExe.TryDownload())
                     Lang.Show("Unable to download the faster zelda3.exe.\n\nPlease refer to " + Path.Combine(Program.currentDirectory, "zelda3.log") + " for further details.");
             }
             finally
@@ -448,7 +459,7 @@ namespace Zelda_3_Launcher
             }
         }
 
-        private void RunBuild(string action)
+        private async void RunBuild(string action)
         {
             // Il ripristino del repository riporta i sorgenti allo stato scaricato:
             // le modifiche fatte a mano ai file del repository andrebbero perse.
@@ -475,7 +486,11 @@ namespace Zelda_3_Launcher
             UpdateTexts();
             try
             {
-                Build();
+                await Build();
+            }
+            catch (Exception ex)
+            {
+                Lang.Show("Unable to update the game:\n\n" + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally
             {
@@ -483,118 +498,75 @@ namespace Zelda_3_Launcher
                 progressCompile.Visible = false;
                 labelCompileStatus.Visible = false;
                 LayoutControls();
-                File.AppendAllText(Program.currentDirectory + "\\zelda3.log", "\n\n\n\n");
+                GameLog.Write("\n\n\n\n");
                 RefreshStatus(fetch: false);
             }
         }
 
-        private void Build()
+        // One of the windows that download or copy something; false if it failed
+        private bool Fetch(string title, string message)
         {
-            using (progressForm cloneRepo = new progressForm("Repository Download", "Downloading a fresh copy of the zelda3 repository..."))
-            {
-                cloneRepo.ShowDialog(this);
-            }
+            using var window = new progressForm(title, message);
+            window.ShowDialog(this);
+            return !window.Failed;
+        }
 
+        private async Task Build()
+        {
             // scaricamento non riuscito: senza i sorgenti non si va avanti
-            if (!progressForm.RepoUsable(Program.repoDir)) return;
+            if (!Fetch("Repository Download", "Downloading a fresh copy of the zelda3 repository...") ||
+                !progressForm.RepoUsable(Program.repoDir)) return;
 
-            using (progressForm copyROM = new progressForm("Copying ROM File", "Copying ROM file to proper directory..."))
-            {
-                copyROM.ShowDialog(this);
-            }
-
+            Fetch("Copying ROM File", "Copying ROM file to proper directory...");
             if (!File.Exists(Path.Combine(Program.repoDir, "zelda3.sfc")))
             {
                 Lang.Show("No ROM provided. Process cancelled.", "No ROM", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
 
-            using (progressForm downloadTCC = new progressForm("Downloading TCC", "Downloading TCC build tools..."))
-            {
-                downloadTCC.ShowDialog(this);
-            }
-
-            using (progressForm downloadSDL2 = new progressForm("Downloading SDL2", "Downloading SDL2..."))
-            {
-                downloadSDL2.ShowDialog(this);
-            }
-
-            using (progressForm downloadPython = new progressForm("Downloading Python", "Downloading Python..."))
-            {
-                downloadPython.ShowDialog(this);
-            }
-
-            using (progressForm downloadPip = new progressForm("Downloading pip", "Downloading pip..."))
-            {
-                downloadPip.ShowDialog(this);
-            }
+            // SDL2 and Python stay from one update to the next: they are
+            // downloaded only when they are missing or don't work
+            if (!File.Exists(GameExe.Sdl2Dll) && !Fetch("Downloading SDL2", "Downloading SDL2...")) return;
+            bool python = await PythonReady();
+            if (!python && !(Fetch("Downloading Python", "Downloading Python...") && Fetch("Downloading pip", "Downloading pip..."))) return;
 
             progressCompile.Visible = true;
             labelCompileStatus.Visible = true;
             progressCompile.Value = 0;
             LayoutControls();
 
-            var pythonEXE = @".\assets\python.exe";
-            var python311 = @".\zelda3\assets\python311._pth";
-            var python311Old = @".\zelda3\assets\python311._pth.old";
-
-            File.AppendAllText(Program.currentDirectory + "\\zelda3.log", "Starting commandline processess...");
-
-            Step("Modifying python311._pth...");
-            // Modify python311._pth to allow for pip installation
-            File.Move(python311, python311Old);
-            using (var pythonFile = File.AppendText(python311))
-            {
-                foreach (var line in File.ReadLines(python311Old))
-                {
-                    if (line == "#import site") pythonFile.WriteLine("import site");
-                    else pythonFile.WriteLine(line);
-                }
-            }
-            File.Delete(python311Old);
-
-            // Download pip
-            Step("Downloading pip...");
-            if (runProcess("cmd.exe", "/C " + pythonEXE + @" .\assets\get-pip.py"))
-            {
-                Lang.Show("Error occurred while downloding pip.\n\nPlease refer to " + Path.Combine(Program.currentDirectory, "zelda3.log") + " for further details.");
+            if (python)
+                progressCompile.Value += 3;
+            else if (!await InstallPython())
                 return;
-            }
 
-            // Install dependencies
-            Step("Installing dependencies...");
-            if (runProcess("cmd.exe", @"/C " + pythonEXE + " -m pip install --upgrade pip pillow pyyaml"))
-            {
-                Lang.Show("Error occurred while installing/updating dependencies.\n\nPlease refer to " + Path.Combine(Program.currentDirectory, "zelda3.log") + " for further details.");
-                return;
-            }
-
-            if (!ExtractAssets())
+            if (!await ExtractAssets())
                 return;
 
             // Se su GitHub c'e' l'exe veloce (MSVC) di questo commit si usa quello
             Step("Downloading zelda3.exe...");
-            if (GameExe.TryDownload())
+            if (await GameExe.TryDownload())
             {
                 progressCompile.Value += 2;
             }
             else
             {
+                // TCC only when it is really needed. Always a new copy: it is
+                // small and its folder doesn't tell which version it is
+                if (!Fetch("Downloading TCC", "Downloading TCC build tools...")) return;
+
                 // Need to make some small modifications to bat before exectuting
+                // (written from the start: added at the end it grew every time.
+                // Without any PAUSE, nobody could press a key in its hidden window)
                 Step("Modifying installation bat...");
                 var batOld = Path.Combine(Program.repoDir, "run_with_tcc.bat");
                 var batNew = Path.Combine(Program.repoDir, "radzprower.bat");
-                using (var pythonFile = File.AppendText(batNew))
-                {
-                    foreach (var line in File.ReadLines(batOld))
-                    {
-                        if (line != "pause" && line != "echo Running..." && line != "zelda3.exe") pythonFile.WriteLine(line);
-                    }
-                }
+                File.WriteAllLines(batNew, File.ReadLines(batOld).Where(line =>
+                    !line.Trim().Equals("pause", StringComparison.OrdinalIgnoreCase) && line != "echo Running..." && line != "zelda3.exe"));
 
                 // build zelda3.exe
                 Step("Building zelda3.exe...");
-                if (runProcess("cmd.exe", @"/C radzprower.bat"))
+                if ((await GameProcess.Run(@".\radzprower.bat")).Failed)
                 {
                     Lang.Show("Error occurred while building executable.\n\nPlease refer to " + Path.Combine(Program.currentDirectory, "zelda3.log") + " for further details.");
                     return;
@@ -609,12 +581,48 @@ namespace Zelda_3_Launcher
             else IniFile.RestoreDefaults(iniFile);
         }
 
+        // Python is in the assets with the packages the extraction needs
+        private static async Task<bool> PythonReady() =>
+            File.Exists(Path.Combine(Program.repoDir, "assets", "python.exe")) &&
+            File.Exists(Path.Combine(Program.repoDir, "assets", "python311.dll")) &&
+            !(await GameProcess.Run(@".\assets\python.exe -c ""from PIL import Image; import yaml""")).Failed;
+
+        // pip and the packages, in the Python just downloaded
+        private async Task<bool> InstallPython()
+        {
+            const string pythonEXE = @".\assets\python.exe";
+
+            Step("Modifying python311._pth...");
+            // Modify python311._pth to allow for pip installation
+            var pth = Path.Combine(Program.repoDir, "assets", "python311._pth");
+            File.WriteAllLines(pth, File.ReadAllLines(pth).Select(line => line == "#import site" ? "import site" : line));
+            // left there by an interrupted update of the launchers up to 1.9.5
+            File.Delete(pth + ".old");
+
+            // Download pip
+            Step("Downloading pip...");
+            if ((await GameProcess.Run(pythonEXE + @" .\assets\get-pip.py")).Failed)
+            {
+                Lang.Show("Error occurred while downloding pip.\n\nPlease refer to " + Path.Combine(Program.currentDirectory, "zelda3.log") + " for further details.");
+                return false;
+            }
+
+            // Install dependencies
+            Step("Installing dependencies...");
+            if ((await GameProcess.Run(pythonEXE + " -m pip install --upgrade pip pillow pyyaml")).Failed)
+            {
+                Lang.Show("Error occurred while installing/updating dependencies.\n\nPlease refer to " + Path.Combine(Program.currentDirectory, "zelda3.log") + " for further details.");
+                return false;
+            }
+            return true;
+        }
+
         // zelda3_assets.dat from the ROM, with the languages that are ready
-        private bool ExtractAssets()
+        private async Task<bool> ExtractAssets()
         {
             // Extract assets
             Step("Extracting assets...");
-            if (runProcess("cmd.exe", @"/C cd .\assets && .\python.exe restool.py --extract-from-rom"))
+            if ((await GameProcess.Run(@"cd .\assets && .\python.exe restool.py --extract-from-rom")).Failed)
             {
                 Lang.Show("Error occurred while extracting resources.\n\nPlease refer to " + Path.Combine(Program.currentDirectory, "zelda3.log") + " for further details.");
                 return false;
@@ -624,12 +632,12 @@ namespace Zelda_3_Launcher
             // added (Italian always, when the translation is there), otherwise
             // after every update the dialogues would go back to English
             var assetsDir = Path.Combine(Program.repoDir, "assets");
-            SettingsWindow.FetchItalianTranslation(Path.Combine(assetsDir, "dialogue_it.txt"));
+            await Task.Run(() => SettingsWindow.FetchItalianTranslation(Path.Combine(assetsDir, "dialogue_it.txt")));
             if (File.Exists(Path.Combine(assetsDir, "dialogue_it.txt")) && !File.Exists(Path.Combine(assetsDir, "font_it.png")))
-                runProcess("cmd.exe", @"/C cd .\assets && .\python.exe make_font_it.py");
+                await GameProcess.Run(@"cd .\assets && .\python.exe make_font_it.py");
             var langs = IniFile.AvailableLanguages().Where(l => l != "it" || File.Exists(Path.Combine(assetsDir, "font_it.png"))).ToArray();
             if (langs.Length > 0 &&
-                runProcess("cmd.exe", @"/C cd .\assets && .\python.exe restool.py --languages=" + string.Join(",", langs)))
+                (await GameProcess.Run(@"cd .\assets && .\python.exe restool.py --languages=" + string.Join(",", langs))).Failed)
             {
                 Lang.Show("Error occurred while generating language files.\n\nPlease refer to " + Path.Combine(Program.currentDirectory, "zelda3.log") + " for further details.");
                 return false;
@@ -650,7 +658,7 @@ namespace Zelda_3_Launcher
         //
 
         private readonly TriforceLogo logo = new();
-        private readonly Label heading = new() { Text = "A Link to the Past HD", AutoSize = false, TextAlign = ContentAlignment.MiddleCenter, Font = new Font("Segoe UI", 13F, FontStyle.Bold), ForeColor = Color.White };
+        private readonly Label heading = new() { Text = "A Link to the Past HD", AutoSize = false, TextAlign = ContentAlignment.MiddleCenter, Font = new Font("Segoe UI", 13F, FontStyle.Bold), ForeColor = Theme.Heading };
         private readonly Label caption = new() { Text = "ZELDA 3 LAUNCHER", AutoSize = false, TextAlign = ContentAlignment.MiddleCenter, Font = Theme.Caption, ForeColor = Theme.Muted };
         private StatusPanel status = null!;
 
@@ -720,7 +728,7 @@ namespace Zelda_3_Launcher
                 var g = e.Graphics;
                 g.Clear(Theme.Back);
                 Theme.Smooth(g);
-                Theme.FillRound(g, Theme.Deep, new RectangleF(0, 0, Width - 1, Height - 1), 10);
+                Theme.Field(g, Theme.Deep, new RectangleF(0, 0, Width - 1, Height - 1), 10);
 
                 var s = form.repoState;
                 int y = 10;
@@ -736,7 +744,7 @@ namespace Zelda_3_Launcher
                 }
 
                 if (s.Exists)
-                    Line((Lang.T("Game") + ": ", Theme.Body, Theme.Muted), (s.Sha, Theme.Bold, Color.White));
+                    Line((Lang.T("Game") + ": ", Theme.Body, Theme.Muted), (s.Sha, Theme.Bold, Theme.Heading));
                 else
                     Line((Lang.T("Game") + ": ", Theme.Body, Theme.Muted), (Lang.T("not downloaded"), Theme.Body, Theme.Warn));
 
@@ -750,113 +758,9 @@ namespace Zelda_3_Launcher
                     Line(new[] { (Lang.T("Press Download to get the game"), Theme.Body, Theme.Muted) });
 
                 var v = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version ?? new System.Version(0, 0, 0);
-                Line(("Launcher: ", Theme.Body, Theme.Muted), (v.ToString(3), Theme.Bold, Color.White),
+                Line(("Launcher: ", Theme.Body, Theme.Muted), (v.ToString(3), Theme.Bold, Theme.Heading),
                     (" · .NET " + Environment.Version.Major, Theme.Body, Theme.Muted));
             }
         }
-
-        public Boolean runProcess(string filename, string arguments)
-        {
-            var logFile = Program.currentDirectory + "\\zelda3.log";
-
-            bool createdNew;
-            var waitHandle = new EventWaitHandle(false, EventResetMode.AutoReset, "console process", out createdNew);
-            var signaled = false;
-
-            if(!createdNew)
-            {
-                waitHandle.Set();
-            }
-
-            File.AppendAllText(logFile, "\n" + DateTime.Now.ToString() + "\n----------------------------\n");
-
-            File.AppendAllText(logFile, "Executing via " + filename + ":\n " + arguments + "\n");
-
-            ProcessStartInfo sInfo = new ProcessStartInfo();
-            sInfo.FileName = filename;
-            sInfo.Arguments = arguments;
-            sInfo.WorkingDirectory = Program.repoDir;
-            sInfo.RedirectStandardOutput = true;
-            sInfo.RedirectStandardError = true;
-            sInfo.UseShellExecute = false;
-            sInfo.CreateNoWindow = true;
-            // started by the launcher the game shows no error windows of its own:
-            // it writes "LauncherError: <code>" and the launcher explains it
-            sInfo.EnvironmentVariables["ZELDA3_LAUNCHER"] = "1";
-            gameErrorCode = gameErrorText = null;
-
-            Process process = new Process();
-            process.StartInfo = sInfo;
-            processes.Add(process);
-
-            while (!IsHandleCreated)
-            {
-                this.CreateHandle();
-            }
-
-            process.OutputDataReceived += new DataReceivedEventHandler((s, e) =>
-            {
-                this.BeginInvoke(new MethodInvoker(() =>
-                {
-                    File.AppendAllText(logFile, e.Data + "\n");
-                }));
-            });
-
-            process.ErrorDataReceived += new DataReceivedEventHandler((s, e) =>
-            {
-                if (e.Data != null && e.Data.StartsWith("LauncherError: "))
-                    gameErrorCode = e.Data.Substring(15).Trim();
-                else if (e.Data != null && e.Data.StartsWith("Error: "))
-                    gameErrorText = e.Data.Substring(7).Trim();
-                this.BeginInvoke(new MethodInvoker(() =>
-                {
-                    File.AppendAllText(logFile, e.Data + "\n");
-                }));
-            });
-
-            process.Start();
-            process.BeginOutputReadLine();
-            process.BeginErrorReadLine();
-            do
-            {
-                Application.DoEvents();
-
-                signaled = waitHandle.WaitOne(TimeSpan.FromSeconds(1));
-            } while (!process.HasExited);
-            process.WaitForExit();  // the last lines of its output are read too
-
-            processes.Remove(process);
-
-            if (process.ExitCode > 0)
-            {
-                return true;
-            }
-
-            process.Close();
-
-            File.AppendAllText(logFile, "\n");
-
-            if (File.Exists(logFile))
-            {
-                var fileInfo = new FileInfo(logFile);
-
-                while (fileInfo.Length > (51200))
-                {
-                    var lines = File.ReadLines(logFile).ToArray();
-
-                    File.WriteAllLines(logFile, lines.Skip(1).ToArray());
-
-                    fileInfo = new FileInfo(logFile);
-                }
-            }
-
-            return false;
-        }
-
-        List<Process> processes = new List<Process>();
-
-        // The error the game wrote before closing: its code for the launcher
-        // ("LauncherError: <code> [detail]") and its own text ("Error: ...")
-        private volatile string? gameErrorCode, gameErrorText;
     }
 }

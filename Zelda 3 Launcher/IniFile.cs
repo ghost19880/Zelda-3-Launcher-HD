@@ -362,8 +362,8 @@ namespace Zelda_3_Launcher
             if (!allowDownload) return null;
             try
             {
-                using var client = new HttpClient();
-                var bytes = client.GetByteArrayAsync("https://raw.githubusercontent.com/ghost19880/zelda3/master/zelda3.ini").Result;
+                using var client = Http.NewClient(TimeSpan.FromSeconds(20));
+                var bytes = client.GetByteArrayAsync(Program.DefaultIni).Result;
                 return kBytes.GetString(bytes);
             }
             catch { }
@@ -387,14 +387,18 @@ namespace Zelda_3_Launcher
         // Lingue con i file dei dialoghi e del font pronti negli asset
         public static string[] AvailableLanguages()
         {
-            var assets = Path.Combine(Program.repoDir, "assets");
             string[] all = { "de", "fr", "fr-c", "en", "es", "pl", "pt", "redux", "nl", "sv", "it" };
-            return all.Where(c =>
-            {
-                var f = c.Replace('-', '_');
-                return File.Exists(Path.Combine(assets, "dialogue_" + f + ".txt")) &&
-                       (c == "it" || File.Exists(Path.Combine(assets, "font_" + f + ".png")));
-            }).ToArray();
+            return all.Where(LanguageReady).ToArray();
+        }
+
+        // The files of a language are in the assets. Their names have _ where
+        // zelda3.ini has - (fr-c: dialogue_fr_c.txt)
+        public static bool LanguageReady(string code)
+        {
+            var assets = Path.Combine(Program.repoDir, "assets");
+            var f = code.Replace('-', '_');
+            return File.Exists(Path.Combine(assets, "dialogue_" + f + ".txt")) &&
+                   (code == "it" || File.Exists(Path.Combine(assets, "font_" + f + ".png")));
         }
     }
 }

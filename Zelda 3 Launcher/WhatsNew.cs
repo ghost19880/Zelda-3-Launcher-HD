@@ -15,6 +15,23 @@ namespace Zelda_3_Launcher
         // Add an entry for every release.
         private static readonly (string version, string en, string it)[] kChanges =
         {
+            ("1.9.6",
+             "• Light and dark mode: the launcher follows Windows, also while it is open, or the mode chosen in General > Launcher.\n" +
+             "• Keys of the map zoom (+ and -) in Controls, also in the game's Esc menu.\n" +
+             "• The controller buttons chosen for the commands (Reset game, Pause, Rewind, cheats...) now work in the game.\n" +
+             "• A download that stops no longer freezes the launcher, and the old files stay until the new ones are complete.\n" +
+             "• If the game closes because of an error, the launcher says so.\n" +
+             "• French (CA) no longer asks for the ROM every time.\n" +
+             "• Faster updates: only what is missing is downloaded.\n" +
+             "• Miscellaneous bug fixes and improvements.",
+             "• Modalità chiara e scura: il launcher segue Windows, anche mentre è aperto, oppure la modalità scelta in Generale > Launcher.\n" +
+             "• Tasti dello zoom della mappa (+ e -) in Controlli, anche nel menu Esc del gioco.\n" +
+             "• I pulsanti del controller scelti per i comandi (Riavvia il gioco, Pausa, Riavvolgi, trucchi...) ora funzionano nel gioco.\n" +
+             "• Un download che si ferma non blocca più il launcher, e i file vecchi restano finché i nuovi non sono completi.\n" +
+             "• Se il gioco si chiude per un errore, il launcher lo dice.\n" +
+             "• Francese (CA) non chiede più la ROM ogni volta.\n" +
+             "• Aggiornamenti più veloci: si scarica solo quello che manca.\n" +
+             "• Correzioni di errori e miglioramenti vari."),
             ("1.9.5",
              "• The launcher is 40% smaller.\n" +
              "• Miscellaneous bug fixes and improvements.",
@@ -99,6 +116,31 @@ namespace Zelda_3_Launcher
         // are shown in English)
         private static readonly Dictionary<string, (string fr, string de, string es)> kOther = new()
         {
+            ["1.9.6"] = (
+                "• Mode clair et mode sombre : le launcher suit Windows, même pendant qu'il est ouvert, ou le mode choisi dans Général > Launcher.\n" +
+                "• Touches du zoom de la carte (+ et -) dans Commandes, aussi dans le menu Échap du jeu.\n" +
+                "• Les boutons de la manette choisis pour les commandes (Redémarrer le jeu, Pause, Rembobiner, triches...) fonctionnent maintenant dans le jeu.\n" +
+                "• Un téléchargement qui s'arrête ne bloque plus le launcher, et les anciens fichiers restent jusqu'à ce que les nouveaux soient complets.\n" +
+                "• Si le jeu se ferme à cause d'une erreur, le launcher le signale.\n" +
+                "• Français (CA) ne demande plus la ROM à chaque fois.\n" +
+                "• Mises à jour plus rapides : seul ce qui manque est téléchargé.\n" +
+                "• Corrections de bugs et améliorations diverses.",
+                "• Heller und dunkler Modus: Der Launcher folgt Windows, auch während er geöffnet ist, oder dem unter Allgemein > Launcher gewählten Modus.\n" +
+                "• Tasten für den Kartenzoom (+ und -) unter Steuerung, auch im Esc-Menü des Spiels.\n" +
+                "• Die für die Befehle gewählten Controller-Knöpfe (Spiel neu starten, Pause, Zurückspulen, Cheats...) funktionieren jetzt im Spiel.\n" +
+                "• Ein Download, der stehen bleibt, blockiert den Launcher nicht mehr, und die alten Dateien bleiben, bis die neuen vollständig sind.\n" +
+                "• Wenn sich das Spiel wegen eines Fehlers schließt, meldet es der Launcher.\n" +
+                "• Französisch (CA) fragt nicht mehr jedes Mal nach der ROM.\n" +
+                "• Schnellere Updates: Es wird nur geladen, was fehlt.\n" +
+                "• Verschiedene Fehlerbehebungen und Verbesserungen.",
+                "• Modo claro y modo oscuro: el launcher sigue a Windows, también mientras está abierto, o el modo elegido en General > Launcher.\n" +
+                "• Teclas del zoom del mapa (+ y -) en Controles, también en el menú Esc del juego.\n" +
+                "• Los botones del mando elegidos para los comandos (Reiniciar el juego, Pausa, Rebobinar, trucos...) ahora funcionan en el juego.\n" +
+                "• Una descarga que se detiene ya no bloquea el launcher, y los archivos antiguos se quedan hasta que los nuevos estén completos.\n" +
+                "• Si el juego se cierra por un error, el launcher lo avisa.\n" +
+                "• Francés (CA) ya no pide la ROM cada vez.\n" +
+                "• Actualizaciones más rápidas: solo se descarga lo que falta.\n" +
+                "• Correcciones de errores y mejoras varias."),
             ["1.9.5"] = (
                 "• Launcher 40 % plus léger.\n• Corrections de bugs et améliorations diverses.",
                 "• Der Launcher ist 40 % kleiner.\n• Verschiedene Fehlerbehebungen und Verbesserungen.",

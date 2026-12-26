@@ -12,11 +12,13 @@ namespace Zelda_3_Launcher
             // see https://aka.ms/applicationconfiguration.
             ApplicationConfiguration.Initialize();
             Lang.Load();
+            Theme.Load();
             Application.Run(new MainForm());
         }
 
         // Da dove si scaricano il gioco con le migliorie HD e la traduzione italiana
         public const string GameRepository = "https://github.com/ghost19880/zelda3.git";
+        public const string DefaultIni = "https://raw.githubusercontent.com/ghost19880/zelda3/master/zelda3.ini";
         public const string ItalianTranslation = "https://raw.githubusercontent.com/ghost19880/zelda3-italiano/main/dialogue_it.txt";
 
         public static string currentDirectory = Directory.GetCurrentDirectory();

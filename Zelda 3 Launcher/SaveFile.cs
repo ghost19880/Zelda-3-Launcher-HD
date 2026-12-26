@@ -161,9 +161,8 @@ namespace Zelda_3_Launcher
         // Scrive le partite modificate (edited, letto da sram.dat in original):
         // in sram.dat e, solo i byte cambiati, nelle copie dei salvataggi rapidi
         // (anche nella RAM, se in quel salvataggio si sta giocando quella
-        // partita: il resto della partita in corso resta com'e'). Ritorna quanti
-        // salvataggi rapidi sono stati aggiornati.
-        public static int Save(byte[] original, byte[] edited)
+        // partita: il resto della partita in corso resta com'e').
+        public static void Save(byte[] original, byte[] edited)
         {
             var sram = File.ReadAllBytes(SramPath);
             var slots = new List<int>();
@@ -179,10 +178,9 @@ namespace Zelda_3_Launcher
                 FixChecksum(sram, o);
                 Array.Copy(sram, o, sram, o + MirrorOffset, SlotSize);
             }
-            if (slots.Count == 0) return 0;
+            if (slots.Count == 0) return;
             File.WriteAllBytes(SramPath, sram);
 
-            int files = 0;
             foreach (var file in QuickSaves())
             {
                 var b = File.ReadAllBytes(file);
@@ -205,12 +203,8 @@ namespace Zelda_3_Launcher
                     }
                 }
                 if (touched)
-                {
                     File.WriteAllBytes(file, b);
-                    files++;
-                }
             }
-            return files;
         }
 
         private static void Patch(byte[] original, byte[] edited, int from, byte[] dest, int to)

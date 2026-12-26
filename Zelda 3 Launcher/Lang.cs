@@ -1,6 +1,4 @@
 using System.Runtime.CompilerServices;
-using IniParser.Model.Configuration;
-using IniParser.Parser;
 
 namespace Zelda_3_Launcher
 {
@@ -12,7 +10,6 @@ namespace Zelda_3_Launcher
     internal static partial class Lang
     {
         public static string Code = "en";
-        public static bool Italian => Code == "it";
 
         // The languages of the launcher, with their own names, in alphabetical order
         public static readonly (string code, string name)[] Languages =
@@ -123,29 +120,21 @@ namespace Zelda_3_Launcher
         public static DialogResult Show(string text, string caption, MessageBoxButtons b, MessageBoxIcon i, MessageBoxDefaultButton d) => DarkMessage.Show(M(text), T(caption), b, i, d);
 
         // Testo originale (inglese) dei controlli, per poter tornare all'inglese
-        private class Original { public string Text = ""; public string? Tip; }
-        private static readonly ConditionalWeakTable<Control, Original> originals = new();
+        private static readonly ConditionalWeakTable<Control, string> originals = new();
 
         // Traduce (o riporta in inglese) un form e tutti i suoi controlli
-        public static void Apply(Control root, ToolTip? tip)
+        public static void Apply(Control c)
         {
-            Walk(root, tip);
-        }
-
-        private static void Walk(Control c, ToolTip? tip)
-        {
-            if (!originals.TryGetValue(c, out var o))
+            if (!originals.TryGetValue(c, out var text))
             {
-                o = new Original { Text = c.Text, Tip = tip?.GetToolTip(c) };
-                originals.Add(c, o);
+                text = c.Text;
+                originals.Add(c, text);
             }
             // Nei campi di testo e negli elenchi il testo e' un valore, non un'etichetta
             if (c is not TextBox && c is not ComboBox && c is not NumericUpDown)
-                c.Text = o.Text.Contains('\n') ? M(o.Text) : T(o.Text);  // testi su piu' righe: frase per frase
-            if (tip != null && !string.IsNullOrEmpty(o.Tip))
-                tip.SetToolTip(c, T(o.Tip));
+                c.Text = text.Contains('\n') ? M(text) : T(text);  // testi su piu' righe: frase per frase
             foreach (Control child in c.Controls)
-                Walk(child, tip);
+                Apply(child);
         }
 
         private static readonly Dictionary<string, string> kItalian = new()
@@ -154,7 +143,6 @@ namespace Zelda_3_Launcher
             ["Download"] = "Scarica",
             ["Update"] = "Aggiorna",
             ["Repair"] = "Ripara",
-            ["Restore"] = "Ripristina",
             ["Re-build"] = "Ricompila",
             ["Running..."] = "In esecuzione...",
             ["Settings"] = "Impostazioni",
@@ -167,7 +155,6 @@ namespace Zelda_3_Launcher
             ["Building zelda3.exe..."] = "Compilazione di zelda3.exe...",
             ["Downloading zelda3.exe..."] = "Download di zelda3.exe...",
             ["Modifying zelda3.ini..."] = "Modifica di zelda3.ini...",
-            ["Done"] = "Fatto",
 
             // Finestre di avanzamento
             ["Update Status"] = "Stato",
@@ -293,8 +280,6 @@ namespace Zelda_3_Launcher
                 "Disattiva l'SDL_Delay a ogni frame (prestazioni un po' migliori se lo schermo è esattamente a 60 Hz).",
             ["This is the aspect ratio which the game will render. All aspect ratios other than Normal will result in black bars on the left and right in various scenarios."] =
                 "Le proporzioni con cui il gioco viene disegnato. Con proporzioni diverse da Normale in alcune scene compaiono bande nere ai lati.",
-            ["Height"] = "Altezza",
-            ["Width"] = "Larghezza",
             ["Use an optimized SNES PPU implementation (potentially buggy)."] = "Usa una versione ottimizzata della PPU dello SNES (può avere difetti).",
             ["Display the world map with higher resolution."] = "Mostra la mappa del mondo ad alta risoluzione.",
             ["3D Triforce and crystals"] = "Triforza e cristalli in 3D",
@@ -326,8 +311,6 @@ namespace Zelda_3_Launcher
             ["Enables custom ZSPR Link sprites. Not available with Blond Link (Graphics)."] =
                 "Attiva gli sprite ZSPR personalizzati di Link. Non disponibile con Link biondo (Grafica).",
             ["Click here for some custom sprites you can download."] = "Clicca qui per scaricare sprite personalizzati.",
-            ["Rendering software used. SDL-software rendering may give better performance on Raspberry Pi"] =
-                "Il sistema di rendering usato. SDL-Software può andare meglio su Raspberry Pi",
             ["Enable audio output by the game."] = "Attiva l'audio del gioco.",
             ["Silences the game: music and sounds go on unheard, so they come back at the right point. The other audio options are disabled. It can also be changed in the game (Esc)."] =
                 "Toglie l'audio del gioco: musica e suoni vanno avanti senza sentirsi e tornano al punto giusto. Le altre opzioni audio si disattivano. Si cambia anche in gioco (Esc).",
@@ -339,7 +322,6 @@ namespace Zelda_3_Launcher
                 "Volume di tutto l'audio del gioco, musica MSU compresa (0-100). Lo cambiano anche i tasti del volume mentre si gioca.",
             ["Resume MSU music from the same point in the track when returning to an area."] =
                 "Tornando in un'area, la musica MSU riprende dal punto in cui era.",
-            ["Reset all settings to their default values"] = "Riporta tutte le impostazioni ai valori predefiniti",
 
             // Tasti
             ["Input type"] = "Input",
@@ -353,13 +335,18 @@ namespace Zelda_3_Launcher
             ["Rewind"] = "Riavvolgi",
             ["While the key is held the game goes back in time, as in the emulators, up to one minute; let go and it plays on from there."] =
                 "Finché tieni premuto il tasto il gioco torna indietro nel tempo, come negli emulatori, fino a un minuto; lasciato il tasto riprende da lì.",
+            ["Zoom in"] = "Zoom: ingrandisci",
+            ["While the key is held the view comes closer to Link. Outdoors, with \"Continuous world\" on. At first the + key, on the keypad too."] =
+                "Finché tieni premuto il tasto la visuale si avvicina a Link. All'aperto, con \"Mondo continuo\" acceso. All'inizio il tasto +, anche quello del tastierino.",
+            ["Zoom out"] = "Zoom: riduci",
+            ["While the key is held the view moves away from Link and shows more of the map. Outdoors, with \"Continuous world\" on. At first the - key, on the keypad too."] =
+                "Finché tieni premuto il tasto la visuale si allontana da Link e mostra più mappa. All'aperto, con \"Mondo continuo\" acceso. All'inizio il tasto -, anche quello del tastierino.",
             ["Replays"] = "Replay",
             ["Replay controls"] = "Comandi dei replay",
             ["The game has an integrated replay and savestate system; its controls are listed here."] =
                 "Il gioco ha un sistema integrato di replay e salvataggi rapidi; qui sono elencati i comandi.",
             ["Performance"] = "Prestazioni",
             ["Set each input sequentially (hit ESC to skip to the next input)."] = "Assegna i tasti uno dopo l'altro (ESC passa al successivo).",
-            ["Select the input type you want to configure"] = "Scegli il tipo di comando da configurare",
             ["Decreases the volume output of the game."] = "Abbassa il volume del gioco.",
             ["Increases the volume output of the game."] = "Alza il volume del gioco.",
             ["Decrease window scale by a factor of 1."] = "Riduce la scala della finestra di 1.",
@@ -378,7 +365,6 @@ namespace Zelda_3_Launcher
             ["Decrease window size"] = "Riduci finestra",
             ["Volume up"] = "Volume su",
             ["Volume down"] = "Volume giù",
-            ["No Clip"] = "Attraversa muri",
             ["Toggle replay speed"] = "Velocità replay",
             ["Stop replay"] = "Ferma replay",
             ["Switch PPU"] = "Cambia PPU",
@@ -459,7 +445,6 @@ namespace Zelda_3_Launcher
                 "Suggerimenti a schermo dei tasti nell'inventario e sulle mappe. Solo schermi larghi.",
             ["On-screen hints for the buttons in the inventory and on the maps (wide aspect ratios only)"] =
                 "Suggerimenti a schermo dei tasti nell'inventario e sulle mappe (solo con lo schermo largo)",
-            ["Dialogue speed"] = "Velocità dei dialoghi",
             ["Original"] = "Originale",
             ["Fast holding A or B"] = "Veloce tenendo A o B",
             ["Instant"] = "Istantanea",
@@ -854,10 +839,12 @@ namespace Zelda_3_Launcher
             ["No options found"] = "Nessuna opzione trovata",
             ["option found"] = "opzione trovata",
             ["options found"] = "opzioni trovate",
-            ["Click a box and press the key or button to assign. Hover over an item for details."] =
-                "Fai clic su una casella e premi il tasto o il pulsante da assegnare. Passa il mouse su una voce per i dettagli.",
+            ["Click a box and press the key or button to assign. Hover over an item for details. A command can have a key and a controller button: right click takes the button away."] =
+                "Fai clic su una casella e premi il tasto o il pulsante da assegnare. Passa il mouse su una voce per i dettagli. Un comando può avere un tasto e un pulsante del controller: il clic destro toglie il pulsante.",
+            ["The controller button {0} was used by \"{1}\", which is now left without one."] =
+                "Il pulsante {0} del controller era di \"{1}\", che ora resta senza.",
+            ["Options menu"] = "Menu opzioni",
             ["Window"] = "Finestra",
-            ["Image"] = "Immagine",
             ["HD look"] = "Aspetto HD",
             ["World and transitions"] = "Mondo e transizioni",
             ["Dialogue"] = "Dialoghi",
@@ -932,6 +919,7 @@ namespace Zelda_3_Launcher
             ["Key already used"] = "Tasto già usato",
             ["Confirmation"] = "Conferma",
             ["Invalid ROM Hash"] = "Hash della ROM non valido",
+            ["{0} ROM required"] = "ROM richiesta: {0}",
             ["No Connection"] = "Nessuna connessione",
             ["Corrupted Settings"] = "Impostazioni danneggiate",
             ["Italian"] = "Italiano",
@@ -949,6 +937,13 @@ namespace Zelda_3_Launcher
             ["Launcher language"] = "Lingua del launcher",
             ["Language of the launcher's windows. The first time it is the language of Windows."] =
                 "Lingua delle finestre del launcher. La prima volta è quella di Windows.",
+            ["Launcher"] = "Launcher",
+            ["Launcher mode"] = "Modalità del launcher",
+            ["Same as Windows"] = "Come Windows",
+            ["Light mode"] = "Chiara",
+            ["Dark mode"] = "Scura",
+            ["Colors of the launcher's windows: light, dark or the same as Windows, and then they change together with it."] =
+                "Colori delle finestre del launcher: chiari, scuri o gli stessi di Windows, e allora cambiano insieme ai suoi.",
             ["Language of the dialogue. Other languages need a ROM of that version."] =
                 "Lingua dei dialoghi. Le altre lingue richiedono una ROM di quella versione.",
             ["Yes"] = "Sì",
@@ -1006,8 +1001,6 @@ namespace Zelda_3_Launcher
                 "I tasti numerici servono ai replay e ai salvataggi rapidi di zelda3.exe e non si possono usare per altro."),
             (" key is utilized by zelda3.exe's replay/savestate functionality and thus cannot be used for other inputs.",
                 " serve ai replay e ai salvataggi rapidi di zelda3.exe e non si può usare per altro."),
-            ("Do you want to save your changes to ", "Vuoi salvare le modifiche alle impostazioni "),
-            (" settings?", "?"),
             ("The changes that you have made will not be saved.", "Le modifiche fatte non verranno salvate."),
             ("Do you wish to continue?", "Vuoi continuare?"),
             ("ROM hash is not valid for the ", "L'hash della ROM non è valido per la versione "),
@@ -1018,22 +1011,18 @@ namespace Zelda_3_Launcher
             ("Unable to connect to the internet.", "Impossibile collegarsi a internet."),
             ("Unable to download the faster zelda3.exe.", "Impossibile scaricare lo zelda3.exe più veloce."),
             ("Please ensure you have a stable internet connection before updating your repository.", "Controlla la connessione prima di aggiornare il repository."),
-            ("Please ensure you have a stable internet connection before downloading TCC files.", "Controlla la connessione prima di scaricare TCC."),
             ("INI file is corrupted and preventing the settings menu from loading.", "Il file INI è danneggiato e impedisce di aprire le impostazioni."),
             ("Do you want to restore to default settings?", "Vuoi ripristinare le impostazioni predefinite?"),
-            ("INI backup file is corrupted and preventing the settings menu from loading.", "La copia di sicurezza del file INI è danneggiata e impedisce di aprire le impostazioni."),
-            ("Do you want to download a clean copy from the zelda3 repository?", "Vuoi scaricare una copia pulita dal repository zelda3?"),
             ("The Italian translation (assets\\dialogue_it.txt) was not found.", "La traduzione italiana (assets\\dialogue_it.txt) non è stata trovata."),
             ("A ROM of the ", "Serve una ROM della versione "),
             (" version is required to extract the dialogue and unique font.", " per estrarre i dialoghi e il font."),
             ("Would you like to select one now?", "Vuoi sceglierla ora?"),
             ("This will reset the INI file immediately and cannot be reversed.", "Il file INI verrà ripristinato subito e non si potrà tornare indietro."),
-            ("Your INI backup file is missing and you are unable to connect to the internet to download a fresh copy.",
-                "Manca la copia di sicurezza del file INI e non è possibile scaricarne una nuova da internet."),
-            ("Please ensure you have a stable internet connection before attempting to reset settings.", "Controlla la connessione prima di ripristinare le impostazioni."),
             ("Unable to find the default zelda3.ini and unable to connect to the internet to download it.",
                 "Il file zelda3.ini predefinito non si trova e non è possibile scaricarlo da internet."),
             ("Unable to update the game:", "Impossibile aggiornare il gioco:"),
+            ("Unable to download ", "Impossibile scaricare "),
+            ("Please check the internet connection and try again.", "Controlla la connessione a internet e riprova."),
             ("Unable to download the game:", "Impossibile scaricare il gioco:"),
             ("A symlink could not be created.", "Non è stato possibile creare il collegamento simbolico."),
             ("It could be due to a lack of privileges, so running as administrator could allow for symlink creation. ",

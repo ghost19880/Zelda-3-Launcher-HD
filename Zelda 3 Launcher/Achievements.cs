@@ -132,6 +132,7 @@ namespace Zelda_3_Launcher
         };
         private static readonly Color[] kGold = { Color.Empty, Color.FromArgb(0x58, 0x30, 0x10), Color.FromArgb(0xd8, 0xa0, 0x20), Color.FromArgb(0xf8, 0xe8, 0xa0) };
         private static readonly Color[] kGray = { Color.Empty, Color.FromArgb(0x2a, 0x32, 0x44), Color.FromArgb(0x44, 0x4e, 0x64), Color.FromArgb(0x55, 0x60, 0x78) };
+        private static readonly Color[] kGrayLight = { Color.Empty, Color.FromArgb(0xa3, 0x9b, 0x8c), Color.FromArgb(0xc9, 0xc2, 0xb4), Color.FromArgb(0xdf, 0xda, 0xcf) };
 
         private readonly Achievements.Entry entry;
 
@@ -153,7 +154,7 @@ namespace Zelda_3_Launcher
             var g = e.Graphics;
             g.Clear(BackColor);
             bool got = entry.Unlocked != null;
-            var colors = got ? kGold : kGray;
+            var colors = got ? kGold : Theme.IsLight ? kGrayLight : kGray;
             const int px = 2;
             int ty = (Height - kTrophy.Length * px) / 2;
             for (int r = 0; r < kTrophy.Length; r++)

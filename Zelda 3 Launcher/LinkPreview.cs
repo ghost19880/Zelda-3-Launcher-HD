@@ -179,7 +179,7 @@ namespace Zelda_3_Launcher
                 if (i == split && split > 0) x += Gap; // stacco fra le pose e le tuniche
                 using var bmp = Figure(figures[i].pose, palettes[figures[i].pal]);
                 var r = new Rectangle(x, top, fw, fh);
-                Theme.FillRound(g, Theme.Input, new RectangleF(r.X - 2, r.Y - 2, r.Width + 4, r.Height + 4), 6);
+                Theme.Field(g, Theme.Input, new RectangleF(r.X - 2, r.Y - 2, r.Width + 4, r.Height + 4), 6);
                 g.DrawImage(bmp, r);
                 if (figures[i].label.Length > 0)
                     TextRenderer.DrawText(g, Lang.T(figures[i].label), Theme.Caption, new Rectangle(x - Gap / 2, top + fh + 4, fw + Gap, 18), Theme.Muted,

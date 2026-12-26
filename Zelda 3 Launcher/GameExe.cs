@@ -1,4 +1,3 @@
-using System.Net.Http;
 using System.Text.RegularExpressions;
 using LibGit2Sharp;
 
@@ -13,8 +12,10 @@ namespace Zelda_3_Launcher
     {
         public const string ReleaseApi = "https://api.github.com/repos/ghost19880/zelda3/releases/tags/exe";
 
+        public static string Sdl2Dll => Path.Combine(Program.third_partyDir, "SDL2-2.28.2", "lib", "x64", "SDL2.dll");
+
         // true se zelda3.exe (e SDL2.dll) sono pronti nella cartella del gioco
-        public static bool TryDownload()
+        public static async Task<bool> TryDownload()
         {
             try
             {
@@ -22,27 +23,17 @@ namespace Zelda_3_Launcher
                 using (var repo = new Repository(Program.repoDir))
                     sha = repo.Head.Tip.Sha;
 
-                var task = Task.Run(() => Download(sha));
-                while (!task.IsCompleted)
-                {
-                    Application.DoEvents();
-                    Thread.Sleep(20);
-                }
-                var exe = task.Result;
-                if (exe == null)
-                    return false;
-
-                var sdl = Path.Combine(Program.third_partyDir, "SDL2-2.28.2", "lib", "x64", "SDL2.dll");
-                if (!File.Exists(sdl))
+                var exe = await Download(sha);
+                if (exe == null || !File.Exists(Sdl2Dll))
                     return false;
                 File.WriteAllBytes(Path.Combine(Program.repoDir, "zelda3.exe"), exe);
-                File.Copy(sdl, Path.Combine(Program.repoDir, "SDL2.dll"), true);
-                File.AppendAllText(Program.currentDirectory + "\\zelda3.log", "\nDownloaded zelda3-" + sha + ".exe\n");
+                File.Copy(Sdl2Dll, Path.Combine(Program.repoDir, "SDL2.dll"), true);
+                GameLog.Write("\nDownloaded zelda3-" + sha + ".exe\n");
                 return true;
             }
             catch (Exception e)
             {
-                File.AppendAllText(Program.currentDirectory + "\\zelda3.log", "\nzelda3.exe download failed: " + e.Message + "\n");
+                GameLog.Write("\nzelda3.exe download failed: " + e.Message + "\n");
                 return false;
             }
         }
@@ -86,12 +77,7 @@ namespace Zelda_3_Launcher
             }
         }
 
-        private static HttpClient NewClient()
-        {
-            var client = new HttpClient { Timeout = TimeSpan.FromMinutes(2) };
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("Zelda-3-Launcher");
-            return client;
-        }
+        private static HttpClient NewClient() => Http.NewClient(TimeSpan.FromMinutes(2));
 
         private static string? FindUrl(string json, string sha)
         {

@@ -12,6 +12,8 @@ namespace Zelda_3_Launcher
     internal class KeyBindings
     {
         private const double kWait = 5;
+        // at the bottom of the window while nothing is pointed at (SettingsWindow too)
+        public const string kHint = "Click a box and press the key or button to assign. Hover over an item for details. A command can have a key and a controller button: right click takes the button away.";
         // grilletto premuto oltre meta' corsa, poi lasciato (valori da 0 a 32767)
         private const short kTriggerPressed = 16000, kTriggerReleased = 4000;
 
@@ -24,7 +26,8 @@ namespace Zelda_3_Launcher
         public readonly ControllerView View;
         public readonly KeyChip Reset = new(), Pause = new(), WindowBigger = new(), WindowSmaller = new(),
             VolumeUp = new(), VolumeDown = new(), Life = new(), Keys = new(), NoClip = new(), KillLink = new(), Turbo = new(),
-            Renderer = new(), Fps = new(), ReplayTurbo = new(), StopReplay = new(), Rewind = new();
+            Renderer = new(), Fps = new(), ReplayTurbo = new(), StopReplay = new(), Rewind = new(),
+            ZoomIn = new() { Signs = true }, ZoomOut = new() { Signs = true };
         public ToggleSwitch Dim = null!;
 
         // Titolo e testo da mostrare in fondo alla finestra mentre si aspetta il tasto
@@ -66,10 +69,27 @@ namespace Zelda_3_Launcher
             // Pausa senza modificatori: con Shift davanti e' la pausa che scurisce
             Pause.Modifiers = false;
             foreach (var chip in Commands) chip.Command = true;
+            // right click takes the controller button away from a command, the key stays
+            foreach (var chip in Commands)
+                chip.Cleared += (s, e) =>
+                {
+                    Cancel();
+                    touched = true;
+                    SetPadButton((KeyChip)s!, "");
+                };
         }
 
-        private IEnumerable<KeyChip> Commands => new[] { Reset, Pause, WindowBigger, WindowSmaller, VolumeUp, VolumeDown,
-            Life, Keys, NoClip, KillLink, Turbo, ReplayTurbo, StopReplay, Renderer, Fps, Rewind };
+        // The commands with a box and their names in zelda3.ini, the same for
+        // the key ([KeyMap]) and for the controller button ([GamepadMap])
+        private IEnumerable<(KeyChip chip, string name)> CommandNames => new[]
+        {
+            (Reset, "Reset"), (Pause, dimLoaded ? "PauseDimmed" : "Pause"), (WindowBigger, "WindowBigger"), (WindowSmaller, "WindowSmaller"),
+            (VolumeUp, "VolumeUp"), (VolumeDown, "VolumeDown"), (Life, "CheatLife"), (Keys, "CheatKeys"), (NoClip, "CheatWalkThroughWalls"),
+            (KillLink, "CheatKillLink"), (Turbo, "Turbo"), (ReplayTurbo, "ReplayTurbo"), (StopReplay, "StopReplay"),
+            (Renderer, "ToggleRenderer"), (Fps, "DisplayPerf"), (Rewind, "Rewind"), (ZoomIn, "ZoomIn"), (ZoomOut, "ZoomOut"),
+        };
+        private IEnumerable<KeyChip> Commands => CommandNames.Select(c => c.chip);
+        private bool dimLoaded;  // the pause in zelda3.ini is the one that dims
 
         //
         // Lettura e scrittura
@@ -92,7 +112,9 @@ namespace Zelda_3_Launcher
         // and the side shown is the one of the tab opened now
         public void PadPlugged(bool connected)
         {
-            if (!loaded || controller == null || connected == controller.connected) return;
+            if (!loaded || controller == null) return;
+            ShowPadButtons();  // with the names of the one connected now
+            if (connected == controller.connected) return;
             controller.connected = connected;
             View.Input.SetEnabled(1, connected);
             View.Input.SelectedIndex = connected ? 1 : 0;  // SwitchInput
@@ -112,6 +134,10 @@ namespace Zelda_3_Launcher
             if (!File.Exists(iniFile))
                 IniFile.RestoreDefaults(iniFile);
             settings = IniFile.Load(iniFile);
+            // missing, they are the game's (RegisterDefaultKeys)
+            var map = settings["GamepadMap"];
+            map["Controls"] ??= "DpadUp, DpadDown, DpadLeft, DpadRight, Back, Start, B, A, Y, X, Lb, Rb";
+            map["HdMenu"] ??= "R3";
             ShowAll();
         }
 
@@ -137,11 +163,52 @@ namespace Zelda_3_Launcher
             // tasto nuovo: negli ini di prima manca, M se nessun altro comando lo usa
             // (come fa il gioco), altrimenti nessun tasto
             Rewind.Key = k["Rewind"] ?? (KeyInUse(k, "m") ? "" : "m");
+            // new keys too: missing, they are the game's, each if it is free
+            string Free(params string[] keys) => string.Join(", ", keys.Where(key => !KeyInUse(k, key)));
+            ZoomIn.AllKeys = k["ZoomIn"] ?? Free("+", "=", "Keypad +");
+            ZoomOut.AllKeys = k["ZoomOut"] ?? Free("-", "Keypad -");
 
             // Pause e PauseDimmed: quella con Shift davanti e' l'altra
             bool dim = k["Pause"]?.Contains("Shift") == true;
-            Dim.Checked = dim;
+            Dim.Checked = dimLoaded = dim;
             Pause.Key = dim ? k["PauseDimmed"] : k["Pause"];
+            MoveOldButtons();
+            ShowPadButtons();
+        }
+
+        // The controller button of each command, next to its key
+        private void ShowPadButtons()
+        {
+            var map = settings["GamepadMap"];
+            foreach (var (chip, name) in CommandNames)
+                chip.Pad = (map[name] ?? "").Split(',').Select(p => p.Trim()).FirstOrDefault(p => p.Length > 0) ?? "";
+        }
+
+        // Names only of controller buttons (A, B, X and Y are also keys)
+        private static readonly HashSet<string> kOnlyPad = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "Back", "Guide", "Start", "L3", "R3", "Lb", "Rb", "L1", "R1", "LT", "RT", "DpadUp", "DpadDown", "DpadLeft", "DpadRight",
+        };
+
+        // Up to launcher 1.9.5 a controller button chosen for a command was
+        // written among the keys, where the game does not know it: it goes to
+        // its place, if it is free, and the command has its first key back
+        private void MoveOldButtons()
+        {
+            var old = CommandNames.Where(c => kOnlyPad.Contains(c.chip.Key)).ToList();
+            if (old.Count == 0) return;
+            var map = settings["GamepadMap"];
+            var defaults = IniFile.DefaultsText(allowDownload: false);
+            var first = defaults == null ? null : IniFile.Parse(defaults)["KeyMap"];
+            foreach (var (chip, name) in old)
+            {
+                if ((map[name] ?? "").Length == 0 && !map.Any(d => HasButton(d.Value, chip.Key)))
+                    map[name] = chip.Key;
+                // (of the two pauses the one without Shift)
+                var keys = (first?[chip == Pause ? "PauseDimmed" : name] ?? "").Split(',').Select(v => v.Trim());
+                chip.AllKeys = string.Join(", ", keys.Where(v => v.Length > 0 && KeyOwner(chip, v) == null));
+            }
+            ShowPad();  // one of them may be LT or RT
         }
 
         // Il tasto e' gia' di un comando della sezione KeyMap (anche fra i tasti di gioco)
@@ -173,32 +240,70 @@ namespace Zelda_3_Launcher
             return s == "l1" ? "lb" : s == "r1" ? "rb" : s;
         }
 
-        // Controller side: a button does one thing only. The one chosen last
-        // takes it and the box that had it is left without (zelda3.ini
-        // commands like HdMenu too); the game's Esc menu does the same
-        // (Config_SetPadButtonForCmd)
-        private void TakePadButton(KeyChip chip, string button)
+        // A list of [GamepadMap] has this button, not together with others (Back+Rb)
+        private static bool HasButton(string? list, string button) =>
+            (list ?? "").Split(',').Any(p => PadNorm(p) == PadNorm(button));
+
+        // The 12 buttons, LT and RT: on the controller side the boxes have them
+        // until KeepPad writes them, on the keyboard side they are in zelda3.ini
+        private bool InBoxes(string name) => inputType == 1 && name.ToLowerInvariant() is "controls" or "lt" or "rt";
+
+        // A button does one thing only. The one chosen last takes it and the
+        // box or the command that had it is left without (HdMenu too); the
+        // game's Esc menu does the same (Config_SetPadButtonForCmd). Returns
+        // the name of the one that had it, null if it was free
+        private string? TakePadButton(KeyChip chip, string button)
         {
             var b = PadNorm(button);
-            foreach (var other in View.Chips.Append(View.LT).Append(View.RT))
-                if (other != chip && PadNorm(other.Key) == b) other.Key = "";
+            string? had = null;
+            if (inputType == 1)
+                foreach (var other in View.Chips.Append(View.LT).Append(View.RT))
+                    if (other != chip && PadNorm(other.Key) == b)
+                    {
+                        other.Key = "";
+                        int i = Array.IndexOf(View.Chips, other);
+                        had = i >= 0 ? View.ShownName(i) : other.Caption;
+                    }
+            var own = CommandNames.FirstOrDefault(c => c.chip == chip).name;
             var map = settings["GamepadMap"];
             foreach (var d in map.ToList())
             {
-                if (d.KeyName.Equals("Controls", StringComparison.OrdinalIgnoreCase) ||
-                    d.KeyName.Equals("LT", StringComparison.OrdinalIgnoreCase) ||
-                    d.KeyName.Equals("RT", StringComparison.OrdinalIgnoreCase)) continue;
-                var parts = (d.Value ?? "").Split(',').Select(p => p.Trim()).Where(p => p.Length > 0).ToList();
-                if (parts.RemoveAll(p => PadNorm(p) == b) > 0) map[d.KeyName] = string.Join(", ", parts);
+                if (InBoxes(d.KeyName) || d.KeyName.Equals(own, StringComparison.OrdinalIgnoreCase)) continue;
+                // the others keep their place in the list: it says which one they are
+                var parts = (d.Value ?? "").Split(',').Select(p => p.Trim()).ToList();
+                int at = parts.FindIndex(p => PadNorm(p) == b);
+                if (at < 0) continue;
+                map[d.KeyName] = string.Join(", ", parts.Select(p => PadNorm(p) == b ? "" : p));
+                had = d.KeyName.Equals("Controls", StringComparison.OrdinalIgnoreCase) && at < ControllerView.Names.Length
+                    ? View.ShownName(at) : CommandCaption(d.KeyName);
             }
+            ShowPadButtons();
+            return had;
+        }
+
+        // Name on screen of a command of zelda3.ini (its own if it has no box)
+        private string CommandCaption(string name)
+        {
+            if (name.Equals("HdMenu", StringComparison.OrdinalIgnoreCase)) return Lang.T("Options menu");
+            var chip = CommandNames.FirstOrDefault(c => c.name.Equals(name, StringComparison.OrdinalIgnoreCase)).chip;
+            return chip != null && chip.Caption.Length > 0 ? Lang.T(chip.Caption) : name;
+        }
+
+        // The controller button of a command ("" = none)
+        private void SetPadButton(KeyChip chip, string button)
+        {
+            settings["GamepadMap"][CommandNames.First(c => c.chip == chip).name] = button;
+            ShowPadButtons();
+            if (inputType == 1) RefreshPadTriggers();
         }
 
         // LT/RT with no button: in the game it is the trigger, when no other
-        // box uses it (otherwise LT or RT is on no button)
+        // box or command uses it (otherwise LT or RT is on no button)
         private void RefreshPadTriggers()
         {
             foreach (var (chip, trigger) in new[] { (View.LT, "lt"), (View.RT, "rt") })
-                if (chip.Key.Length == 0 && !View.Chips.Append(View.LT).Append(View.RT).Any(c => PadNorm(c.Key) == trigger))
+                if (chip.Key.Length == 0 && !View.Chips.Append(View.LT).Append(View.RT).Any(c => PadNorm(c.Key) == trigger) &&
+                    !settings["GamepadMap"].Any(d => !InBoxes(d.KeyName) && HasButton(d.Value, trigger)))
                     chip.Key = trigger.ToUpperInvariant();
             View.UpdateMissing();
         }
@@ -251,8 +356,15 @@ namespace Zelda_3_Launcher
             k["ToggleRenderer"] = Renderer.Key;
             k["DisplayPerf"] = Fps.Key;
             k["Rewind"] = Rewind.Key;
+            k["ZoomIn"] = ZoomIn.AllKeys;
+            k["ZoomOut"] = ZoomOut.AllKeys;
             k["Pause"] = Dim.Checked ? "Shift+" + Pause.Key : Pause.Key;
             k["PauseDimmed"] = Dim.Checked ? Pause.Key : "Shift+" + Pause.Key;
+            // the controller button too goes with the pause in use
+            var map = settings["GamepadMap"];
+            if (Dim.Checked != dimLoaded && (map.ContainsKey("Pause") || map.ContainsKey("PauseDimmed")))
+                (map["Pause"], map["PauseDimmed"]) = (map["PauseDimmed"] ?? "", map["Pause"] ?? "");
+            dimLoaded = Dim.Checked;
             IniFile.Save(iniFile, settings);
         }
 
@@ -269,7 +381,11 @@ namespace Zelda_3_Launcher
             }
             var backup = IniFile.Parse(defaults);
             foreach (var option in backup["KeyMap"]) settings["KeyMap"][option.KeyName] = option.Value;
-            foreach (var option in backup["GamepadMap"]) settings["GamepadMap"][option.KeyName] = option.Value;
+            var map = settings["GamepadMap"];
+            foreach (var option in backup["GamepadMap"]) map[option.KeyName] = option.Value;
+            // the commands have no controller button at first
+            foreach (var d in map.ToList())
+                if (kShownKeys.Contains(d.KeyName) && !backup["GamepadMap"].ContainsKey(d.KeyName)) map[d.KeyName] = "";
             ShowAll();
             touched = true;
             Lr2Changed?.Invoke();
@@ -295,7 +411,7 @@ namespace Zelda_3_Launcher
 
         private void Start(KeyChip chip)
         {
-            if (assigning || chip.Fixed) return;
+            if (assigning) return;
             _ = Capture(chip);
         }
 
@@ -335,9 +451,11 @@ namespace Zelda_3_Launcher
             timer.Stop();
             c.Chip.Waiting = 0;
             c.Chip.Key = key ?? c.Original;
+            // a new key takes the place of all those the command had
+            if (c.Chip.Key != c.Original) c.Chip.MoreKeys = "";
             View.Hot = null;
             if (c.Chip == View.LT || c.Chip == View.RT) Lr2Changed?.Invoke();
-            Status?.Invoke("", Lang.T("Click a box and press the key or button to assign. Hover over an item for details."));
+            Status?.Invoke("", Lang.T(kHint));
             c.Done.TrySetResult();
         }
 
@@ -385,17 +503,25 @@ namespace Zelda_3_Launcher
             else c.Chip.Waiting = (float)(left / kWait);
         }
 
-        // A controller button pressed: on the controller side it moves to this box
+        // A controller button pressed: it moves to this box or, for a command,
+        // next to its key, which stays
         private void FinishPad(Pending c, string name)
         {
-            bool pad = inputType == 1 && !c.Chip.Command;
-            if (pad) TakePadButton(c.Chip, name);
-            Finish(name);
-            if (pad)
+            var had = TakePadButton(c.Chip, name);
+            if (c.Chip.Command)
             {
+                SetPadButton(c.Chip, name);
+                Finish(null);
+            }
+            else
+            {
+                Finish(name);
                 RefreshPadTriggers();
                 Lr2Changed?.Invoke();
             }
+            if (had != null)
+                Status?.Invoke(Lang.T(c.Chip.Caption), Lang.F("The controller button {0} was used by \"{1}\", which is now left without one.",
+                    MyController.PadLabel(name), had));
         }
 
         // La tastiera: la finestra passa qui i tasti mentre si aspetta
@@ -429,7 +555,7 @@ namespace Zelda_3_Launcher
                 if ((keyData & System.Windows.Forms.Keys.Control) != 0) mod |= SDL.SDL_Keymod.KMOD_LCTRL;
                 if ((keyData & System.Windows.Forms.Keys.Shift) != 0) mod |= SDL.SDL_Keymod.KMOD_LSHIFT;
                 if ((keyData & System.Windows.Forms.Keys.Alt) != 0) mod |= SDL.SDL_Keymod.KMOD_LALT;
-                result = FormatKeyInput(key.Value, mod);
+                result = FormatKeyInput(key.Value, mod, c.Chip.Signs);
             }
             else result = FormatKeyInput(key.Value);
             // One keyboard key, one command: in the game a key on two commands
@@ -452,7 +578,7 @@ namespace Zelda_3_Launcher
         {
             "Controls", "LT", "RT", "CheatLife", "CheatKeys", "CheatWalkThroughWalls", "CheatKillLink", "StopReplay",
             "Reset", "Turbo", "ReplayTurbo", "WindowBigger", "WindowSmaller", "VolumeUp", "VolumeDown",
-            "ToggleRenderer", "DisplayPerf", "Rewind", "Pause", "PauseDimmed",
+            "ToggleRenderer", "DisplayPerf", "Rewind", "ZoomIn", "ZoomOut", "Pause", "PauseDimmed",
         };
 
         // Who already has this keyboard key, other than the box being set: a
@@ -474,11 +600,11 @@ namespace Zelda_3_Launcher
                     return name;
             // commands; Pause is two keys, the one of the box and Shift+ it
             foreach (var cmd in Commands)
-                if (cmd != chip && (Same(cmd.Key) || (cmd == Pause && cmd.Key.Length > 0 && Same("Shift+" + cmd.Key))))
+                if (cmd != chip && (cmd.AllKeys.Split(',').Any(v => Same(v)) || (cmd == Pause && cmd.Key.Length > 0 && Same("Shift+" + cmd.Key))))
                     return Lang.T(cmd.Caption);
             foreach (var d in k)
                 if (!kShownKeys.Contains(d.KeyName) && (d.Value ?? "").Split(',').Any(v => Same(v)))
-                    return d.KeyName;
+                    return CommandCaption(d.KeyName);
             return null;
         }
 
@@ -562,13 +688,13 @@ namespace Zelda_3_Launcher
 
         // Comandi del gioco: il tasto puo' avere Ctrl, Shift e Alt davanti
         // (zelda3.exe legge "Ctrl+o", "Shift+=" e cosi' via)
-        private static string? FormatKeyInput(SDL.SDL_Keycode key, SDL.SDL_Keymod mod)
+        private static string? FormatKeyInput(SDL.SDL_Keycode key, SDL.SDL_Keymod mod, bool signs)
         {
             var prefix = "";
             if ((mod & SDL.SDL_Keymod.KMOD_CTRL) != 0) prefix += "Ctrl+";
             if ((mod & SDL.SDL_Keymod.KMOD_SHIFT) != 0) prefix += "Shift+";
             if ((mod & SDL.SDL_Keymod.KMOD_ALT) != 0) prefix += "Alt+";
-            if (prefix == "") return FormatKeyInput(key);
+            if (prefix == "") return FormatKeyInput(key, signs);
 
             var result = SDL.SDL_GetKeyName(key);
             if (result.Length.Equals(1))
@@ -583,7 +709,8 @@ namespace Zelda_3_Launcher
             return prefix + result;
         }
 
-        private static string? FormatKeyInput(SDL.SDL_Keycode key)
+        // signs: also - and =, the first keys of the zoom
+        private static string? FormatKeyInput(SDL.SDL_Keycode key, bool signs = false)
         {
             var result = SDL.SDL_GetKeyName(key);
 
@@ -620,7 +747,7 @@ namespace Zelda_3_Launcher
                 return null;
             }
 
-            if (result.Equals("-") | result.Equals("=") | result.Equals("Backspace"))
+            if (result.Equals("Backspace") || (!signs && result is "-" or "="))
             {
                 Lang.Show(Lang.F("The {0} key is utilized by zelda3.exe's replay/savestate functionality and thus cannot be used for other inputs.", result), "Invalid Input", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return null;
@@ -645,7 +772,7 @@ namespace Zelda_3_Launcher
             {
                 foreach (var chip in View.Chips.Append(View.LT).Append(View.RT).Concat(Commands))
                 {
-                    if (chip.Fixed || !chip.Visible) continue;
+                    if (!chip.Visible) continue;
                     if (stopAssign) break;
                     var wait = Capture(chip);
                     // Capture annulla l'attesa precedente e con lei la serie: si riparte
@@ -668,20 +795,57 @@ namespace Zelda_3_Launcher
         private float waiting;
         private bool hover;
 
-        public string Key { get => key; set { key = value ?? ""; Invalidate(); Parent?.Invalidate(); } }
+        public string Key { get => key; set { key = value ?? ""; FitPad(); Invalidate(); Parent?.Invalidate(); } }
+        // Commands: their controller button in zelda3.ini, shown after the key
+        // as in the game's Esc menu. The box gets wider if they need it
+        private string pad = "";
+        private int narrow;
+        public string Pad { get => pad; set { pad = value ?? ""; FitPad(); Invalidate(); } }
+        private void FitPad()
+        {
+            if (narrow == 0)
+            {
+                if (pad.Length == 0) return;
+                narrow = Width;
+            }
+            Width = pad.Length == 0 ? narrow : Math.Clamp(TextRenderer.MeasureText(ShownText, Font).Width + 10, narrow, narrow * 3 / 2);
+        }
+        private string ShownText => (key.Length == 0 ? "—" : PadButton ? MyController.PadLabel(key) : Shown(key)) +
+            (pad.Length == 0 ? "" : " · " + string.Join("+", pad.Split('+').Select(b => MyController.PadLabel(b.Trim()))));
+        // A command can have more keys in zelda3.ini (ZoomIn = +, =, Keypad +):
+        // the box shows the first, the others stay until a new key is chosen
+        public string MoreKeys { get; set; } = "";
+        public string AllKeys
+        {
+            get => MoreKeys.Length > 0 ? key + ", " + MoreKeys : key;
+            set
+            {
+                var all = (value ?? "").Split(',').Select(v => v.Trim()).Where(v => v.Length > 0).ToArray();
+                Key = all.FirstOrDefault() ?? "";
+                MoreKeys = string.Join(", ", all.Skip(1));
+            }
+        }
+        // - and = can be chosen (the other commands leave them to the replays)
+        public bool Signs { get; init; }
         // Testo della voce (per il messaggio in fondo), in inglese
         public string Caption { get; set; } = "";
         // Comando del gioco (non un pulsante del controller) e se accetta Ctrl/Shift/Alt
         public bool Command { get; set; }
         public bool Modifiers { get; set; } = true;
-        // Right click takes the key away (only boxes that may stay empty)
+        // Right click takes the key away (only boxes that may stay empty) or, for
+        // a command, its controller button. It does not wait for a new one
         public bool Clearable { get; set; }
         public event EventHandler? Cleared;
+        protected override void OnClick(EventArgs e)
+        {
+            if (e is MouseEventArgs m && m.Button != MouseButtons.Left) return;
+            base.OnClick(e);
+        }
         protected override void OnMouseUp(MouseEventArgs e)
         {
-            if (e.Button == MouseButtons.Right && Clearable && !fixedKey && waiting == 0 && key.Length > 0)
+            if (e.Button == MouseButtons.Right && waiting == 0 && (Command ? pad.Length > 0 : Clearable && key.Length > 0))
             {
-                Key = "";
+                if (!Command) Key = "";
                 Cleared?.Invoke(this, EventArgs.Empty);
             }
             base.OnMouseUp(e);
@@ -689,12 +853,20 @@ namespace Zelda_3_Launcher
         // The key is a pad button of zelda3.ini: shown with the name written on
         // the connected controller (Lb = LB, L1 or L)
         public bool PadButton { get; set; }
-        // LT/RT on a controller without triggers (SNES-style): shown faint
-        // Only shows a button that can't be changed (LT and RT): no click
-        private bool fixedKey;
-        public bool Fixed { get => fixedKey; set { fixedKey = value; Cursor = value ? Cursors.Default : Cursors.Hand; TabStop = !value; SetStyle(ControlStyles.Selectable, !value); Invalidate(); } }
         // 0 = fermo; altrimenti il tempo che resta (1 -> 0)
-        public float Waiting { get => waiting; set { waiting = value; Invalidate(); Parent?.Invalidate(); } }
+        // The drawing around the box changes only when the wait starts or ends:
+        // while the bar gets shorter only the box is painted again
+        public float Waiting
+        {
+            get => waiting;
+            set
+            {
+                bool changed = (waiting > 0) != (value > 0);
+                waiting = value;
+                Invalidate();
+                if (changed) Parent?.Invalidate();
+            }
+        }
         public bool Hot => hover || waiting > 0;
 
         public KeyChip()
@@ -712,7 +884,7 @@ namespace Zelda_3_Launcher
         protected override void OnGotFocus(EventArgs e) { Invalidate(); base.OnGotFocus(e); }
         protected override void OnLostFocus(EventArgs e) { Invalidate(); base.OnLostFocus(e); }
         protected override void OnEnabledChanged(EventArgs e) { Invalidate(); base.OnEnabledChanged(e); }
-        protected override void OnMouseDown(MouseEventArgs e) { if (!fixedKey) Focus(); base.OnMouseDown(e); }
+        protected override void OnMouseDown(MouseEventArgs e) { Focus(); base.OnMouseDown(e); }
 
         protected override void OnKeyDown(KeyEventArgs e)
         {
@@ -731,7 +903,7 @@ namespace Zelda_3_Launcher
             Theme.Smooth(g);
             var r = new RectangleF(0.5f, 0.5f, Width - 2, Height - 2);
             bool wait = waiting > 0;
-            Theme.FillRound(g, !Enabled || fixedKey ? Theme.Deep : wait ? Theme.Deep : hover ? Theme.Hover : Theme.Input, r, 7);
+            Theme.Field(g, !Enabled || wait ? Theme.Deep : hover ? Theme.Hover : Theme.Input, r, 7);
             if (wait)
             {
                 Theme.DrawRound(g, Theme.Accent, r, 7);
@@ -742,8 +914,8 @@ namespace Zelda_3_Launcher
             }
             else if (Focused && ShowFocusCues)
                 Theme.DrawRound(g, Theme.AccentLight, r, 7);
-            string text = wait ? Lang.T("Press...") : key.Length > 0 ? (PadButton ? MyController.PadLabel(key) : Shown(key)) : "—";
-            var color = !Enabled ? Theme.Faint : fixedKey ? Theme.Muted : wait ? Theme.AccentLight : key.Length > 0 ? Theme.Text : Theme.Faint;
+            string text = wait ? Lang.T("Press...") : ShownText;
+            var color = !Enabled ? Theme.Faint : wait ? Theme.AccentLight : key.Length + pad.Length > 0 ? Theme.Text : Theme.Faint;
             TextRenderer.DrawText(g, text, wait ? Theme.Body : Font, new Rectangle(4, 0, Width - 8, Height - 1), color,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
         }
@@ -808,9 +980,7 @@ namespace Zelda_3_Launcher
         private static readonly int[] kRight = { 11, 8, 9, 6, 7, 5 };
 
         // LT and RT are not on the SNES controller: floating above L and R.
-        // On the controller the box only shows them (in the game they are
-        // fixed: L and R that never hold items, see HandleGamepadInput); on
-        // the keyboard they are the LT and RT keys of KeyMap
+        // On the keyboard they are the LT and RT keys of KeyMap
         public readonly KeyChip LT = new(), RT = new();
         private KeyChip[] Triggers => new[] { LT, RT };
 
@@ -1287,16 +1457,19 @@ namespace Zelda_3_Launcher
             Theme.Smooth(g);
             var r = new RectangleF(0.5f, 0.5f, Width - 2, Height - 2);
             Theme.FillRound(g, Theme.Deep, r, 9);
-            Theme.DrawRound(g, Theme.ButtonBorder, r, 9);
+            Theme.DrawRound(g, Theme.ButtonOff, r, 9);
             float w = (Width - 2) / (float)items.Length;
             for (int i = 0; i < items.Length; i++)
             {
                 var cell = new RectangleF(0.5f + i * w + 3, 3.5f, w - 6, Height - 8);
                 if (i == selected)
-                    Theme.FillRound(g, Theme.Accent, cell, 7);
+                {
+                    Theme.FillRound(g, Theme.Active, cell, 7);
+                    if (Theme.ActiveBorder.A > 0) Theme.DrawRound(g, Theme.ActiveBorder, cell, 7);
+                }
                 else if (i == hover && enabled[i])
                     Theme.FillRound(g, Theme.Hover, cell, 7);
-                var color = i == selected ? Theme.AccentText : enabled[i] ? Theme.Text : Theme.Faint;
+                var color = i == selected ? Theme.ActiveText : enabled[i] ? Theme.Text : Theme.Faint;
                 TextRenderer.DrawText(g, Lang.T(items[i]), Font, Rectangle.Round(cell), color,
                     TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
             }

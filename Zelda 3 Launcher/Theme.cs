@@ -1,32 +1,53 @@
 using System.Drawing.Drawing2D;
-using System.Runtime.InteropServices;
 
 namespace Zelda_3_Launcher
 {
-    // Aspetto moderno del launcher: tema scuro, interruttori al posto delle
+    // Aspetto moderno del launcher: colori chiari o scuri (ThemeMode.cs), interruttori al posto delle
     // caselle, pulsanti e riquadri arrotondati. I controlli disegnati qui
     // restano CheckBox, Button... cosi' il resto del codice li usa come prima.
-    internal static class Theme
+    internal static partial class Theme
     {
-        public static readonly Color Back = Color.FromArgb(0x16, 0x1d, 0x2b);      // finestre
-        public static readonly Color Side = Color.FromArgb(0x11, 0x18, 0x27);      // barra laterale
-        public static readonly Color CardBack = Color.FromArgb(0x1b, 0x23, 0x33);      // riquadri
-        public static readonly Color CardBorder = Color.FromArgb(0x26, 0x31, 0x48);
-        public static readonly Color Deep = Color.FromArgb(0x10, 0x16, 0x1f);      // stato, descrizione
-        public static readonly Color Input = Color.FromArgb(0x26, 0x31, 0x48);     // campi ed elenchi
-        public static readonly Color Hover = Color.FromArgb(0x24, 0x30, 0x49);
-        public static readonly Color ButtonBack = Color.FromArgb(0x22, 0x2c, 0x3e);
-        public static readonly Color ButtonBorder = Color.FromArgb(0x2f, 0x3a, 0x50);
-        public static readonly Color Text = Color.FromArgb(0xe8, 0xed, 0xf5);
-        public static readonly Color Muted = Color.FromArgb(0x9a, 0xa6, 0xba);
-        public static readonly Color Faint = Color.FromArgb(0x66, 0x72, 0x8a);
-        public static readonly Color Accent = Color.FromArgb(0xf2, 0xbf, 0x1c);
-        public static readonly Color AccentLight = Color.FromArgb(0xff, 0xd4, 0x4a);
-        public static readonly Color AccentText = Color.FromArgb(0x2b, 0x1e, 0x00);
-        public static readonly Color Off = Color.FromArgb(0x33, 0x40, 0x5a);
-        public static readonly Color Warn = Color.FromArgb(0xf0, 0x8c, 0x3c);
-        public static readonly Color Danger = Color.FromArgb(0xe5, 0x6b, 0x5d);
-        public static readonly Color Gold = Color.FromArgb(0xf0, 0xc0, 0x40);
+        public static Color Back => now.Back;                  // finestre
+        public static Color Side => now.Side;                  // barra laterale
+        public static Color CardBack => now.CardBack;          // riquadri
+        public static Color CardBorder => now.CardBorder;
+        public static Color Line => now.Line;                  // bordo della barra laterale
+        public static Color Deep => now.Deep;                  // stato, descrizione
+        public static Color Input => now.Input;                // campi ed elenchi
+        public static Color FieldBorder => now.FieldBorder;    // none (transparent) in the dark mode
+        public static Color Hover => now.Hover;
+        public static Color ButtonBack => now.ButtonBack;
+        public static Color ButtonHover => now.ButtonHover;
+        public static Color ButtonDown => now.ButtonDown;
+        public static Color ButtonBorder => now.ButtonBorder;
+        public static Color ButtonOff => now.ButtonOff;
+        public static Color Heading => now.Heading;            // titoli
+        public static Color Text => now.Text;
+        public static Color Muted => now.Muted;
+        public static Color Faint => now.Faint;
+        public static Color Accent => now.Accent;
+        public static Color AccentLight => now.AccentLight;
+        public static Color Active => now.Active;              // the chosen one
+        public static Color ActiveBorder => now.ActiveBorder;
+        public static Color ActiveText => now.ActiveText;
+        public static Color PrimaryTop => now.PrimaryTop;      // pulsante principale, dall'alto in basso
+        public static Color PrimaryHover => now.PrimaryHover;
+        public static Color PrimaryBottom => now.PrimaryBottom;
+        public static Color PrimaryDown => now.PrimaryDown;
+        public static Color PrimaryText => now.PrimaryText;
+        public static Color DangerBack => now.DangerBack;      // red buttons (Reset, Restore save)
+        public static Color DangerHover => now.DangerHover;
+        public static Color DangerDown => now.DangerDown;
+        public static Color DangerText => now.DangerText;
+        public static Color Off => now.Off;                    // interruttore spento
+        public static Color Knob => now.Knob;
+        public static Color NavSelected => now.NavSelected;    // voci della barra laterale
+        public static Color NavHover => now.NavHover;
+        public static Color NavDot => now.NavDot;
+        public static Color Warn => now.Warn;
+        public static Color Danger => now.Danger;
+        public static Color Info => now.Info;
+        public static Color Gold => now.Gold;
 
         public static readonly Font Body = new("Segoe UI", 9.75F);
         public static readonly Font Bold = new("Segoe UI Semibold", 9.75F);
@@ -34,46 +55,6 @@ namespace Zelda_3_Launcher
         public static readonly Font Caption = new("Segoe UI Semibold", 7.5F);
         public static readonly Font Title = new("Segoe UI", 15F, FontStyle.Bold);
         public static readonly Font Big = new("Segoe UI", 12F, FontStyle.Bold);
-
-        [DllImport("dwmapi.dll")]
-        private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
-
-        // Barra del titolo scura (Windows 10 2004 e successivi)
-        public static void DarkTitleBar(Form f)
-        {
-            void Set()
-            {
-                try
-                {
-                    int on = 1;
-                    if (DwmSetWindowAttribute(f.Handle, 20, ref on, 4) != 0)
-                        DwmSetWindowAttribute(f.Handle, 19, ref on, 4);
-                }
-                catch { }
-            }
-            if (f.IsHandleCreated) Set();
-            else f.HandleCreated += (s, e) => Set();
-        }
-
-        [DllImport("uxtheme.dll", CharSet = CharSet.Unicode)]
-        private static extern int SetWindowTheme(IntPtr hwnd, string? app, string? idList);
-
-        // Dark scroll bars of Windows (10 1809 and later) on a control that
-        // scrolls, instead of the white ones
-        public static void DarkScrollBars(Control c)
-        {
-            void Set() { try { SetWindowTheme(c.Handle, "DarkMode_Explorer", null); } catch { } }
-            if (c.IsHandleCreated) Set();
-            c.HandleCreated += (s, e) => Set();
-        }
-
-        public static void Window(Form f)
-        {
-            f.BackColor = Back;
-            f.ForeColor = Text;
-            f.Font = Body;
-            DarkTitleBar(f);
-        }
 
         public static GraphicsPath Round(RectangleF r, float radius) => Round(r, radius, true, true);
 
@@ -123,86 +104,17 @@ namespace Zelda_3_Launcher
             g.DrawPath(pen, path);
         }
 
+        // A field or a box, with its border in the light mode
+        public static void Field(Graphics g, Color c, RectangleF r, float radius)
+        {
+            FillRound(g, c, r, radius);
+            if (now.FieldBorder.A > 0) DrawRound(g, now.FieldBorder, r, radius);
+        }
+
         public static void Smooth(Graphics g)
         {
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
-        }
-
-        // Colori scuri per i controlli normali (anche quelli della finestra dei tasti)
-        public static void Apply(Control root)
-        {
-            foreach (Control c in root.Controls)
-            {
-                switch (c)
-                {
-                    case ToggleSwitch or FlatButton or Card or NavItem or Stepper or SlimProgress or InputBox or DarkComboBox or DescBox:
-                        break;
-                    case TextBox t:
-                        t.BackColor = Input;
-                        t.ForeColor = Text;
-                        t.BorderStyle = BorderStyle.FixedSingle;
-                        break;
-                    case ComboBox cb:
-                        DarkCombo(cb);
-                        break;
-                    case NumericUpDown n:
-                        n.BackColor = Input;
-                        n.ForeColor = Text;
-                        n.BorderStyle = BorderStyle.FixedSingle;
-                        break;
-                    case LinkLabel l:
-                        l.LinkColor = AccentLight;
-                        l.ActiveLinkColor = Text;
-                        l.VisitedLinkColor = AccentLight;
-                        l.BackColor = Color.Transparent;
-                        break;
-                    case Button b:
-                        b.FlatStyle = FlatStyle.Flat;
-                        b.BackColor = ButtonBack;
-                        b.ForeColor = Text;
-                        b.FlatAppearance.BorderColor = ButtonBorder;
-                        b.FlatAppearance.MouseOverBackColor = Hover;
-                        break;
-                    case GroupBox gb:
-                        gb.ForeColor = Muted;
-                        gb.BackColor = Back;
-                        break;
-                    case CheckBox or RadioButton or Label:
-                        c.ForeColor = Text;
-                        c.BackColor = Color.Transparent;
-                        break;
-                }
-                if (c is InputBox) { }
-                else if (c is GroupBox || c is Panel && c is not Card)
-                    Apply(c);
-                else if (c is not ComboBox && c is not NumericUpDown && c.Controls.Count > 0)
-                    Apply(c);
-                if (c is GroupBox)
-                    foreach (Control child in c.Controls)
-                        if (child is CheckBox or RadioButton or Label) child.ForeColor = Text;
-            }
-        }
-
-        // Elenco a discesa scuro: le voci si disegnano qui
-        public static void DarkCombo(ComboBox cb)
-        {
-            cb.FlatStyle = FlatStyle.Flat;
-            cb.BackColor = Input;
-            cb.ForeColor = Text;
-            if (cb.DropDownStyle != ComboBoxStyle.DropDownList || cb.DrawMode != DrawMode.Normal) return;
-            cb.DrawMode = DrawMode.OwnerDrawFixed;
-            cb.ItemHeight = 20;
-            cb.DrawItem += (s, e) =>
-            {
-                if (e.Index < 0) return;
-                bool sel = (e.State & DrawItemState.Selected) != 0 && (e.State & DrawItemState.ComboBoxEdit) == 0;
-                using (var b = new SolidBrush(sel ? Accent : Input))
-                    e.Graphics.FillRectangle(b, e.Bounds);
-                TextRenderer.DrawText(e.Graphics, cb.Items[e.Index]?.ToString(), cb.Font,
-                    new Rectangle(e.Bounds.X + 4, e.Bounds.Y, e.Bounds.Width - 4, e.Bounds.Height),
-                    cb.Enabled ? (sel ? AccentText : Text) : Faint, TextFormatFlags.VerticalCenter | TextFormatFlags.Left);
-            };
         }
     }
 
@@ -234,7 +146,7 @@ namespace Zelda_3_Launcher
             var sw = new RectangleF(Width - 46, (Height - 20) / 2f, 36, 20);
             Theme.FillRound(g, !Enabled ? Theme.Input : Checked ? Theme.Accent : Theme.Off, sw, 10);
             float kx = Checked ? sw.Right - 17 : sw.X + 3;
-            using (var knob = new SolidBrush(Enabled ? (Checked ? Color.White : Color.FromArgb(0xc9, 0xd2, 0xe0)) : Theme.Faint))
+            using (var knob = new SolidBrush(Enabled ? (Checked ? Color.White : Theme.Knob) : Theme.Faint))
                 g.FillEllipse(knob, kx, sw.Y + 3, 14, 14);
             TextRenderer.DrawText(g, MyController.TriggerText(Text), Font, new Rectangle(8, 0, Width - 62, Height),
                 Enabled ? Theme.Text : Theme.Faint, TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis);
@@ -281,26 +193,31 @@ namespace Zelda_3_Launcher
             Color fore;
             if (!Enabled)
             {
-                Theme.DrawRound(g, Theme.ButtonBorder, r, Radius, 1, DashStyle.Dash);
+                Theme.DrawRound(g, Theme.ButtonOff, r, Radius, 1, DashStyle.Dash);
                 fore = Theme.Faint;
             }
             else if (Style == Kind.Primary)
             {
-                var top = hover ? Color.FromArgb(0xff, 0xe0, 0x78) : Theme.AccentLight;
-                var bottom = down ? Color.FromArgb(0xc4, 0x92, 0x0c) : Color.FromArgb(0xdc, 0xa6, 0x14);
+                var top = hover ? Theme.PrimaryHover : Theme.PrimaryTop;
+                var bottom = down ? Theme.PrimaryDown : Theme.PrimaryBottom;
                 using var path = Theme.Round(r, Radius);
                 using var b = new LinearGradientBrush(new RectangleF(0, 0, Width, Height), top, bottom, 90f);
                 g.FillPath(b, path);
-                fore = Theme.AccentText;
+                fore = Theme.PrimaryText;
+            }
+            else if (Style == Kind.Danger)
+            {
+                Theme.FillRound(g, down ? Theme.DangerDown : hover ? Theme.DangerHover : Theme.DangerBack, r, Radius);
+                fore = Theme.DangerText;
             }
             else
             {
-                Theme.FillRound(g, down ? Theme.Input : hover ? Theme.Hover : Theme.ButtonBack, r, Radius);
-                Theme.DrawRound(g, Style == Kind.Danger ? Theme.Danger : Theme.ButtonBorder, r, Radius);
-                fore = Style == Kind.Danger ? Theme.Danger : Theme.Text;
+                Theme.FillRound(g, down ? Theme.ButtonDown : hover ? Theme.ButtonHover : Theme.ButtonBack, r, Radius);
+                Theme.DrawRound(g, Theme.ButtonBorder, r, Radius);
+                fore = Theme.Text;
             }
             if (Focused && (ShowFocusCues || KeyboardCues) && Enabled)
-                Theme.DrawRound(g, Theme.AccentLight, new RectangleF(1.5f, 1.5f, Width - 4, Height - 4), Radius - 1);
+                Theme.DrawRound(g, Theme.IsLight || Style == Kind.Danger ? fore : Theme.AccentLight, new RectangleF(1.5f, 1.5f, Width - 4, Height - 4), Radius - 1);
             TextRenderer.DrawText(g, Text, Font, new Rectangle(4, 0, Width - 8, Height), fore,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
         }
@@ -538,8 +455,8 @@ namespace Zelda_3_Launcher
                 // aperta: stesso fondo dell'elenco, un solo ovale lungo
                 using (var b = new SolidBrush(!Enabled ? Theme.Deep : open ? Theme.Input : hover ? Theme.Hover : Theme.Input))
                     g.FillPath(b, path);
-                if (open || Focused)
-                    using (var pen = new Pen(Theme.Accent))
+                if (open || Focused || Theme.FieldBorder.A > 0)
+                    using (var pen = new Pen(open || Focused ? Theme.Accent : Theme.FieldBorder))
                         g.DrawPath(pen, path);
             }
             if (open)
@@ -548,9 +465,7 @@ namespace Zelda_3_Launcher
                 using (var b = new SolidBrush(Theme.Input))
                     g.FillRectangle(b, 1.5f, above ? -0.5f : Height - 1.5f, Width - 3.5f, 2);
                 // ovale piccolo sulla casella: l'elenco parte da qui
-                var pill = new RectangleF(3.5f, 3.5f, Width - 8, Height - 7);
-                Theme.FillRound(g, Theme.Hover, pill, Radius - 1);
-                Theme.DrawRound(g, Theme.AccentLight, pill, Radius - 1);
+                Theme.FillRound(g, Theme.Hover, new RectangleF(3.5f, 3.5f, Width - 8, Height - 7), Radius - 1);
             }
             TextRenderer.DrawText(g, selected >= 0 ? Items[selected]?.ToString() : "", Font,
                 new Rectangle(10, 0, Width - 34, Height), Enabled ? Theme.Text : Theme.Faint,
@@ -634,7 +549,7 @@ namespace Zelda_3_Launcher
                         using (var dot = new SolidBrush(Theme.AccentLight))
                             g.FillEllipse(dot, item.X + 6, item.Y + item.Height / 2f - 3, 6, 6);
                     TextRenderer.DrawText(g, owner.Items[i]?.ToString(), sel ? Theme.Bold : Font,
-                        new Rectangle(item.X + 18, item.Y, item.Width - 22, item.Height), sel ? Color.White : Theme.Text,
+                        new Rectangle(item.X + 18, item.Y, item.Width - 22, item.Height), sel ? Theme.Heading : Theme.Text,
                         TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
                 }
             }
@@ -691,7 +606,7 @@ namespace Zelda_3_Launcher
             float w = reveal < 0 ? Width : Math.Min(reveal, Width);
             if (w < 2) return;
             var r = new RectangleF(Width - w + 0.5f, 0.5f, w - 2, Height - 2);
-            Theme.FillRound(g, Enabled ? Theme.Input : Theme.Deep, r, 7);
+            Theme.Field(g, Enabled ? Theme.Input : Theme.Deep, r, 7);
             if (Box.Focused || accent) Theme.DrawRound(g, Theme.Accent, r, 7);
         }
     }
@@ -727,7 +642,7 @@ namespace Zelda_3_Launcher
             g.Clear(Parent?.BackColor ?? Theme.Back);
             Theme.Smooth(g);
             var r = new RectangleF(0.5f, 0.5f, Width - 2, Height - 2);
-            Theme.FillRound(g, hover ? Theme.Hover : Theme.ButtonBack, r, 9);
+            Theme.FillRound(g, hover ? Theme.ButtonHover : Theme.ButtonBack, r, 9);
             Theme.DrawRound(g, open ? Theme.Accent : Theme.ButtonBorder, r, 9);
             if (Focused && ShowFocusCues)
                 Theme.DrawRound(g, Theme.AccentLight, new RectangleF(1.5f, 1.5f, Width - 4, Height - 4), 8);
@@ -783,7 +698,7 @@ namespace Zelda_3_Launcher
             g.Clear(Parent?.BackColor ?? Theme.Back);
             Theme.Smooth(g);
             var r = new RectangleF(0.5f, 0.5f, Width - 2, Height - 2);
-            Theme.FillRound(g, Theme.Deep, r, 10);
+            Theme.Field(g, Theme.Deep, r, 10);
             Theme.FillRound(g, Theme.Accent, new RectangleF(0, 0, 4, Height - 1), 2);
             // voce senza descrizione: riquadro vuoto, niente titolo da solo
             if (string.IsNullOrWhiteSpace(body)) return;
@@ -792,7 +707,7 @@ namespace Zelda_3_Launcher
             if (t.Length > 0)
             {
                 t += ":";
-                TextRenderer.DrawText(g, t, Theme.Bold, new Point(x, 10), Color.White);
+                TextRenderer.DrawText(g, t, Theme.Bold, new Point(x, 10), Theme.Heading);
                 x += TextRenderer.MeasureText(g, t, Theme.Bold, Size.Empty, TextFormatFlags.NoPadding).Width + 10;
             }
             // Il testo va a capo: si toglie quello che non entra in tre righe
@@ -833,10 +748,12 @@ namespace Zelda_3_Launcher
             g.Clear(Parent?.BackColor ?? Theme.Side);
             Theme.Smooth(g);
             if (selected || hover)
-                Theme.FillRound(g, selected ? Color.FromArgb(0x1f, 0x2a, 0x3d) : Color.FromArgb(0x18, 0x21, 0x33), new RectangleF(0, 0, Width - 1, Height - 1), 8);
-            using (var dot = new SolidBrush(selected ? Theme.AccentLight : Color.FromArgb(0x3a, 0x46, 0x5c)))
+                Theme.FillRound(g, selected ? Theme.NavSelected : Theme.NavHover, new RectangleF(0, 0, Width - 1, Height - 1), 8);
+            if (selected && Theme.ActiveBorder.A > 0)
+                Theme.DrawRound(g, Theme.ActiveBorder, new RectangleF(0.5f, 0.5f, Width - 2, Height - 2), 8);
+            using (var dot = new SolidBrush(selected ? Theme.AccentLight : Theme.NavDot))
                 g.FillEllipse(dot, 13, Height / 2f - 3.5f, 7, 7);
-            TextRenderer.DrawText(g, Text, Font, new Rectangle(30, 0, Width - 34, Height), selected ? Color.White : Theme.Muted,
+            TextRenderer.DrawText(g, Text, Font, new Rectangle(30, 0, Width - 34, Height), selected ? Theme.Heading : Theme.Muted,
                 TextFormatFlags.VerticalCenter | TextFormatFlags.Left);
             if (Focused && ShowFocusCues)
                 Theme.DrawRound(g, Theme.AccentLight, new RectangleF(0.5f, 0.5f, Width - 2, Height - 2), 8);
@@ -1063,7 +980,7 @@ namespace Zelda_3_Launcher
             if (edit.Visible)
             {
                 Theme.Smooth(g);
-                Theme.FillRound(g, Theme.Input, new RectangleF(a.X + 2, 0.5f, a.Width - 4, Height - 2), 7);
+                Theme.Field(g, Theme.Input, new RectangleF(a.X + 2, 0.5f, a.Width - 4, Height - 2), 7);
                 return;
             }
             TextRenderer.DrawText(g, Format?.Invoke(value) ?? value.ToString(), Font, a,
@@ -1089,7 +1006,7 @@ namespace Zelda_3_Launcher
             var g = e.Graphics;
             g.Clear(Parent?.BackColor ?? Theme.Back);
             Theme.Smooth(g);
-            Theme.FillRound(g, Theme.Input, new RectangleF(0, 0, Width - 1, Height - 1), Height / 2f);
+            Theme.Field(g, Theme.Input, new RectangleF(0, 0, Width - 1, Height - 1), Height / 2f);
             float w = (Width - 1) * value / (float)maximum;
             if (w > 0)
                 Theme.FillRound(g, Theme.Accent, new RectangleF(0, 0, Math.Max(w, Height), Height - 1), Height / 2f);
@@ -1130,7 +1047,7 @@ namespace Zelda_3_Launcher
         }
     }
 
-    // Message box in the launcher's style (dark window, flat buttons, drawn
+    // Message box in the launcher's style (its colours, flat buttons, drawn
     // icon) in place of the Windows one: same buttons and results
     internal class DarkMessage : Form
     {
@@ -1236,7 +1153,7 @@ namespace Zelda_3_Launcher
                 MessageBoxIcon.Error => (Theme.Danger, "✕"),
                 MessageBoxIcon.Warning => (Theme.Warn, "!"),
                 MessageBoxIcon.Question => (Theme.Accent, "?"),
-                _ => (Color.FromArgb(0x5b, 0x9c, 0xf0), "i"),
+                _ => (Theme.Info, "i"),
             };
             var r = new Rectangle(kPad, kPad, kIcon, kIcon);
             using (var b = new SolidBrush(c)) g.FillEllipse(b, r);

@@ -11,6 +11,7 @@ A fork of [RadzPrower/Zelda-3-Launcher](https://github.com/RadzPrower/Zelda-3-La
 - **Save file:** import the `.srm` save of a SNES emulator, or edit the game files (items, hearts, dungeons, pendants and crystals…) with a backup to go back to.
 - **Achievements** page with what you have unlocked.
 - **Updates** keep settings and saves: new options are added to `zelda3.ini` turned off, and comments and your values stay as they are. The launcher updates itself when a new release is out.
+- **Light and dark mode:** the same as Windows, or the one chosen in General.
 - **Languages:** the launcher is in English, Italian, French, German and Spanish (the language of Windows the first time). Choosing Italian for the dialogues downloads the translation from [zelda3-italiano](https://github.com/ghost19880/zelda3-italiano).
 
 ## How to use

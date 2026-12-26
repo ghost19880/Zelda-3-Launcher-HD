@@ -290,7 +290,7 @@ namespace Zelda_3_Launcher
         private readonly Panel sidebar = new() { Dock = DockStyle.Left, Width = 196, BackColor = Theme.Side };
         private readonly Panel main = new() { Dock = DockStyle.Fill, BackColor = Theme.Back };
         private readonly Panel host = new() { Dock = DockStyle.Fill, BackColor = Theme.Back };
-        private readonly Label title = new() { AutoSize = true, Font = Theme.Title, ForeColor = Color.White, Location = new Point(22, 14) };
+        private readonly Label title = new() { AutoSize = true, Font = Theme.Title, ForeColor = Theme.Heading, Location = new Point(22, 14) };
         private readonly Label subtitle = new() { AutoSize = true, Font = Theme.Body, ForeColor = Theme.Muted, Location = new Point(24, 46) };
         private readonly DescBox desc = new() { Dock = DockStyle.Bottom };
         private Panel descHost = null!;
@@ -313,7 +313,7 @@ namespace Zelda_3_Launcher
         private readonly Stopwatch searchClock = new();
         private float searchFrom;
         private readonly List<(Control row, Card card, int index)> searchMoved = new();
-        private readonly List<(Control c, Color back)> searchRecolored = new();
+        private readonly List<Control> searchRecolored = new();
         private bool searchOpen, searchShown;
         private const int kSearchWidth = 300, kSearchMin = 24;
         private readonly List<(DarkComboBox combo, string[] items)> combos = new();
@@ -357,7 +357,7 @@ namespace Zelda_3_Launcher
             extendY = null!, stretch = null!, mode7 = null!, dimFlashes = null!, dimFlashesGba = null!,
             spriteLimit = null!, unchangedSprites = null!, noVisualFixes = null!,
             customLink = null!, customShader = null!, enableAudio = null!, mute = null!, enableMsu = null!, resumeMsu = null!;
-        private DarkComboBox comboLinear = null!, comboTextSpeed = null!, comboRumble = null!, comboLanguage = null!, comboLauncherLanguage = null!, comboDisplay = null!,
+        private DarkComboBox comboLinear = null!, comboTextSpeed = null!, comboRumble = null!, comboLanguage = null!, comboLauncherLanguage = null!, comboLauncherMode = null!, comboDisplay = null!,
             comboWindowSize = null!, comboRender = null!, comboAspect = null!, comboFrequency = null!,
             comboSamples = null!, comboChannels = null!, comboMsu = null!;
         private Stepper stepScale = null!, stepVolume = null!, stepMsuVolume = null!;
@@ -394,7 +394,7 @@ namespace Zelda_3_Launcher
             BuildAchievements();
             BuildAdvanced();
 
-            Lang.Apply(this, null);
+            Lang.Apply(this);
             RefillCombos();
             UpdateConnectedPad();
 
@@ -473,11 +473,11 @@ namespace Zelda_3_Launcher
             main.Controls.Add(footer);
             main.Controls.Add(header);
 
-            var side = new Label { Text = "Settings", AutoSize = true, Font = Theme.Big, ForeColor = Color.White, Location = new Point(18, 20) };
+            var side = new Label { Text = "Settings", AutoSize = true, Font = Theme.Big, ForeColor = Theme.Heading, Location = new Point(18, 20) };
             sidebar.Controls.Add(side);
             sidebar.Paint += (s, e) =>
             {
-                using var pen = new Pen(Theme.ButtonBack);
+                using var pen = new Pen(Theme.Line);
                 e.Graphics.DrawLine(pen, sidebar.Width - 1, 0, sidebar.Width - 1, sidebar.Height);
             };
             sidebar.Layout += (s, e) =>
@@ -515,7 +515,7 @@ namespace Zelda_3_Launcher
 
         private void BuildSearch()
         {
-            Theme.DarkScrollBars(searchPanel);
+            Theme.ScrollBars(searchPanel);
             host.Controls.Add(searchPanel);
             searchButton.Click += (s, e) => { if (searchOpen) CloseSearch(); else OpenSearch(); };
             Hover(searchButton, "Search", "Search the options by name: the results appear while you type.");
@@ -697,7 +697,7 @@ namespace Zelda_3_Launcher
         {
             if (c.BackColor == Theme.CardBack)
             {
-                searchRecolored.Add((c, c.BackColor));
+                searchRecolored.Add(c);
                 c.BackColor = Theme.Back;
             }
             foreach (Control child in c.Controls) Recolor(child);
@@ -711,7 +711,7 @@ namespace Zelda_3_Launcher
                 card.Controls.Add(row);
                 card.Controls.SetChildIndex(row, index);
             }
-            foreach (var (c, back) in searchRecolored) c.BackColor = back;
+            foreach (var c in searchRecolored) c.BackColor = Theme.CardBack;
             foreach (var h in searchPanel.Controls.OfType<SearchHeader>().ToList()) h.Dispose();
             foreach (var card in searchMoved.Select(m => m.card).Distinct()) card.PerformLayout();
             searchMoved.Clear();
@@ -730,7 +730,7 @@ namespace Zelda_3_Launcher
         {
             var p = new Page { Title = nav, Subtitle = subtitle };
             p.Panel = new Panel { Dock = DockStyle.Fill, AutoScroll = true, BackColor = Theme.Back, Visible = false };
-            Theme.DarkScrollBars(p.Panel);
+            Theme.ScrollBars(p.Panel);
             p.Nav = new NavItem { Text = nav };
             p.Nav.Click += (s, e) => ShowPage(p);
             host.Controls.Add(p.Panel);
@@ -768,7 +768,7 @@ namespace Zelda_3_Launcher
             if (p.Panel == savePage) UpdateSaveInfo();
             title.Text = Lang.T(p.Title);
             subtitle.Text = Lang.T(p.Subtitle);
-            desc.Show("", p.Panel == keysPage ? "Click a box and press the key or button to assign. Hover over an item for details."
+            desc.Show("", p.Panel == keysPage ? KeyBindings.kHint
                 : "Move the mouse over an option to read what it does.");
             if (p.Panel == achPage) FillAchievements(p);
             LayoutPage(p);
@@ -892,7 +892,7 @@ namespace Zelda_3_Launcher
             if (text.Length > 0) panel.Controls.Add(label);
             foreach (var (t, url) in links)
             {
-                var l = new LinkLabel { Text = t, AutoSize = true, LinkColor = Theme.AccentLight, ActiveLinkColor = Color.White, VisitedLinkColor = Theme.AccentLight };
+                var l = new LinkLabel { Text = t, AutoSize = true, LinkColor = Theme.AccentLight, ActiveLinkColor = Theme.Heading, VisitedLinkColor = Theme.AccentLight };
                 l.LinkClicked += (s, e) => Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
                 panel.Controls.Add(l);
             }
@@ -973,6 +973,15 @@ namespace Zelda_3_Launcher
                 if (code == Lang.Code) return;
                 Lang.Code = code;
                 Relocalize();
+            };
+            // the colours of the launcher, in the order of LauncherMode: as the
+            // language, shown at once and kept with Save
+            var launcher = AddCard(p, 1, "Launcher");
+            comboLauncherMode = Combo(launcher, "Launcher mode", new[] { "Same as Windows", "Light mode", "Dark mode" },
+                "Colors of the launcher's windows: light, dark or the same as Windows, and then they change together with it.");
+            comboLauncherMode.SelectedIndexChanged += (s, e) =>
+            {
+                if (!loading && !refilling && comboLauncherMode.SelectedIndex >= 0) Theme.Choose((LauncherMode)comboLauncherMode.SelectedIndex);
             };
             // the controller in the keys page has the button colours of the game
             // for that language (also while loading the ini)
@@ -1194,6 +1203,8 @@ namespace Zelda_3_Launcher
             KeyField(game, "Pause", keys.Pause, "Pause the game without opening the menu.");
             keys.Dim = Toggle(game, "Dim when paused", "If enabled, the game will dim when paused via the special pause key.");
             KeyField(game, "Rewind", keys.Rewind, "While the key is held the game goes back in time, as in the emulators, up to one minute; let go and it plays on from there.");
+            KeyField(game, "Zoom in", keys.ZoomIn, "While the key is held the view comes closer to Link. Outdoors, with \"Continuous world\" on. At first the + key, on the keypad too.");
+            KeyField(game, "Zoom out", keys.ZoomOut, "While the key is held the view moves away from Link and shows more of the map. Outdoors, with \"Continuous world\" on. At first the - key, on the keypad too.");
             comboRumble = Combo(game, "Controller rumble", new[] { "Off", "Light", "Medium", "Strong" },
                 "Vibrates the controller as in Four Swords Adventures: bombs, damage, Pegasus Shoes crashes, landings, hammer, medallions, boss defeats. Choosing a strength gives a test rumble.");
             // una vibrazione di prova con la forza scelta, come nel menu del gioco
@@ -1759,7 +1770,7 @@ namespace Zelda_3_Launcher
 
         private void Relocalize()
         {
-            Lang.Apply(this, null);
+            Lang.Apply(this);
             UpdateItemSwitchTexts();
             keys.View.Invalidate();
             RefillCombos();
@@ -1877,6 +1888,7 @@ namespace Zelda_3_Launcher
             if (loadedLanguage == "") loadedLanguage = "us";
             SelectLanguage(loadedLanguage);
             comboLauncherLanguage.SelectedIndex = Math.Max(0, Array.FindIndex(Lang.Languages, l => l.code == Lang.Code));
+            comboLauncherMode.SelectedIndex = (int)Theme.Mode;
 
             // Grafica
             var windowSize = Get(ini, "Graphics", "WindowSize");
@@ -2215,6 +2227,7 @@ namespace Zelda_3_Launcher
                 keys.Save();
                 SaveToINI();
                 Lang.Save(Lang.Code);
+                Theme.Save();
                 saved = true;
                 DialogResult = DialogResult.OK;
                 Close();
@@ -2283,8 +2296,10 @@ namespace Zelda_3_Launcher
             {
                 // i tasti hanno in memoria l'ini di prima: si rileggono
                 keys.Reload();
-                ImportINI();
+                // the launcher's own language and mode go back to the saved ones
                 Lang.Load();
+                Theme.Load();
+                ImportINI();
                 Relocalize();
             }
         }
@@ -2361,7 +2376,7 @@ namespace Zelda_3_Launcher
                 .OrderBy(i => Lang.T(kLanguages[i].text), StringComparer.Create(culture, true)).ToArray();
         }
 
-        private void comboLanguage_Select(object? sender, EventArgs e)
+        private async void comboLanguage_Select(object? sender, EventArgs e)
         {
             if (refilling || loading) return;
             var language = GetLanguage();
@@ -2382,13 +2397,13 @@ namespace Zelda_3_Launcher
                     return;
                 }
                 if (!File.Exists(Path.Combine(assets, "font_it.png")) &&
-                    runProcess("cmd.exe", @"/C cd .\assets && .\python.exe make_font_it.py"))
+                    await RunLocked(@"cd .\assets && .\python.exe make_font_it.py"))
                 {
                     Lang.Show("Error occurred while creating the Italian font.\n\nPlease refer to " + Path.Combine(Program.currentDirectory, "zelda3.log") + " for further details.");
                     SelectLanguage("us");
                     return;
                 }
-                if (CompileLanguages())
+                if (await CompileLanguages())
                 {
                     Lang.Show("Error occurred while generating language files.\n\nPlease refer to " + Path.Combine(Program.currentDirectory, "zelda3.log") + " for further details.");
                     SelectLanguage(loadedLanguage);
@@ -2396,11 +2411,10 @@ namespace Zelda_3_Launcher
                 return;
             }
 
-            if (!File.Exists(Path.Combine(Program.repoDir, "assets", "dialogue_" + language.abbreviated + ".txt")) &&
-                !File.Exists(Path.Combine(Program.repoDir, "assets", "font_" + language.abbreviated + ".png")))
+            if (!IniFile.LanguageReady(language.abbreviated))
             {
-                var answer = Lang.Show("A ROM of the " + language.text + " version is required to extract the dialogue and unique font.\n\n" +
-                    "Would you like to select one now?", language.text + " ROM Required", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                var answer = Lang.Show("A ROM of the " + Lang.T(language.text) + " version is required to extract the dialogue and unique font.\n\n" +
+                    "Would you like to select one now?", Lang.F("{0} ROM required", Lang.T(language.text)), MessageBoxButtons.YesNo, MessageBoxIcon.Question);
 
                 if (answer == DialogResult.No)
                 {
@@ -2414,8 +2428,7 @@ namespace Zelda_3_Launcher
                 {
                     if (result.ShowDialog(this) == DialogResult.OK)
                     {
-                        using var pf = new progressForm();
-                        var hashCheck = pf.checkHash(result.FileName, language.abbreviated);
+                        var hashCheck = progressForm.checkHash(result.FileName, language.abbreviated);
                         if (hashCheck.success)
                         {
                             File.Copy(result.FileName, Path.Combine(Program.repoDir, language.full.ToLower() + ".sfc"), true);
@@ -2442,14 +2455,14 @@ namespace Zelda_3_Launcher
                     }
                 }
 
-                if (runProcess("cmd.exe", "/C cd .\\assets && .\\python.exe restool.py --extract-dialogue -r " + language.full.ToLower() + ".sfc"))
+                if (await RunLocked(@"cd .\assets && .\python.exe restool.py --extract-dialogue -r " + language.full.ToLower() + ".sfc"))
                 {
                     Lang.Show("Error occurred while extracting dialog.\n\nPlease refer to " + Path.Combine(Program.currentDirectory, "zelda3.log") + " for further details.");
                     SelectLanguage(loadedLanguage);
                     return;
                 }
 
-                if (CompileLanguages())
+                if (await CompileLanguages())
                 {
                     Lang.Show("Error occurred while generating language files.\n\nPlease refer to " + Path.Combine(Program.currentDirectory, "zelda3.log") + " for further details.");
                     SelectLanguage(loadedLanguage);
@@ -2459,12 +2472,12 @@ namespace Zelda_3_Launcher
 
         // Le risorse del gioco si compilano sempre con tutte le lingue pronte:
         // scegliendone una nuova (o annullando) non se ne perde nessuna.
-        // true se c'e' stato un errore, come runProcess.
-        private bool CompileLanguages()
+        // true se c'e' stato un errore, come RunLocked.
+        private async Task<bool> CompileLanguages()
         {
             var langs = IniFile.AvailableLanguages();
             if (langs.Length == 0) return false;
-            return runProcess("cmd.exe", @"/C cd .\assets && .\python.exe restool.py --languages=" + string.Join(",", langs));
+            return await RunLocked(@"cd .\assets && .\python.exe restool.py --languages=" + string.Join(",", langs));
         }
 
         // La traduzione italiana sta in un repository a parte: si scarica la prima volta
@@ -2497,7 +2510,7 @@ namespace Zelda_3_Launcher
                 byte[] bytes;
                 if (source.StartsWith("http"))
                 {
-                    using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
+                    using var client = Http.NewClient(TimeSpan.FromSeconds(20));
                     bytes = client.GetByteArrayAsync(source).Result;
                 }
                 else if (File.Exists(source))
@@ -2512,63 +2525,23 @@ namespace Zelda_3_Launcher
             }
         }
 
-        public bool runProcess(string filename, string arguments)
+        // Mentre lavora la finestra non accetta clic e tasti: un clic in attesa
+        // cambierebbe un'altra scelta (per esempio la lingua) a meta' lavoro.
+        // true if the command failed
+        private async Task<bool> RunLocked(string command)
         {
-            var logFile = Program.currentDirectory + "\\zelda3.log";
-            var fileInfo = new FileInfo(logFile);
-
-            if (File.Exists(logFile) && fileInfo.Length > 51200)
-            {
-                var lines = File.ReadLines(logFile).Skip(10).ToArray();
-                File.WriteAllLines(logFile, lines);
-            }
-
-            File.AppendAllText(logFile, "\n" + DateTime.Now.ToString() + "\n----------------------------\n");
-            File.AppendAllText(logFile, "Executing via " + filename + ":\n " + arguments + "\n");
-
-            var sInfo = new ProcessStartInfo
-            {
-                FileName = filename,
-                Arguments = arguments,
-                WorkingDirectory = Program.repoDir,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                UseShellExecute = false,
-                CreateNoWindow = true,
-            };
-
-            using var process = new Process { StartInfo = sInfo };
-            if (!IsHandleCreated) CreateHandle();
-
-            process.OutputDataReceived += (s, e) => BeginInvoke(new MethodInvoker(() => File.AppendAllText(logFile, e.Data + "\n")));
-            process.ErrorDataReceived += (s, e) => BeginInvoke(new MethodInvoker(() => File.AppendAllText(logFile, e.Data + "\n")));
-
-            // Mentre lavora la finestra non accetta clic e tasti: un clic in attesa
-            // cambierebbe un'altra scelta (per esempio la lingua) a meta' lavoro
             UseWaitCursor = true;
             bool wasEnabled = Enabled;
             Enabled = false;
             try
             {
-                process.Start();
-                process.BeginOutputReadLine();
-                process.BeginErrorReadLine();
-                while (!process.HasExited)
-                {
-                    Application.DoEvents();
-                    Thread.Sleep(15);
-                }
+                return (await GameProcess.Run(command)).Failed;
             }
             finally
             {
                 Enabled = wasEnabled;
                 UseWaitCursor = false;
             }
-
-            if (process.ExitCode > 0) return true;
-
-            File.AppendAllText(logFile, "\n");
-            return false;
         }
     }
 }
